@@ -249,9 +249,19 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
     if (S.per >= S.pers.length) S.per = 0;
     if (S.per === 0) { var t = today(); S.pers.forEach(function (p, i) { if (p.days.indexOf(t) >= 0) S.per = i; }); }
   }
+  // un responsable rattaché à une équipe ne reçoit que les demandes des agents de son équipe
+  function teamF(v) {
+    if (!v || v.error) return v;
+    return rpc('gp_mgr_teams').then(function (l) { return l; }, function () { return []; }).then(function (l) {
+      var tm = null; (l || []).forEach(function (m) { if (m.id === S.mgr && m.team) tm = m.team; });
+      v.myTeam = tm;
+      if (tm && v.pending) { var mine = {}; (v.agents || []).forEach(function (a) { if (a.team === tm) mine[a.id] = 1; }); v.pending = v.pending.filter(function (r) { return mine[r.a]; }); }
+      return v;
+    });
+  }
   function load(quiet) {
     if (!quiet) { S.busy = true; }
-    return rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(function (v) { S.v = v; S.busy = false; prep(); render(); })
+    return rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(teamF).then(function (v) { S.v = v; S.busy = false; prep(); render(); })
       .catch(function (e) { S.busy = false; if (!S.v || /code|inconnu|essais/i.test(e.message)) { S.v = null; S.pin = ''; store.del('gp_mpin'); } S.msg = esc(e.message); S.cls = 'err'; render(); });
   }
   function foot() { return '<footer>' + esc((S.v && S.v.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
@@ -558,7 +568,7 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
   function agentName(id) { var n = id; S.v.agents.forEach(function (a) { if (a.id === id) n = a.name; }); return n; }
   function dayCount(k) { var n = 0; S.v.agents.filter(counted).forEach(function (a) { var ci = code(S.map[a.id + '|' + k]); if (ci && ci.type === 'travail') n++; }); return n; }
   function reqHtml(pend) {
-    var v = S.v, h = '<div class="card"><h2>Demandes de récupération</h2>';
+    var v = S.v, h = '<div class="card"><h2>Demandes de récupération' + (v.myTeam ? ' — ' + esc(v.myTeam) : '') + '</h2>' + (v.myTeam ? '<p class="hint">Vous recevez les demandes des agents de votre équipe.</p>' : '');
     if (!v.pending.length) h += '<p class="hint">Aucune demande en attente.</p>';
     v.pending.forEach(function (r) {
       var ds = r.days || [];
@@ -1453,7 +1463,7 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
     S.mgr = $('mg').value; S.pin = String($('pc').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!S.mgr || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code.'; S.cls = 'err'; render(); return; }
     var rem = $('rm').checked; $('go').disabled = true;
-    rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(function (v) {
+    rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(teamF).then(function (v) {
       S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); render(); kbLoadM();
     }).catch(function (e) { S.v = null; S.msg = esc(e.message); S.cls = 'err'; render(); });
   }
