@@ -21,6 +21,11 @@ button.pri { background: var(--pri); border-color: var(--pri); color: #fff; font
 button[disabled] { opacity: .45; }
 .rst { text-align: center; } .rst button { width: 100%; margin-top: 8px; background: #fff; border: 1px solid var(--line); color: var(--ink); font-weight: 600; }
 .rst button.arm { background: #fdecec; border-color: #e5484d; color: #b42318; }
+.d.rp { cursor: pointer; } .d.rp:active { transform: scale(.97); }
+.rpk { display: flex; gap: 8px; margin-top: 6px; } .rpk button { flex: 1; font-weight: 600; padding: 12px 8px; }
+.rpk button.on { background: #1d2330; border-color: #1d2330; color: #fff; }
+.rpf textarea { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #b9c2cf; border-radius: 8px; font-family: inherit; resize: vertical; }
+.rpbtn { width: 100%; margin-top: 10px; font-weight: 600; }
 .hint { font-size: 13px; color: var(--mut); line-height: 1.45; }
 .msg { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
 .msg.ok { background: #dff3e6; color: #13703b; } .msg.err { background: #fde3e3; color: var(--bad); }
@@ -185,7 +190,7 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
   if (q.u || q.k) { if (okLink(q.u, q.k)) { store.set('gp_u', q.u); store.set('gp_k', q.k); } else BADLINK = true; history.replaceState(null, '', location.pathname); }
   if (!okLink(URL_, KEY)) { if (!BADLINK) BADLINK = !!(URL_ || KEY); URL_ = store.get('gp_u'); KEY = store.get('gp_k'); if (!okLink(URL_, KEY)) { store.del('gp_u'); store.del('gp_k'); URL_ = KEY = null; } }
   var MC = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
-  var S = { K: null, kv: null, kq: '', kc: '', kf: null, Kerr: '', tab: 'plan', conv: null, M: null, draft: '', per: -1, agents: [], agent: null, pin: '', view: null, sel: null, nb: 1, interim: '', motif: '', msg: '', cls: '' };
+  var S = { K: null, kv: null, kq: '', kc: '', kf: null, Kerr: '', tab: 'plan', conv: null, M: null, draft: '', per: -1, agents: [], agent: null, pin: '', view: null, sel: null, nb: 1, interim: '', motif: '', msg: '', cls: '', rp: null };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -267,7 +272,7 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
       bindTabs(); CH.mount($('gcHost')); badge();
       return;
     }
-    h += '<div class="card"><h2>' + (isR ? 'Demander une récupération' : 'Mon planning') + '</h2><p class="hint">' + (isR ? (v.norecup ? 'Les demandes de récupération ne se font pas en ligne pour votre équipe.' : 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération (plus de ' + v.threshold + ' personnes en Shift 1 / Shift 3 ce jour-là). Pas de récupération les jours où vous êtes en Shift 3.') : 'Votre planning du mois. Pour demander une récupération, ouvrez l\'onglet <b>Récup</b>.') + '</p>';
+    h += '<div class="card"><h2>' + (isR ? 'Demander une récupération' : 'Mon planning') + '</h2><p class="hint">' + (isR ? (v.norecup ? 'Les demandes de récupération ne se font pas en ligne pour votre équipe.' : 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération (plus de ' + v.threshold + ' personnes en Shift 1 / Shift 3 ce jour-là). Pas de récupération les jours où vous êtes en Shift 3.') : 'Votre planning du mois. Une erreur ou un souhait ? <b>Touchez un jour</b> pour signaler une anomalie ou proposer un changement à votre responsable. Pour une récupération, ouvrez l\'onglet <b>Récup</b>.') + '</p>';
     if (v.days.length) {
       // mois du 25 au 25 (comme dans l'application)
       var st0 = []; v.days.forEach(function (d, i) { if (fromKey(d.day).getDate() === 25) st0.push(i); });
@@ -280,8 +285,8 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
       var first = pf; for (var e = 0; e < first.getDay(); e++) h += '<div class="d emp"></div>';
       pd.forEach(function (d, di) {
         var c = d.code ? codeOf(d.code) : null, ok = isR && possible(d), pend = S.view.requests.some(function (r) { return r.status === 'attente' && r.days.indexOf(d.day) >= 0; });
-        var cls = 'd' + (ok ? ' ok' : '') + (pend ? ' pend' : '') + (S.sel === d.day ? ' sel' : ''), st = ok ? '\u2714 Libre' : pend ? 'Attente' : (isR && !v.norecup && c && c.type === 'travail' && d.day >= today() && !d.locked ? (isS3(d.code) ? 'Shift 3' : d.n <= v.threshold ? 'Complet' : '') : '');
-        h += '<div class="' + cls + '"' + (ok ? ' data-k="' + d.day + '"' : '') + '><span class="n">' + fromKey(d.day).getDate() + (di === 0 || fromKey(d.day).getDate() === 1 ? ' <b>' + MC[fromKey(d.day).getMonth()] + '</b>' : '') + '</span>' +
+        var cls = 'd' + (ok ? ' ok' : '') + (pend ? ' pend' : '') + (!isR ? ' rp' : '') + (S.sel === d.day || (!isR && S.rp && S.rp.day === d.day) ? ' sel' : ''), st = ok ? '\u2714 Libre' : pend ? 'Attente' : (isR && !v.norecup && c && c.type === 'travail' && d.day >= today() && !d.locked ? (isS3(d.code) ? 'Shift 3' : d.n <= v.threshold ? 'Complet' : '') : '');
+        h += '<div class="' + cls + '"' + (ok ? ' data-k="' + d.day + '"' : '') + (!isR ? ' data-rp="' + d.day + '"' : '') + '><span class="n">' + fromKey(d.day).getDate() + (di === 0 || fromKey(d.day).getDate() === 1 ? ' <b>' + MC[fromKey(d.day).getMonth()] + '</b>' : '') + '</span>' +
           (d.code ? '<span class="c" style="background:' + (c ? c.color : '#ddd') + ';color:' + txt(c ? c.color : '#dddddd') + '">' + esc(d.code.replace(/^Permanence /, 'P. ').replace(/^Weekend$/, 'Repos')) + '</span>' : '') +
           (st ? '<span class="t">' + st + '</span>' : '') + '</div>';
       });
@@ -289,7 +294,9 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
       var used = {}; pd.forEach(function (d) { if (d.code) used[d.code] = 1; });
       h += '<div class="leg">'; Object.keys(used).forEach(function (c) { var ci = codeOf(c); h += '<span><i style="background:' + (ci ? ci.color : '#ddd') + '"></i>' + esc(c) + (ci && ci.label && ci.label !== c ? ' : ' + esc(ci.label) : '') + '</span>'; }); h += '</div>';
     } else h += '<p class="hint">Le planning n\'est pas encore publié.</p>';
+    if (!isR) h += '<button class="rpbtn" id="rpGen" type="button">&#9888;&#65039; Signaler un problème sans jour précis</button>';
     h += '</div>';
+    if (!isR && S.rp) h += rpHtml();
     if (isR && S.sel) {
       var p = plan(), io = '<option value="">— choisir —</option>', ms = v.mainshift || 'Shift 1';
       var ims = v.interims.filter(function (x) { return !v.mainshift || !x.s1 || p.days.every(function (k) { return x.s1.indexOf(k) >= 0; }); });
@@ -316,8 +323,9 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
     app.innerHTML = h + foot();
     bindTabs(); badge();
     var pb = app.querySelectorAll('[data-pr]'); for (var j = 0; j < pb.length; j++) pb[j].onclick = function () { openForm(S.view.recups[+this.getAttribute('data-pr')]); };
-    if ($('mp')) $('mp').onclick = function () { S.per--; S.sel = null; render(); };
-    if ($('mn')) $('mn').onclick = function () { S.per++; S.sel = null; render(); };
+    if ($('mp')) $('mp').onclick = function () { S.per--; S.sel = null; S.rp = null; render(); };
+    if ($('mn')) $('mn').onclick = function () { S.per++; S.sel = null; S.rp = null; render(); };
+    bindRp();
     var cs = app.querySelectorAll('.d.ok'); for (var i = 0; i < cs.length; i++) cs[i].onclick = function () { S.sel = this.getAttribute('data-k'); S.nb = 1; S.msg = ''; render(); setTimeout(function () { var f = $('it'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); };
     if (S.sel) {
       var keep = function () { S.motif = $('mo').value; };
@@ -1132,13 +1140,13 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
       (l || []).forEach(function (n) { if (!n.ack && !known[n.id]) nw++; });
       var ch = JSON.stringify(l) !== JSON.stringify(S.N); S.N = l || []; bellShow();
       if (nw && !first) nSound();
-      if (ch && (S.tab === 'notif' || (S.tab === 'plan' && !S.sel))) render();
+      if (ch && (S.tab === 'notif' || (S.tab === 'plan' && !S.sel && !S.rp))) render();
     }).catch(function () {});
   }
   setInterval(function () { pollNotifs(); }, 30000);
   function bindTabs() {
     if ($('nBan')) $('nBan').onclick = function () { S.tab = 'notif'; S.msg = ''; render(); };
-    if ($('tbPlan')) $('tbPlan').onclick = function () { if (S.tab !== 'plan') { S.tab = 'plan'; S.sel = null; S.msg = ''; render(); } };
+    if ($('tbPlan')) $('tbPlan').onclick = function () { if (S.tab !== 'plan') { S.tab = 'plan'; S.sel = null; S.rp = null; S.msg = ''; render(); } };
     if ($('tbRec')) $('tbRec').onclick = function () { if (S.tab !== 'recup') { S.tab = 'recup'; S.sel = null; S.msg = ''; render(); } };
     if ($('tbKb')) $('tbKb').onclick = function () {
       S.tab = 'kb'; S.kv = null; S.msg = ''; render();
@@ -1170,12 +1178,74 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
       Promise.all(p).catch(function () {}).then(function () { location.replace(location.pathname + '?r=' + Date.now()); });
     };
   }
+  // signaler une anomalie / proposer un changement : envoyé en message privé au responsable (chat, conversation « Responsable »)
+  function rpCodes() {
+    var cs = S.view.codes || {}, o = [];
+    Object.keys(cs).forEach(function (c) { o.push(c); });
+    return o.sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+  }
+  function rpName(c) { return c === 'Weekend' ? 'Repos (Weekend)' : c; }
+  function rpHtml() {
+    var r = S.rp, d = r.day ? dayInfo(r.day) : null, cur = d && d.code ? d.code : '', chg = r.kind === 'chg';
+    var h = '<div class="card rpf" id="rpCard"><h2>' + (r.day ? lbl(r.day) + ' ' + fromKey(r.day).getFullYear() : 'Signaler un problème') + '</h2>';
+    if (r.day) h += '<p class="hint">Prévu dans votre planning : <b>' + esc(cur || 'rien de planifié') + '</b>' + (d && d.locked ? ' · planning verrouillé : votre responsable décidera' : '') + '</p>';
+    h += '<label>Que voulez-vous faire ?</label><div class="rpk"><button type="button" id="rpA" class="' + (!chg ? 'on' : '') + '">&#9888;&#65039; Signaler une anomalie</button>' +
+      (r.day ? '<button type="button" id="rpC" class="' + (chg ? 'on' : '') + '">&#128257; Proposer un changement</button>' : '') + '</div>';
+    if (chg) {
+      var o = '<option value="">— choisir —</option>';
+      rpCodes().forEach(function (c) { if (c !== cur) o += '<option value="' + esc(c) + '"' + (r.want === c ? ' selected' : '') + '>' + esc(rpName(c)) + '</option>'; });
+      o += '<option value="__autre"' + (r.want === '__autre' ? ' selected' : '') + '>Autre (préciser ci-dessous)</option>';
+      h += '<label>Ce que vous proposez à la place</label><select id="rpW">' + o + '</select>';
+    }
+    h += '<label>' + (chg ? 'Pourquoi ? (motif, échange avec un collègue…)' : 'Expliquez le problème') + '</label>' +
+      '<textarea id="rpN" rows="4" maxlength="600" placeholder="' + (chg ? 'ex. échange avec Karim, il prend mon Shift 1' : 'ex. je suis noté en Shift 3 alors que j\'étais en récupération') + '">' + esc(r.note) + '</textarea>';
+    var ok = rpOk();
+    h += '<button class="pri" id="rpS"' + (ok ? '' : ' disabled') + '>Envoyer à mon responsable</button>' +
+      '<button id="rpX" type="button" style="width:100%;margin-top:8px">Annuler</button>' +
+      '<p class="hint" style="margin-top:8px">Votre responsable reçoit le message dans le chat. Sa réponse arrivera dans l\'onglet <b>Chat</b>, conversation « Responsable ». Rien n\'est changé dans votre planning tant qu\'il ne l\'a pas fait.</p></div>';
+    return h;
+  }
+  function rpOk() {
+    var r = S.rp, n = String(r.note || '').replace(/^\s+|\s+$/g, '');
+    if (r.kind === 'chg') return !!r.want && (r.want !== '__autre' || n.length >= 3);
+    return n.length >= 3;
+  }
+  function rpBody() {
+    var r = S.rp, d = r.day ? dayInfo(r.day) : null, cur = d && d.code ? rpName(d.code) : 'rien de planifié', n = String(r.note || '').replace(/^\s+|\s+$/g, '');
+    var day = r.day ? lbl(r.day) + ' ' + fromKey(r.day).getFullYear() + ' (' + fr(r.day) + ')' : '';
+    if (r.kind === 'chg') return '🔁 PROPOSITION DE CHANGEMENT\n📅 Jour : ' + day + '\nPrévu : ' + cur + '\nProposé : ' + (r.want === '__autre' ? 'autre (voir motif)' : rpName(r.want)) + (n ? '\nMotif : ' + n : '');
+    return '⚠️ ANOMALIE DANS MON PLANNING' + (day ? '\n📅 Jour : ' + day + '\nPrévu : ' + cur : '') + '\nDétail : ' + n;
+  }
+  function bindRp() {
+    var ds = document.querySelectorAll('[data-rp]');
+    for (var i = 0; i < ds.length; i++) ds[i].onclick = function () {
+      var k = this.getAttribute('data-rp');
+      S.rp = { day: k, kind: S.rp && S.rp.day === k ? S.rp.kind : 'anom', want: '', note: S.rp && S.rp.day === k ? S.rp.note : '' }; S.msg = ''; render(); rpFocus();
+    };
+    if ($('rpGen')) $('rpGen').onclick = function () { S.rp = { day: null, kind: 'anom', want: '', note: '' }; S.msg = ''; render(); rpFocus(); };
+    if (!S.rp || !$('rpCard')) return;
+    var keep = function () { if ($('rpN')) S.rp.note = $('rpN').value; if ($('rpW')) S.rp.want = $('rpW').value; };
+    var upd = function () { keep(); var b = $('rpS'); if (b) b.disabled = !rpOk(); };
+    $('rpA').onclick = function () { keep(); S.rp.kind = 'anom'; render(); };
+    if ($('rpC')) $('rpC').onclick = function () { keep(); S.rp.kind = 'chg'; render(); };
+    if ($('rpW')) $('rpW').onchange = upd;
+    $('rpN').oninput = upd;
+    $('rpX').onclick = function () { S.rp = null; render(); };
+    $('rpS').onclick = function () {
+      keep(); if (!rpOk()) return;
+      var b = $('rpS'); b.disabled = true; b.textContent = 'Envoi…';
+      rpc('gp_chat_send', { p_agent: S.agent, p_pin: S.pin, p_conv: 'p:admin', p_body: rpBody(), p_reply: null, p_fname: null, p_ftype: null, p_fdata: null })
+        .then(function () { var kd = S.rp.kind; S.rp = null; S.msg = '✔ ' + (kd === 'chg' ? 'Proposition envoyée' : 'Anomalie signalée') + ' à votre responsable. Sa réponse arrivera dans l\'onglet Chat.'; S.cls = 'ok'; render(); window.scrollTo(0, 0); try { CH.poll(); } catch (e) {} })
+        .catch(function (e) { S.msg = 'Message non envoyé : ' + esc(e.message); S.cls = 'err'; render(); window.scrollTo(0, 0); });
+    };
+  }
+  function rpFocus() { setTimeout(function () { var c = $('rpCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
   function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { S.view = v; }); }
   function login() {
     S.agent = $('ag').value; S.pin = $('pin').value.trim();
     if (!S.agent || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code PIN.'; S.cls = 'err'; render(); return; }
-    load().then(function () { S.msg = ''; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; CH.reset(); CH.start(); render(); pollNotifs(); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
+    load().then(function () { S.msg = ''; S.rp = null; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; CH.reset(); CH.start(); render(); pollNotifs(); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
   }
   function send() {
     var p = plan(); S.motif = $('mo').value.trim();
@@ -1184,7 +1254,7 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
       .then(function () { S.msg = '✔ Demande envoyée. Elle attend la validation de votre responsable.'; S.cls = 'ok'; S.sel = null; S.motif = ''; return load(); })
       .then(render).catch(function (e) { S.msg = 'Demande refusée : ' + esc(e.message); S.cls = 'err'; render(); });
   }
-  $('out').onclick = function () { CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.sel = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; PICK = null; render(); };
+  $('out').onclick = function () { CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; PICK = null; render(); };
   S.agent = store.get('gp_agent') || null;
   if (!URL_ || !KEY) { render(); return; }
   rpc('gp_list_agents').then(function (l) { S.agents = l || []; render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
