@@ -802,10 +802,12 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
   }
 
 /*GPCHAT-BEGIN*/
-// ===== Chat Espace billettiste (commun : page agents, page responsables, application du PC) — ES5 =====
+// ===== Chat Espace billettiste v2 « modèle WhatsApp » (commun : page agents, page responsables, application du PC) — ES5 =====
+// arrivée instantanée (signal temps réel Supabase, sans contenu), envoi immédiat à l'écran avec ⏱ ✓ ✓✓, renvoi automatique, affichage allégé
 function GPChat(A) {
   var C = { st: null, rev: 0, M: {}, ids: [], conv: null, q: '', draft: {}, reply: null, edit: null, pick: null, act: null, rx: null,
-            typingAt: 0, typingSent: false, el: null, timer: null, busy: false, lastMax: 0, seen: {}, hl: null, err: '', ac: null, lastPoll: 0, alive: false, gen: 0, err2: '' };
+            typingAt: 0, typingSent: false, el: null, timer: null, busy: false, lastMax: 0, seen: {}, hl: null, err: '', ac: null, lastPoll: 0, alive: false, gen: 0, err2: '',
+            cv: {}, pend: [], tid: 0, lim: {}, unFrom: {}, fails: 0, pollAt: 0, rt: null };
   var EMO = ['👍', '❤️', '😂', '😮', '😢', '🙏', '✅'];
   var DAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   var MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -853,11 +855,9 @@ function GPChat(A) {
     if (isMgr()) { var u0 = me(); if (m.k === 'mgr' && m.f === u0.id) return 'p:' + m.t; if (m.k === 'agent' && m.t === u0.id) return 'p:' + m.f; return 'x:' + [m.f, m.t].sort().join('|'); }
     return 'p:' + (m.k === 'agent' && m.f === me().id ? m.t : m.f);
   }
-  function list(key) { var o = []; for (var i = 0; i < C.ids.length; i++) { var m = C.M[C.ids[i]]; if (keyOf(m) === key) o.push(m); } return o; }
-  function convs() {
-    var o = {}; for (var i = 0; i < C.ids.length; i++) { var m = C.M[C.ids[i]], k = keyOf(m); (o[k] = o[k] || []).push(m); }
-    return o;
-  }
+  function index() { var o = {}; for (var i = 0; i < C.ids.length; i++) { var m = C.M[C.ids[i]], k = keyOf(m); (o[k] = o[k] || []).push(m); } C.cv = o; }
+  function list(key) { return C.cv[key] || []; }
+  function convs() { return C.cv; }
   function readOf(who, conv) { var r = (C.st && C.st.reads) || []; for (var i = 0; i < r.length; i++) if (r[i][0] === who && r[i][2] === conv) return +r[i][3]; return 0; }
   function myRead(k) { return Math.max(readOf(me().key, k), C.seen[k] || 0); }
   function unreadIn(k, l) { var s = myRead(k), n = 0; for (var i = 0; i < l.length; i++) if (l[i].id > s && !mine(l[i]) && !l[i].del) n++; return n; }
@@ -912,6 +912,40 @@ function GPChat(A) {
       }
     } catch (e) {}
   }
+  // ---------- temps réel : un simple signal « il y a du nouveau » (aucun contenu ne passe par là) ----------
+  var RT = { ws: null, ok: false, ref: 0, hb: null, retry: 0, tm: null, deb: null };
+  var TOPIC = 'realtime:gpchat-v2';
+  function rtCfg() { try { return A.rt ? A.rt() : null; } catch (e) { return null; } }
+  function rtSend(o) { try { if (RT.ws && RT.ws.readyState === 1) { RT.ref++; o.ref = String(RT.ref); RT.ws.send(JSON.stringify(o)); return true; } } catch (e) {} return false; }
+  function rtOpen() {
+    var c = rtCfg(), W = window.WebSocket;
+    if (!C.alive || !c || !c.url || !c.key || !W || (RT.ws && RT.ws.readyState <= 1)) return;
+    var ws;
+    try { ws = new W(String(c.url).replace(/\/+$/, '').replace(/^http/, 'ws') + '/realtime/v1/websocket?apikey=' + encodeURIComponent(c.key) + '&vsn=1.0.0'); } catch (e) { return; }
+    RT.ws = ws; RT.ok = false;
+    ws.onopen = function () {
+      rtSend({ topic: TOPIC, event: 'phx_join', payload: { config: { broadcast: { self: false, ack: false }, presence: { key: '' }, 'private': false }, access_token: c.key }, join_ref: '1' });
+      if (RT.hb) clearInterval(RT.hb);
+      RT.hb = setInterval(function () { rtSend({ topic: 'phoenix', event: 'heartbeat', payload: {} }); }, 25000);
+    };
+    ws.onmessage = function (e) {
+      var m = null; try { m = JSON.parse(e.data); } catch (x) { return; }
+      if (!m || m.topic !== TOPIC) return;
+      if (m.event === 'phx_reply' && m.payload && m.payload.status === 'ok' && !RT.ok) { RT.ok = true; RT.retry = 0; schedule(); poll(); }
+      else if (m.event === 'broadcast') { if (RT.deb) clearTimeout(RT.deb); RT.deb = setTimeout(function () { RT.deb = null; poll(); }, 120); }
+    };
+    ws.onclose = ws.onerror = function () {
+      if (RT.ws !== ws) return;
+      RT.ws = null; RT.ok = false; if (RT.hb) { clearInterval(RT.hb); RT.hb = null; }
+      if (!C.alive) return;
+      schedule();
+      if (RT.tm) clearTimeout(RT.tm);
+      RT.retry = Math.min(RT.retry + 1, 6);
+      RT.tm = setTimeout(function () { RT.tm = null; rtOpen(); }, 1000 * Math.pow(2, RT.retry));
+    };
+  }
+  function rtClose() { if (RT.tm) { clearTimeout(RT.tm); RT.tm = null; } if (RT.hb) { clearInterval(RT.hb); RT.hb = null; } var w = RT.ws; RT.ws = null; RT.ok = false; if (w) try { w.close(); } catch (e) {} }
+  function ping() { rtSend({ topic: TOPIC, event: 'broadcast', payload: { type: 'broadcast', event: 'p', payload: {} }, join_ref: '1' }); }
   // ---------- échanges avec le serveur ----------
   function visible() { return C.el && C.alive && !document.hidden && (!A.shown || A.shown()); }
   function threadOpen() { return visible() && C.conv; }
@@ -919,12 +953,18 @@ function GPChat(A) {
   function schedule(ms) {
     if (C.timer) clearTimeout(C.timer);
     if (!C.alive) return;
-    C.timer = setTimeout(function () { poll(); }, ms != null ? ms : (threadOpen() ? 3000 : visible() ? 6000 : (A.idle || 20000)));
+    if (ms == null) {
+      if (C.err) ms = Math.min(30000, 2000 * Math.pow(2, Math.min(C.fails, 4)));
+      else if (RT.ok) ms = threadOpen() ? 5000 : visible() ? 12000 : 30000;
+      else ms = threadOpen() ? 2500 : visible() ? 5000 : (A.idle || 20000);
+    }
+    C.timer = setTimeout(function () { poll(); }, ms);
   }
   function poll(cb) {
     if (!C.alive) return;
     if (C.busy) { C.again = true; return; }
-    C.busy = true; C.lastPoll = +new Date(); var gen = C.gen;
+    C.busy = true; C.lastPoll = +new Date(); var gen = C.gen, startAt = C.lastPoll;
+    if (!RT.ws && !RT.tm) rtOpen();
     var k = threadOpen() ? C.conv : null, ty = !!(k && C.typingAt && (+new Date() - C.typingAt < 6000) && canPost(k));
     var seen = k ? lastId(k) : 0;
     if (k && seen) C.seen[k] = Math.max(C.seen[k] || 0, seen);
@@ -934,8 +974,9 @@ function GPChat(A) {
       C.busy = false;
       if (!C.alive) return;
       if (C.again) { C.again = false; setTimeout(function () { poll(); }, 0); }
-      if (e) { C.err = e; if (C.el) drawErr(); schedule(15000); if (cb) cb(e); return; }
-      C.err = '';
+      if (e) { C.err = e; C.fails++; if (C.el) drawErr(); schedule(); if (cb) cb(e); return; }
+      var wasErr = !!C.err; C.err = ''; C.fails = 0; if (wasErr && C.el) drawErr();
+      var pk = []; for (var j = 0; j < C.pend.length; j++) if (!(C.pend[j].st === 'done' && C.pend[j].doneAt < startAt)) pk.push(C.pend[j]); C.pend = pk;
       var first = !C.st;
       if (r.full) { C.M = {}; }
       var ms = r.msgs || [], fresh = 0, mx = C.lastMax;
@@ -947,6 +988,7 @@ function GPChat(A) {
       C.lastMax = mx;
       C.ids = []; for (var id in C.M) if (C.M.hasOwnProperty(id)) C.ids.push(+id);
       C.ids.sort(function (a, b) { return a - b; });
+      index();
       C.st = r; C.rev = r.rev || 0;
       if (fresh) beep();
       if (A.onUnread) A.onUnread(totalUnread());
@@ -965,8 +1007,15 @@ function GPChat(A) {
     draw(true);
     if (C.alive) { if (!C.st || +new Date() - C.lastPoll > 2500) poll(); else schedule(); }
   }
+  function scrollBtn() {
+    var T = $q('gcThr'), B = $q('gcDown'); if (!T || !B) return;
+    var far = T.scrollHeight - T.scrollTop - T.clientHeight > 200;
+    B.style.display = far ? 'block' : 'none';
+    if (!far) { C.newBelow = 0; }
+    B.innerHTML = '&#8595;' + (C.newBelow ? '<i>' + C.newBelow + '</i>' : '');
+  }
   function unmount() { C.el = null; C.typingAt = 0; schedule(); }
-  function drawErr() { var b = $q('gcErr'); if (b) b.innerHTML = (C.err ? '<div class="gcerr">Connexion impossible : ' + esc(C.err) + '</div>' : '') + (C.err2 ? '<div class="gcerr">' + esc(C.err2) + '</div>' : ''); }
+  function drawErr() { var b = $q('gcErr'); if (b) b.innerHTML = (C.err ? '<div class="gcoff">&#9888; Hors connexion — nouvelle tentative automatique… <button id="gcRe">Réessayer</button></div>' : '') + (C.err2 ? '<div class="' + (C.err2.charAt(0) === '✔' ? 'gcok' : 'gcerr') + '">' + esc(C.err2) + '</div>' : ''); var r = $q('gcRe'); if (r) r.onclick = function () { C.fails = 0; poll(); }; }
   function flash(t) { C.err2 = t; drawErr(); setTimeout(function () { if (C.err2 === t) { C.err2 = ''; drawErr(); } }, 6000); }
   function draw(force) {
     if (!C.el || !$q('gcRoot')) return;
@@ -974,10 +1023,12 @@ function GPChat(A) {
     $q('gcRoot').className = 'gc' + (C.wasWide ? '' : ' one') + (C.conv ? ' open' : '');
     drawList(force); drawMain(force);
   }
+  function pendOf(k) { var o = []; for (var i = 0; i < C.pend.length; i++) if (C.pend[i].k === k && C.pend[i].st !== 'done') o.push(C.pend[i]); return o; }
   function item(k, sub, l, extra) {
-    var u = unreadIn(k, l), lm = l.length ? l[l.length - 1] : null, ty = typingTxt(k), ic = icon(k), on = '';
+    var u = unreadIn(k, l), lm = l.length ? l[l.length - 1] : null, ty = typingTxt(k), ic = icon(k), on = '', pd = pendOf(k);
+    if (pd.length) { var px = pd[pd.length - 1]; lm = { id: 1e15, k: me().mgr ? 'mgr' : 'agent', f: me().id, n: me().name, b: px.b, fn: px.fn, at: px.at, _p: px.st }; }
     if (k.indexOf('p:') === 0) { var p = person(k.slice(2)); on = '<b class="gcdot' + (p && p.on ? ' on' : '') + '"></b>'; }
-    var line = ty ? '<em class="gcty">' + ty + '</em>' : lm ? (mine(lm) ? 'Vous : ' : (k.indexOf('p:') === 0 ? '' : esc(lm.n.split(' ')[0]) + ' : ')) + esc(prev(lm)) : esc(sub || '');
+    var line = ty ? '<em class="gcty">' + ty + '</em>' : lm ? (lm._p ? (lm._p === 'failed' ? '<b class="gcwarn">&#9888;</b> ' : '&#9201; ') : mine(lm) ? 'Vous : ' : (k.indexOf('p:') === 0 ? '' : esc(lm.n.split(' ')[0]) + ' : ')) + esc(prev(lm)) : esc(sub || '');
     return '<div class="gci' + (C.conv === k ? ' on' : '') + (u ? ' un' : '') + '" data-k="' + esc(k) + '"><span class="gcavw">' + av(k, title(k), ic) + on + '</span>' +
       '<span class="gcit"><span class="gcr1"><b>' + esc(title(k)) + '</b>' + (lm ? '<small>' + shortWhen(ts(lm.at)) + '</small>' : '') + '</span>' +
       '<span class="gcr2"><span>' + line + '</span>' + (u ? '<i class="gcbdg">' + (u > 99 ? '99+' : u) + '</i>' : '') + (extra || '') + '</span></span></div>';
@@ -993,7 +1044,7 @@ function GPChat(A) {
     if (sal) h += '<div class="gcsec">Salons</div>' + sal;
     var pv = [];
     for (k in cv) if (cv.hasOwnProperty(k) && (k.indexOf('p:') === 0 || k.indexOf('x:') === 0)) pv.push(k);
-    pv.sort(function (a, b) { return cv[b][cv[b].length - 1].id - cv[a][cv[a].length - 1].id; });
+    pv.sort(function (a, b) { return (pendOf(b).length ? 1e15 : cv[b][cv[b].length - 1].id) - (pendOf(a).length ? 1e15 : cv[a][cv[a].length - 1].id); });
     var ph = '';
     for (i = 0; i < pv.length; i++) if (match(title(pv[i]))) ph += item(pv[i], '', cv[pv[i]]);
     if (ph && u.mgr) {
@@ -1029,7 +1080,7 @@ function GPChat(A) {
     for (i = 0; i < it.length; i++) if (it[i].getAttribute('data-k')) it[i].onclick = function () { open(this.getAttribute('data-k'), this.getAttribute('data-m')); };
   }
   function open(k, mid) {
-    if (C.conv !== k) { C.reply = null; C.edit = null; C.pick = null; C.act = null; C.rx = null; C.typingAt = 0; }
+    if (C.conv !== k) { C.reply = null; C.edit = null; C.pick = null; C.act = null; C.rx = null; C.typingAt = 0; C.newBelow = 0; C.unFrom[k] = unreadIn(k, list(k)) ? myRead(k) : null; var T0 = $q('gcThr'); if (T0) T0._h = null; }
     C.conv = k; C.hl = mid ? +mid : null;
     draw(true);
     var t = $q('gcTxt'); if (t && !TOUCH) try { t.focus(); } catch (e) {}
@@ -1043,8 +1094,10 @@ function GPChat(A) {
     if (M._k !== k || force) {
       M._k = k;
       M.innerHTML = '<div class="gch"><button class="gcback" id="gcBack" title="Retour">&#8592;</button><span class="gcavw" id="gcHav"></span><span class="gcht"><b id="gcHt"></b><small id="gcHs"></small></span></div>' +
-        '<div id="gcErr"></div><div class="gcthr" id="gcThr"></div><div id="gcCmp"></div>';
+        '<div id="gcErr"></div><div class="gcthrw"><div class="gcthr" id="gcThr"></div><button class="gcdown" id="gcDown" title="Aller en bas">&#8595;</button></div><div id="gcCmp"></div>';
       $q('gcBack').onclick = back;
+      $q('gcThr').onscroll = scrollBtn;
+      $q('gcDown').onclick = function () { var T = $q('gcThr'); if (T) T.scrollTop = T.scrollHeight; C.newBelow = 0; scrollBtn(); };
       M._t = null; drawCmp();
     }
     drawErr();
@@ -1079,13 +1132,14 @@ function GPChat(A) {
       if (m.b) h += '<span class="gctx">' + txt(m.b) + '</span>';
     }
     var tick = '';
-    if (my && !m.del) { var sb = seenBy(k, m); tick = '<span class="gctk' + (sb.length ? ' seen' : '') + '" title="' + (sb.length ? 'Vu par : ' + esc(sb.join(', ')) : 'Envoyé') + '">' + (sb.length ? '✓✓' : '✓') + '</span>'; if (lastMine && sb.length && k.indexOf('p:') !== 0) tick += ' <span class="gcvu">vu par ' + sb.length + '</span>'; }
+    if (my && !m.del) { var sb = seenBy(k, m); tick = '<span class="gctk' + (sb.length ? ' seen' : '') + '" title="' + (sb.length ? 'Lu par : ' + esc(sb.join(', ')) : 'Envoyé') + '">' + (sb.length ? '✓✓' : '✓') + '</span>'; if (lastMine && sb.length && k.indexOf('p:') !== 0) tick += ' <span class="gcvu">lu par ' + sb.length + '</span>'; }
     h += '<small class="gcft">' + (m.ed && !m.del ? 'modifié · ' : '') + hm(d) + ' ' + tick + '</small>';
     h += '</div>' + rxHtml(m);
     if (C.act === m.id && !m.del) {
       h += '<div class="gcact' + (my ? ' me' : '') + '">';
       for (var i = 0; i < EMO.length; i++) h += '<button data-re="' + m.id + '" data-e="' + EMO[i] + '">' + EMO[i] + '</button>';
       if (canPost(k)) h += '<button data-do="reply">↩ Répondre</button>';
+      if (m.b) h += '<button data-do="copy">&#128203; Copier</button>';
       if (my) h += '<button data-do="edit">✎ Modifier</button>';
       if (my || isMgr()) h += '<button data-do="del">🗑 Supprimer</button>';
       h += '</div>';
@@ -1094,23 +1148,45 @@ function GPChat(A) {
   }
   function drawThread() {
     var T = $q('gcThr'); if (!T) return;
-    var k = C.conv, l = list(k), h = '', pd = '', pf = '', lastMine = 0, i;
+    var k = C.conv, all = list(k), h = '', pd = '', pf = '', lastMine = 0, i, lim = C.lim[k] || 60, uf = C.unFrom[k], ufDone = uf == null, ufN = 0;
+    var st0 = Math.max(0, all.length - lim), l = all.slice(st0), pe = pendOf(k);
+    if (C.hl) { for (i = 0; i < st0; i++) if (all[i].id === C.hl) { C.lim[k] = all.length - i + 10; return drawThread(); } }
     for (i = l.length - 1; i >= 0; i--) if (mine(l[i]) && !l[i].del) { lastMine = l[i].id; break; }
+    if (!ufDone) { for (i = 0; i < all.length; i++) if (all[i].id > uf && !mine(all[i]) && !all[i].del) ufN++; if (ufN > 60 || !ufN) ufDone = true; }
+    if (st0 > 0) h += '<div class="gcmore"><button id="gcMore">&#8593; Messages précédents (' + st0 + ')</button></div>';
     for (i = 0; i < l.length; i++) {
       var m = l[i], d = ts(m.at), dk = dayKey(d);
       if (dk !== pd) { h += '<div class="gcday"><span>' + dayLabel(d) + '</span></div>'; pd = dk; pf = ''; }
+      if (!ufDone && m.id > uf && !mine(m)) { ufDone = true; h += '<div class="gcunr" id="gcUnr"><span>' + ufN + (ufN > 1 ? ' messages non lus' : ' message non lu') + '</span></div>'; pf = ''; }
       var who = m.k + m.f, grp = who !== pf; pf = who;
       h += bubble(m, k, grp, m.id === lastMine);
     }
-    if (!l.length) h = '<p class="gchint gcc">' + (k === 'g' ? 'Aucun message. Écrivez le premier !' : canPost(k) ? 'Écrivez votre premier message.' : 'Aucun message.') + '</p>';
-    var near = T.scrollHeight - T.scrollTop - T.clientHeight < 90;
+    for (i = 0; i < pe.length; i++) h += pbubble(pe[i]);
+    if (!all.length && !pe.length) h = '<p class="gchint gcc">' + (k === 'g' ? 'Aucun message. Écrivez le premier !' : canPost(k) ? 'Écrivez votre premier message.' : 'Aucun message.') + '</p>';
+    var near = T.scrollHeight - T.scrollTop - T.clientHeight < 120;
     if (T._h === h) return;
-    var first = T._h == null, mineNew = l.length && mine(l[l.length - 1]) && T._last !== l[l.length - 1].id;
-    T._h = h; T._last = l.length ? l[l.length - 1].id : 0; T.innerHTML = h;
+    var lastKey = pe.length ? 'p' + pe[pe.length - 1].tid : (l.length ? l[l.length - 1].id : 0);
+    var first = T._h == null, mineNew = (pe.length || (l.length && mine(l[l.length - 1]))) && T._last !== lastKey;
+    var newOther = !first && !near && !mineNew && l.length && T._last !== lastKey && !mine(l[l.length - 1]);
+    var keepTop = T._more ? T.scrollHeight - T.scrollTop : 0;
+    T._h = h; T._last = lastKey; T.innerHTML = h;
+    if ($q('gcMore')) $q('gcMore').onclick = function () { C.lim[k] = lim + 80; T._more = true; T._h = null; drawThread(); };
+    if (keepTop) { T._more = false; T.scrollTop = T.scrollHeight - keepTop; bindThread(T); A.bindFiles(T, l, function () {}); scrollBtn(); return; }
+    if (newOther) C.newBelow = (C.newBelow || 0) + 1;
     if (C.hl && $q('gcm' + C.hl)) { try { $q('gcm' + C.hl).scrollIntoView(false); } catch (e) {} var hl = C.hl; setTimeout(function () { if (C.hl === hl) { C.hl = null; var x = $q('gcm' + hl); if (x) x.className = x.className.replace(/ hl\b/, ''); } }, 2500); }
+    else if (first && $q('gcUnr')) { try { $q('gcUnr').scrollIntoView(true); } catch (e) {} }
     else if (first || near || mineNew) T.scrollTop = T.scrollHeight;
     A.bindFiles(T, l, function () { var s = T.scrollHeight - T.scrollTop - T.clientHeight < 400; T._h = null; drawThread(); if (s) T.scrollTop = T.scrollHeight; });
-    bindThread(T);
+    bindThread(T); scrollBtn();
+  }
+  function pbubble(p) {
+    var h = '<div class="gcb me pend' + (p.st === 'failed' ? ' fail' : '') + '">';
+    if (p.rq) h += '<span class="gcq"><b>' + esc(p.rq.n) + '</b>' + esc(String(p.rq.b || '').slice(0, 120)) + '</span>';
+    if (p.fn) h += '<span class="gctx">&#128206; ' + esc(p.fn) + '</span>';
+    if (p.b) h += '<span class="gctx">' + txt(p.b) + '</span>';
+    h += '<small class="gcft">' + hm(ts(p.at)) + ' ' + (p.st === 'failed' ? '<b class="gcwarn">&#9888; Non envoyé</b>' : '<span class="gctk" title="Envoi en cours">&#9201;</span>') + '</small>';
+    if (p.st === 'failed') h += '<span class="gcfail">' + esc(p.err || '') + ' <button data-retry="' + p.tid + '">&#8635; Renvoyer</button> <button data-drop="' + p.tid + '">&#10005;</button></span>';
+    return '<div class="gcrow me">' + h + '</div></div>';
   }
   function bindThread(T) {
     var all = T.getElementsByTagName('*'), i;
@@ -1125,6 +1201,8 @@ function GPChat(A) {
       if (x.getAttribute && x.getAttribute('data-re')) x.onclick = function () { react(+this.getAttribute('data-re'), this.getAttribute('data-e')); };
       if (x.getAttribute && x.getAttribute('data-rx')) x.onclick = function () { react(+this.getAttribute('data-rx'), this.getAttribute('data-e')); };
       if (x.getAttribute && x.getAttribute('data-do')) x.onclick = function () { action(this.getAttribute('data-do')); };
+      if (x.getAttribute && x.getAttribute('data-retry')) x.onclick = function () { var p = findP(+this.getAttribute('data-retry')); if (p) { p.st = 'sending'; p.tries = 0; redrawT(); deliver(p); } };
+      if (x.getAttribute && x.getAttribute('data-drop')) x.onclick = function () { var t = +this.getAttribute('data-drop'), o = []; for (var j = 0; j < C.pend.length; j++) if (C.pend[j].tid !== t) o.push(C.pend[j]); C.pend = o; redrawT(); };
     }
   }
   function react(id, e) {
@@ -1132,22 +1210,32 @@ function GPChat(A) {
     var m = C.M[id], u = me().key, had = false, i;
     if (m) { m.rx = m.rx ? m.rx.slice() : []; for (i = 0; i < m.rx.length; i++) if (m.rx[i][0] === e && m.rx[i][1] === u) { m.rx.splice(i, 1); had = true; break; } if (!had) m.rx.push([e, u, me().name || 'Moi']); }
     var T = $q('gcThr'); if (T) { T._h = null; drawThread(); }
-    A.call('act', { act: 'react', id: id, emoji: e }, function (err) { if (err) flash(err); poll(); });
+    A.call('act', { act: 'react', id: id, emoji: e }, function (err) { if (err) flash(err); else ping(); poll(); });
   }
   function action(a) {
     var m = C.M[C.act]; if (!m) return;
-    if (a === 'reply') { C.reply = m.id; C.edit = null; }
+    if (a === 'copy') { copyTxt(m.b || ''); }
+    else if (a === 'reply') { C.reply = m.id; C.edit = null; }
     else if (a === 'edit') { C.edit = m.id; C.reply = null; C.draft[C.conv] = m.b || ''; }
     else if (a === 'del') {
       var id = m.id;
       A.confirm('Supprimer ce message ? Il sera remplacé par « Message supprimé » chez tout le monde.', function () {
-        A.call('act', { act: 'del', id: id }, function (err) { if (err) flash(err); poll(); });
+        A.call('act', { act: 'del', id: id }, function (err) { if (err) flash(err); else ping(); poll(); });
       });
     }
     C.act = null; var T = $q('gcThr'); if (T) { T._h = null; drawThread(); }
     drawCmp();
-    var t = $q('gcTxt'); if (t) { try { t.focus(); if (a === 'edit') t.value = C.draft[C.conv]; } catch (e) {} }
+    var t = $q('gcTxt'); if (t && a !== 'copy') { try { t.focus(); if (a === 'edit') t.value = C.draft[C.conv]; } catch (e) {} }
   }
+  function copyTxt(v) {
+    var ok = false;
+    try { if (window.clipboardData && window.clipboardData.setData) ok = window.clipboardData.setData('Text', v); } catch (e) {}
+    if (!ok) try { var ta = document.createElement('textarea'); ta.value = v; ta.style.position = 'fixed'; ta.style.top = '-200px'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (e) {}
+    if (!ok) try { if (navigator.clipboard && navigator.clipboard.writeText) { var pr = navigator.clipboard.writeText(v); if (pr && pr.then) pr.then(null, function () {}); ok = true; } } catch (e) {}
+    flash(ok ? '✔ Texte copié' : 'Copie impossible');
+  }
+  function redrawT() { var T = $q('gcThr'); if (T) { T._h = null; drawThread(); } drawList(); }
+  function findP(t) { for (var i = 0; i < C.pend.length; i++) if (C.pend[i].tid === t) return C.pend[i]; return null; }
   function drawCmp() {
     var P = $q('gcCmp'), k = C.conv; if (!P || !k) return;
     if (!canPost(k)) { P.innerHTML = '<div class="gcro">Conversation privée entre agents : vous pouvez la lire et supprimer un message, mais pas y écrire.</div>'; return; }
@@ -1161,7 +1249,7 @@ function GPChat(A) {
     var t = $q('gcTxt'); fit(t);
     t.onkeyup = t.oninput = function () {
       C.draft[k] = this.value; fit(this);
-      if (this.value.replace(/\s/g, '')) { var was = C.typingAt && (+new Date() - C.typingAt < 6000); C.typingAt = +new Date(); if (!was || !C.typingSent) { if (!C.busy) poll(); } }
+      if (this.value.replace(/\s/g, '')) { var was = C.typingAt && (+new Date() - C.typingAt < 6000); C.typingAt = +new Date(); if (!was || !C.typingSent) { if (!C.busy) poll(function (er) { if (!er) ping(); }); } }
       else C.typingAt = 0;
     };
     t.onkeydown = function (e) { e = e || window.event; if ((e.keyCode === 13) && !e.shiftKey && (!TOUCH || e.ctrlKey)) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; send(); return false; } if (e.keyCode === 27 && (C.reply || C.edit)) { cancel(); } };
@@ -1186,27 +1274,43 @@ function GPChat(A) {
       return;
     }
     if (!b && !pk) return;
-    btn.disabled = true; btn.innerHTML = pk ? '…' : btn.innerHTML;
+    var rq = C.reply && C.M[C.reply] ? { n: C.M[C.reply].n, b: prev(C.M[C.reply]) } : null;
+    var p = { tid: ++C.tid, k: k, b: b, rp: C.reply, rq: rq, fn: pk ? pk.name : null, pk: pk, f: null, st: 'sending', tries: 0, at: new Date().toISOString() };
+    C.pend.push(p);
+    C.draft[k] = ''; C.reply = null; C.pick = null; C.typingAt = 0;
+    drawCmp(); var tt = $q('gcTxt'); if (tt && !TOUCH) try { tt.focus(); } catch (e) {}
+    var T = $q('gcThr'); if (T) { T._h = null; drawThread(); T.scrollTop = T.scrollHeight; }
+    drawList();
+    deliver(p);
+  }
+  function transient(err) { return /connexion|réseau|reseau|fetch|network|timeout|délai|erreur (0|5\d\d)|déconnecté|internet|abort|load failed/i.test(String(err || '')); }
+  function deliver(p) {
     var go = function (f) {
-      A.call('send', { conv: k, body: b, reply: C.reply, fname: f ? f.name : null, ftype: f ? f.type : null, fdata: f ? f.data : null }, function (err) {
-        var bt = $q('gcSend'); if (bt) { bt.disabled = false; bt.innerHTML = '&#10148;'; }
-        if (err) { flash('Message non envoyé : ' + err); return; }
-        C.draft[k] = ''; C.reply = null; C.pick = null; C.typingAt = 0;
-        if (C.conv === k) { drawCmp(); var tt = $q('gcTxt'); if (tt && !TOUCH) try { tt.focus(); } catch (e) {} }
-        poll();
+      p.f = f;
+      A.call('send', { conv: p.k, body: p.b, reply: p.rp, fname: f ? f.name : null, ftype: f ? f.type : null, fdata: f ? f.data : null }, function (err) {
+        if (err) {
+          p.tries++;
+          if (transient(err) && p.tries < 4) { setTimeout(function () { if (p.st === 'sending') deliver(p); }, 1500 * p.tries); return; }
+          p.st = 'failed'; p.err = transient(err) ? 'Pas de connexion internet.' : String(err).slice(0, 120); redrawT(); return;
+        }
+        p.st = 'done'; p.doneAt = +new Date(); p.pk = null; p.f = null;
+        ping(); poll();
       });
     };
-    if (pk) A.readFile(pk, function (err, f) { if (err) { var bt = $q('gcSend'); if (bt) { bt.disabled = false; bt.innerHTML = '&#10148;'; } flash(err); return; } go(f); });
+    if (p.f) go(p.f);
+    else if (p.pk) A.readFile(p.pk, function (err, f) { if (err) { p.st = 'failed'; p.err = String(err); redrawT(); return; } go(f); });
     else go(null);
   }
-  if (document.addEventListener) document.addEventListener('visibilitychange', function () { if (!document.hidden && C.alive) poll(); });
+  if (document.addEventListener) document.addEventListener('visibilitychange', function () { if (!document.hidden && C.alive) { if (!RT.ws) { RT.retry = 0; rtOpen(); } poll(); } });
+  if (window.addEventListener) window.addEventListener('online', function () { if (C.alive) { C.fails = 0; RT.retry = 0; rtOpen(); poll(); } });
   var rsz = null;
   if (window.addEventListener) window.addEventListener('resize', function () { if (rsz) clearTimeout(rsz); rsz = setTimeout(function () { if (C.el && $q('gcRoot')) { var w = wide(); if (w !== C.wasWide) { C.wasWide = w; draw(true); } } }, 150); });
   return {
     mount: mount, unmount: unmount, poll: poll,
-    stop: function () { C.alive = false; if (C.timer) clearTimeout(C.timer); C.timer = null; },
-    start: function () { if (!C.alive) { C.alive = true; } poll(); },
-    reset: function () { C.gen++; C.busy = false; if (C.timer) clearTimeout(C.timer); C.timer = null; C.st = null; C.rev = 0; C.M = {}; C.ids = []; C.conv = null; C.q = ''; C.draft = {}; C.reply = null; C.edit = null; C.pick = null; C.act = null; C.seen = {}; C.lastMax = 0; C.err = ''; },
+    stop: function () { C.alive = false; if (C.timer) clearTimeout(C.timer); C.timer = null; rtClose(); },
+    start: function () { if (!C.alive) { C.alive = true; } rtOpen(); poll(); },
+    reset: function () { C.gen++; C.busy = false; if (C.timer) clearTimeout(C.timer); C.timer = null; rtClose(); C.st = null; C.rev = 0; C.M = {}; C.ids = []; C.cv = {}; C.pend = []; C.lim = {}; C.unFrom = {}; C.conv = null; C.q = ''; C.draft = {}; C.reply = null; C.edit = null; C.pick = null; C.act = null; C.seen = {}; C.lastMax = 0; C.err = ''; C.fails = 0; },
+    live: function () { return RT.ok; },
     unread: totalUnread,
     redraw: function () { if (C.el) draw(true); }
   };
@@ -1252,10 +1356,23 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
 '.gcclip,.gcsend{flex:0 0 auto;height:38px;min-width:38px;border-radius:19px;border:1px solid #c9d2de;background:#fff;cursor:pointer;font-size:17px;padding:0 10px}.gcsend{background:#1fa855;border-color:#1fa855;color:#fff;font-weight:600;font-size:15px}.gcsend[disabled]{opacity:.5}' +
 '.gcro{padding:10px 12px;background:#fff8e6;border-top:1px solid #f0dfb4;color:#7a5600;font-size:12.5px}' +
 '.gcerr{background:#fde3e3;color:#b3261e;font-size:12.5px;padding:6px 10px}' +
-'.gcb img.att{max-width:240px;max-height:240px;border-radius:6px;display:block;margin:2px 0}';
+'.gcb img.att{max-width:240px;max-height:240px;border-radius:6px;display:block;margin:2px 0}' +
+'.gcm{background:#efeae2}.gcthr{background:#efeae2}.gch{background:#f0f2f5}.gcl{background:#fff}.gci.on{background:#f0f2f5}.gci:hover{background:#f5f6f6}' +
+'.gcb{border-radius:8px;box-shadow:0 1px .5px rgba(11,20,26,.13)}.gcb.me{background:#d9fdd3;border-radius:8px}.gcrow .gcb:not(.me){border-top-left-radius:0}.gcrow.me .gcb{border-top-right-radius:0}' +
+'.gctk{color:#8696a0}.gctk.seen{color:#53bdeb}.gcvu{color:#53bdeb}' +
+'.gcsend{background:#00a884;border-color:#00a884;width:42px;height:42px;border-radius:50%;font-size:18px;padding:0}.gcsend:hover{background:#008f72}.gccmp{background:#f0f2f5;align-items:center}.gccmp textarea{border-color:#fff;background:#fff;border-radius:21px}' +
+'.gcclip{border:0;background:transparent;font-size:20px}.gcbdg{background:#25d366}.gci.un .gcr1 small{color:#25d366}.gcdot.on{background:#25d366}' +
+'.gcday span{background:#fff;color:#54656f;box-shadow:0 1px .5px rgba(11,20,26,.13);text-transform:uppercase;font-size:11px}' +
+'.gcthrw{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}' +
+'.gcdown{display:none;position:absolute;right:14px;bottom:12px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.25);font-size:18px;cursor:pointer;color:#54656f}.gcdown i{position:absolute;top:-6px;right:-4px;background:#25d366;color:#fff;font-style:normal;font-size:11px;font-weight:700;border-radius:10px;padding:1px 6px}' +
+'.gcunr{text-align:center;margin:10px -12px;background:rgba(255,255,255,.6)}.gcunr span{display:inline-block;padding:4px 12px;font-size:12px;color:#54656f;background:#fff;border-radius:8px;margin:4px 0}' +
+'.gcmore{text-align:center;margin:4px 0 8px}.gcmore button{border:0;background:#fff;border-radius:14px;padding:5px 12px;font-size:12.5px;color:#00a884;cursor:pointer;box-shadow:0 1px .5px rgba(11,20,26,.13)}' +
+'.gcb.pend{opacity:.85}.gcb.fail{background:#fde3e3}.gcwarn{color:#b3261e}.gcfail{display:block;font-size:12px;color:#b3261e;margin-top:3px}.gcfail button{font-size:12px;border:1px solid #e4a3a3;background:#fff;border-radius:12px;padding:2px 8px;cursor:pointer;margin-left:4px}' +
+'.gcok{background:#d9fdd3;color:#0f6e3c;font-size:12.5px;padding:6px 10px}.gcoff{background:#fff4d6;color:#6b4e00;font-size:12.5px;padding:6px 10px}.gcoff button{font-size:12px;border:1px solid #e0c36b;background:#fff;border-radius:12px;padding:2px 8px;margin-left:6px;cursor:pointer}';
 /*GPCHAT-END*/
   (function () { var st = document.createElement('style'); st.appendChild(document.createTextNode(GPCHAT_CSS)); document.head.appendChild(st); })();
   var CH = GPChat({
+    rt: function () { return URL_ && KEY ? { url: URL_, key: KEY } : null; },
     me: function () { return { key: 'm:' + S.mgr, id: S.mgr, mgr: true, name: S.v ? S.v.me : '' }; },
     call: function (op, p, cb) {
       var mg = S.mgr, pin = S.pin;
