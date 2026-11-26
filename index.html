@@ -172,6 +172,39 @@ body.in main { padding-bottom: 100px; }
 .nban svg { flex: none; }
 body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { height: calc(100vh - 110px); height: calc(100dvh - 110px); min-height: 380px; }
 @media (max-width: 640px) { body.chat main { padding: 6px 4px 0; } body.chat .gc { border-radius: 8px; height: calc(100vh - 140px); height: calc(100dvh - 140px); } }
+/* ===== Profil billetterie : cartes d'embarquement ===== */
+:root { --gold: #f5b301; --sky: #2f6fd0; }
+header { background: var(--navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='60' viewBox='0 0 300 60'%3E%3Cpath d='M20 52 Q150 -10 280 40' fill='none' stroke='%23ffffff' stroke-opacity='.18' stroke-width='1.6' stroke-dasharray='4 6'/%3E%3Ccircle cx='20' cy='52' r='3' fill='%23ffffff' fill-opacity='.25'/%3E%3Ccircle cx='280' cy='40' r='3' fill='%23f5b301' fill-opacity='.7'/%3E%3C/svg%3E") no-repeat right center; }
+header .lg { background: linear-gradient(135deg, #2f6fd0, #1b4fa6); }
+body { background: var(--bg) radial-gradient(circle at 100% 0, rgba(47,111,208,.06), transparent 40%) fixed; }
+.card > h2:first-child { position: relative; padding-left: 12px; }
+.card > h2:first-child::before { content: ''; position: absolute; left: 0; top: 3px; bottom: 3px; width: 4px; border-radius: 2px; background: linear-gradient(var(--sky), var(--gold)); }
+.bp { padding: 0; overflow: hidden; border: 0; box-shadow: 0 6px 22px rgba(15,29,51,.14); position: relative; }
+.bph { display: flex; justify-content: space-between; align-items: center; gap: 10px; background: linear-gradient(100deg, #0f1d33, #1d3f75); color: #fff; padding: 10px 16px; font-size: 12px; letter-spacing: 1.2px; text-transform: uppercase; }
+.bph span { display: inline-flex; align-items: center; gap: 7px; font-weight: 700; color: var(--gold); } .bph b { font-weight: 600; opacity: .9; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bpm { display: flex; position: relative; }
+.bpl { flex: 1; min-width: 0; padding: 14px 16px 16px; }
+.bpl > h2 { padding-left: 0 !important; } .bpl > h2::before { display: none; }
+.bpl > small, .bpg small, .bps small { display: block; font-size: 10.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--mut); font-weight: 600; }
+.bpn { display: block; font-size: 21px; letter-spacing: .5px; margin: 2px 0 12px; line-height: 1.2; overflow-wrap: anywhere; }
+.bpg { display: flex; align-items: stretch; gap: 8px; }
+.bpg > div { flex: 1; min-width: 0; background: #f4f7fc; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+.bpg b { display: block; font-size: 17px; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bpg em { display: block; font-style: normal; font-size: 12px; color: var(--mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bpg .bpt { background: #eaf2ff; border-color: #c9dbfa; } .bpg .bpt b { color: #1b4fa6; }
+.bpg .bpx { flex: none; width: 26px; background: none; border: 0; padding: 0; display: flex; align-items: center; justify-content: center; color: var(--gold); }
+.bpg .bpx svg { transform: rotate(90deg); width: 20px; height: 20px; }
+.bpu { margin: 10px 0 0; font-size: 12px; }
+.bps { flex: none; width: 96px; padding: 14px 10px 12px; text-align: center; border-left: 2px dashed #cfd8e6; position: relative; background: #fbfcfe; }
+.bps::before, .bps::after { content: ''; position: absolute; left: -10px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); }
+.bps::before { top: -9px; } .bps::after { bottom: -9px; }
+.bps b { display: block; font-size: 16px; margin: 1px 0 8px; color: var(--ink); letter-spacing: .5px; }
+.bpbar { display: block; height: 34px; margin: 4px 4px 0; background: repeating-linear-gradient(90deg, #0f1d33 0 2px, transparent 2px 4px, #0f1d33 4px 5px, transparent 5px 8px, #0f1d33 8px 11px, transparent 11px 12px); opacity: .85; border-radius: 2px; }
+.bp .pri { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: linear-gradient(100deg, #1b4fa6, #2f6fd0); border: 0; box-shadow: 0 4px 12px rgba(47,111,208,.35); }
+@media (max-width: 420px) { .bps { width: 74px; padding: 12px 6px; } .bps b { font-size: 14px; } .bpn { font-size: 18px; } .bpg { flex-wrap: wrap; } .bpg .bpx { display: none; } .bpg > div { flex: 1 1 40%; } }
+.d.td { background: #fff7dc; border-color: var(--gold); } .d.td .n { color: #8a6200; font-weight: 700; }
+.mnav b { letter-spacing: .3px; }
+footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14px; margin-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -204,6 +237,7 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
       .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('Erreur ' + r.status)); return j; }); });
   }
   function today() { return key(new Date()); }
+  function vol(t) { t = String(t || '').replace(/^\s*[ée]quipe\s+/i, ''); if (t.length <= 4) return t.toUpperCase() || 'DB'; return t.split(/\s+/).map(function (w) { return w.charAt(0); }).join('').toUpperCase(); }
   function dayInfo(k) { var v = S.view; for (var i = 0; i < v.days.length; i++) if (v.days[i].day === k) return v.days[i]; return null; }
   function codeOf(c) { return (S.view.codes || {})[c] || null; }
   function requested(k) { return S.view.requests.some(function (r) { return (r.status === 'attente' || r.status === 'acceptee') && r.days.indexOf(k) >= 0; }); }
@@ -239,9 +273,11 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
     if (!S.view) {
       var o = '<option value="">— choisir —</option>';
       S.agents.forEach(function (a) { o += '<option value="' + esc(a.id) + '"' + (S.agent === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
-      h += '<div class="card"><h2>Bonjour !</h2><label>Votre nom</label><select id="ag">' + o + '</select>' +
-        '<label>Votre code confidentiel</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="code donné par votre responsable">' +
-        '<button class="pri" id="go">Se connecter</button><p class="hint" style="margin-top:10px">Ce code est personnel : ne le donnez à personne. Votre nom n\'apparaît pas ? Demandez votre code à votre responsable.</p></div>' + rstHtml();
+      h += '<div class="card bp"><div class="bph"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg> Carte d\'embarquement</span><b>Billetterie</b></div>' +
+        '<div class="bpm"><div class="bpl"><h2>Bonjour !</h2><label>Billettiste</label><select id="ag">' + o + '</select>' +
+        '<label>Code confidentiel</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="code donné par votre responsable">' +
+        '<button class="pri" id="go"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg> Embarquer</button><p class="hint" style="margin-top:10px">Ce code est personnel : ne le donnez à personne. Votre nom n\'apparaît pas ? Demandez votre code à votre responsable.</p></div>' +
+        '<div class="bps"><small>Porte</small><b>GP</b><small>Classe</small><b>Agent</b><i class="bpbar"></i></div></div></div>' + rstHtml();
       app.innerHTML = h + foot(); bindRst();
       $('go').onclick = login; $('pin').onkeydown = function (e) { if (e.key === 'Enter') login(); };
       return;
@@ -250,8 +286,16 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
     var nx = null, tk = today(); v.days.forEach(function (d) { if (!nx && d.day >= tk && d.code && codeOf(d.code) && codeOf(d.code).type === 'permanence' && d.code.indexOf('Vendredi') < 0) nx = d; });
     var td = dayInfo(tk);
     if (S.tab === 'plan' && nUnread()) h += '<div class="card nban" id="nBan"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 11v4.2L3.8 17a1 1 0 0 0 .7 1.7h15a1 1 0 0 0 .7-1.7l-1.7-1.8V11a6.5 6.5 0 0 0-5-6.3V4A1.5 1.5 0 0 0 12 2.5zM9.5 19.7a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg><span>' + nUnread() + ' notification(s) à lire et à approuver — touchez ici</span></div>';
-    if (S.tab === 'plan') h += '<div class="card"><h2>' + esc(v.agent.name) + '</h2><p class="hint">' + esc(v.agent.team || '') + (v.updated ? ' · planning mis à jour le ' + new Date(+v.updated).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') + '</p>' +
-      '<div class="sum"><div><small>Aujourd\'hui</small><b>' + esc(td && td.code ? td.code : '—') + '</b></div><div><small>Prochaine permanence</small><b>' + (nx ? esc(nx.code.replace(/^Permanence /, '')) + ' · ' + lbl(nx.day) : '—') + '</b></div></div></div>';
+    if (S.tab === 'plan') {
+      var tdc = td && td.code ? codeOf(td.code) : null, tdl = td && td.code ? (tdc && tdc.label && tdc.label !== td.code ? tdc.label : '') : '', now0 = new Date();
+      h += '<div class="card bp"><div class="bph"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg> Carte d\'embarquement</span><b>' + esc(v.agent.team || 'Division Billetterie') + '</b></div>' +
+        '<div class="bpm"><div class="bpl"><small>Billettiste</small><b class="bpn">' + esc(v.agent.name) + '</b>' +
+        '<div class="bpg"><div class="bpt"><small>Aujourd\'hui</small><b>' + esc(td && td.code ? td.code.replace(/^Weekend$/, 'Repos') : '—') + '</b>' + (tdl ? '<em>' + esc(tdl) + '</em>' : '') + '</div>' +
+        '<div class="bpx"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg></div>' +
+        '<div><small>Prochaine permanence</small><b>' + (nx ? esc(nx.code.replace(/^Permanence /, '')) : '—') + '</b>' + (nx ? '<em>' + esc(lbl(nx.day)) + '</em>' : '') + '</div></div>' +
+        (v.updated ? '<p class="hint bpu">Planning mis à jour le ' + new Date(+v.updated).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</p>' : '') + '</div>' +
+        '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
+    }
     h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button></div>';
     var isR = S.tab === 'recup';
     if (S.tab === 'notif') {
@@ -286,7 +330,7 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
       var first = pf; for (var e = 0; e < first.getDay(); e++) h += '<div class="d emp"></div>';
       pd.forEach(function (d, di) {
         var c = d.code ? codeOf(d.code) : null, ok = isR && possible(d), pend = S.view.requests.some(function (r) { return r.status === 'attente' && r.days.indexOf(d.day) >= 0; });
-        var cls = 'd' + (ok ? ' ok' : '') + (pend ? ' pend' : '') + (!isR ? ' rp' : '') + (S.sel === d.day || (!isR && S.rp && S.rp.day === d.day) ? ' sel' : ''), st = ok ? '\u2714 Libre' : pend ? 'Attente' : (isR && !v.norecup && c && c.type === 'travail' && d.day >= today() && !d.locked ? (isS3(d.code) ? 'Shift 3' : d.n <= v.threshold ? 'Complet' : '') : '');
+        var cls = 'd' + (d.day === tk ? ' td' : '') + (ok ? ' ok' : '') + (pend ? ' pend' : '') + (!isR ? ' rp' : '') + (S.sel === d.day || (!isR && S.rp && S.rp.day === d.day) ? ' sel' : ''), st = ok ? '\u2714 Libre' : pend ? 'Attente' : (isR && !v.norecup && c && c.type === 'travail' && d.day >= today() && !d.locked ? (isS3(d.code) ? 'Shift 3' : d.n <= v.threshold ? 'Complet' : '') : '');
         h += '<div class="' + cls + '"' + (ok ? ' data-k="' + d.day + '"' : '') + (!isR ? ' data-rp="' + d.day + '"' : '') + '><span class="n">' + fromKey(d.day).getDate() + (di === 0 || fromKey(d.day).getDate() === 1 ? ' <b>' + MC[fromKey(d.day).getMonth()] + '</b>' : '') + '</span>' +
           (d.code ? '<span class="c" style="background:' + (c ? c.color : '#ddd') + ';color:' + txt(c ? c.color : '#dddddd') + '">' + esc(d.code.replace(/^Permanence /, 'P. ').replace(/^Weekend$/, 'Repos')) + '</span>' : '') +
           (st ? '<span class="t">' + st + '</span>' : '') + '</div>';
@@ -1375,10 +1419,16 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
     $('rpS').onclick = function () {
       keep(); if (!rpOk()) return;
       var b = $('rpS'); b.disabled = true; b.textContent = 'Envoi…';
-      rpc('gp_chat_send', { p_agent: S.agent, p_pin: S.pin, p_conv: 'p:admin', p_body: rpBody(), p_reply: null, p_fname: null, p_ftype: null, p_fdata: null })
-        .then(function () { var kd = S.rp.kind; S.rp = null; S.msg = '✔ ' + (kd === 'chg' ? 'Proposition envoyée' : 'Anomalie signalée') + ' à votre responsable. Sa réponse arrivera dans l\'onglet Chat.'; S.cls = 'ok'; render(); window.scrollTo(0, 0); try { CH.poll(); } catch (e) {} })
+      var to = null;
+      rpMgr().then(function (m) { to = m; return rpc('gp_chat_send', { p_agent: S.agent, p_pin: S.pin, p_conv: 'p:' + (m ? m.id : 'admin'), p_body: rpBody(), p_reply: null, p_fname: null, p_ftype: null, p_fdata: null }); })
+        .then(function () { var kd = S.rp.kind; S.rp = null; S.msg = '\u2714 ' + (kd === 'chg' ? 'Proposition envoyée' : 'Anomalie signalée') + ' à ' + (to ? esc(to.name) + ', responsable de votre équipe' : 'votre responsable') + '. Sa réponse arrivera dans l\'onglet Chat.'; S.cls = 'ok'; render(); window.scrollTo(0, 0); try { CH.poll(); } catch (e) {} })
         .catch(function (e) { S.msg = 'Message non envoyé : ' + esc(e.message); S.cls = 'err'; render(); window.scrollTo(0, 0); });
     };
+  }
+  // responsable de l'équipe de l'agent (sinon : la direction, application du PC)
+  function rpMgr() {
+    var tm = S.view && S.view.agent ? S.view.agent.team : null;
+    return rpc('gp_mgr_teams').then(function (l) { var f = null; (l || []).forEach(function (m) { if (!f && tm && m.team === tm) f = m; }); return f; }, function () { return null; });
   }
   function rpFocus() { setTimeout(function () { var c = $('rpCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
