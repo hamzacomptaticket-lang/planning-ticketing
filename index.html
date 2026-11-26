@@ -25,7 +25,7 @@ button[disabled] { opacity: .45; }
 .rpk { display: flex; gap: 8px; margin-top: 6px; } .rpk button { flex: 1; font-weight: 600; padding: 12px 8px; }
 .rpk button.on { background: #1d2330; border-color: #1d2330; color: #fff; }
 .rpf textarea { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #b9c2cf; border-radius: 8px; font-family: inherit; resize: vertical; }
-.rpbtn { width: 100%; margin-top: 10px; font-weight: 600; }
+.rptop { margin: 4px 0 12px; } .rptop button { background: #fff8e6; border-color: #e9c46a; color: #6b4e00; }
 .hint { font-size: 13px; color: var(--mut); line-height: 1.45; }
 .msg { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
 .msg.ok { background: #dff3e6; color: #13703b; } .msg.err { background: #fde3e3; color: var(--bad); }
@@ -272,7 +272,8 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
       bindTabs(); CH.mount($('gcHost')); badge();
       return;
     }
-    h += '<div class="card"><h2>' + (isR ? 'Demander une récupération' : 'Mon planning') + '</h2><p class="hint">' + (isR ? (v.norecup ? 'Les demandes de récupération ne se font pas en ligne pour votre équipe.' : 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération (plus de ' + v.threshold + ' personnes en Shift 1 / Shift 3 ce jour-là). Pas de récupération les jours où vous êtes en Shift 3.') : 'Votre planning du mois. Une erreur ou un souhait ? <b>Touchez un jour</b> pour signaler une anomalie ou proposer un changement à votre responsable. Pour une récupération, ouvrez l\'onglet <b>Récup</b>.') + '</p>';
+    h += '<div class="card"><h2>' + (isR ? 'Demander une récupération' : 'Mon planning') + '</h2><p class="hint">' + (isR ? (v.norecup ? 'Les demandes de récupération ne se font pas en ligne pour votre équipe.' : 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération (plus de ' + v.threshold + ' personnes en Shift 1 / Shift 3 ce jour-là). Pas de récupération les jours où vous êtes en Shift 3.') : 'Votre planning du mois. Une erreur ou un souhait ? Utilisez les boutons <b>Signaler une anomalie</b> ou <b>Proposer un changement</b> (ou touchez un jour). Pour une récupération, ouvrez l\'onglet <b>Récup</b>.') + '</p>';
+    if (!isR) h += '<div class="rpk rptop"><button type="button" id="rpGenA">&#9888;&#65039; Signaler une anomalie</button><button type="button" id="rpGenC">&#128257; Proposer un changement</button></div>';
     if (v.days.length) {
       // mois du 25 au 25 (comme dans l'application)
       var st0 = []; v.days.forEach(function (d, i) { if (fromKey(d.day).getDate() === 25) st0.push(i); });
@@ -294,7 +295,6 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
       var used = {}; pd.forEach(function (d) { if (d.code) used[d.code] = 1; });
       h += '<div class="leg">'; Object.keys(used).forEach(function (c) { var ci = codeOf(c); h += '<span><i style="background:' + (ci ? ci.color : '#ddd') + '"></i>' + esc(c) + (ci && ci.label && ci.label !== c ? ' : ' + esc(ci.label) : '') + '</span>'; }); h += '</div>';
     } else h += '<p class="hint">Le planning n\'est pas encore publié.</p>';
-    if (!isR) h += '<button class="rpbtn" id="rpGen" type="button">&#9888;&#65039; Signaler un problème sans jour précis</button>';
     h += '</div>';
     if (!isR && S.rp) h += rpHtml();
     if (isR && S.sel) {
@@ -1185,50 +1185,74 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
     return o.sort(function (a, b) { return a.localeCompare(b, 'fr'); });
   }
   function rpName(c) { return c === 'Weekend' ? 'Repos (Weekend)' : c; }
+  var RPT = [['code', '📅 Changer mon service ce jour-là'], ['swap', '🤝 Échanger avec un collègue'], ['conge', '🌴 Demander un congé / absence'], ['other', '✏️ Autre proposition']];
+  function rpTypeName(t) { for (var i = 0; i < RPT.length; i++) if (RPT[i][0] === t) return RPT[i][1].replace(/^\S+\s/, ''); return ''; }
+  function rpNew(kind, day) { return { day: day || null, kind: kind, ptype: 'code', want: '', mate: '', note: '' }; }
   function rpHtml() {
-    var r = S.rp, d = r.day ? dayInfo(r.day) : null, cur = d && d.code ? d.code : '', chg = r.kind === 'chg';
-    var h = '<div class="card rpf" id="rpCard"><h2>' + (r.day ? lbl(r.day) + ' ' + fromKey(r.day).getFullYear() : 'Signaler un problème') + '</h2>';
-    if (r.day) h += '<p class="hint">Prévu dans votre planning : <b>' + esc(cur || 'rien de planifié') + '</b>' + (d && d.locked ? ' · planning verrouillé : votre responsable décidera' : '') + '</p>';
-    h += '<label>Que voulez-vous faire ?</label><div class="rpk"><button type="button" id="rpA" class="' + (!chg ? 'on' : '') + '">&#9888;&#65039; Signaler une anomalie</button>' +
-      (r.day ? '<button type="button" id="rpC" class="' + (chg ? 'on' : '') + '">&#128257; Proposer un changement</button>' : '') + '</div>';
+    var r = S.rp, d = r.day ? dayInfo(r.day) : null, cur = d && d.code ? d.code : '', chg = r.kind === 'chg', i;
+    var h = '<div class="card rpf" id="rpCard"><h2>' + (chg ? '&#128257; Proposer un changement' : '&#9888;&#65039; Signaler une anomalie') + '</h2>';
+    h += '<div class="rpk"><button type="button" id="rpA" class="' + (!chg ? 'on' : '') + '">&#9888;&#65039; Anomalie</button><button type="button" id="rpC" class="' + (chg ? 'on' : '') + '">&#128257; Proposition</button></div>';
+    var od = '<option value="">' + (chg ? '— choisir le jour —' : '— aucun jour précis —') + '</option>';
+    S.view.days.forEach(function (x) { if (chg && x.day < today() && x.day !== r.day) return; od += '<option value="' + x.day + '"' + (r.day === x.day ? ' selected' : '') + '>' + esc(lbl(x.day)) + ' · ' + esc(x.code ? rpName(x.code) : 'rien de planifié') + '</option>'; });
+    h += '<label>Jour concerné</label><select id="rpD">' + od + '</select>';
+    if (r.day) h += '<p class="hint" style="margin-top:6px">Prévu : <b>' + esc(cur ? rpName(cur) : 'rien de planifié') + '</b>' + (d && d.locked ? ' · planning verrouillé : votre responsable décidera' : '') + '</p>';
     if (chg) {
-      var o = '<option value="">— choisir —</option>';
-      rpCodes().forEach(function (c) { if (c !== cur) o += '<option value="' + esc(c) + '"' + (r.want === c ? ' selected' : '') + '>' + esc(rpName(c)) + '</option>'; });
-      o += '<option value="__autre"' + (r.want === '__autre' ? ' selected' : '') + '>Autre (préciser ci-dessous)</option>';
-      h += '<label>Ce que vous proposez à la place</label><select id="rpW">' + o + '</select>';
+      var ot = ''; RPT.forEach(function (t) { ot += '<option value="' + t[0] + '"' + (r.ptype === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; });
+      h += '<label>Type de proposition</label><select id="rpT">' + ot + '</select>';
+      if (r.ptype === 'code' || r.ptype === 'swap') {
+        var o = '<option value="">' + (r.ptype === 'swap' ? '— facultatif —' : '— choisir —') + '</option>';
+        rpCodes().forEach(function (c) { if (c !== cur) o += '<option value="' + esc(c) + '"' + (r.want === c ? ' selected' : '') + '>' + esc(rpName(c)) + '</option>'; });
+        h += '<label>' + (r.ptype === 'swap' ? 'Service que je prendrais' : 'Ce que vous proposez à la place') + '</label><select id="rpW">' + o + '</select>';
+      }
+      if (r.ptype === 'swap') {
+        var om = '<option value="">— choisir le collègue —</option>', my = S.view.agent ? S.view.agent.team : null;
+        S.agents.slice().sort(function (a, b) { return ((b.team === my) - (a.team === my)) || a.name.localeCompare(b.name, 'fr'); }).forEach(function (a) { if (a.id !== S.agent) om += '<option value="' + esc(a.id) + '"' + (r.mate === a.id ? ' selected' : '') + '>' + esc(a.name) + (a.team ? ' (' + esc(a.team) + ')' : '') + '</option>'; });
+        h += '<label>Collègue</label><select id="rpM">' + om + '</select>';
+      }
     }
-    h += '<label>' + (chg ? 'Pourquoi ? (motif, échange avec un collègue…)' : 'Expliquez le problème') + '</label>' +
-      '<textarea id="rpN" rows="4" maxlength="600" placeholder="' + (chg ? 'ex. échange avec Karim, il prend mon Shift 1' : 'ex. je suis noté en Shift 3 alors que j\'étais en récupération') + '">' + esc(r.note) + '</textarea>';
-    var ok = rpOk();
-    h += '<button class="pri" id="rpS"' + (ok ? '' : ' disabled') + '>Envoyer à mon responsable</button>' +
+    var ph = !chg ? 'ex. je suis noté en Shift 3 alors que j\'étais en récupération' : r.ptype === 'swap' ? 'ex. il prend mon Shift 1, je prends son Shift 3 du 12' : r.ptype === 'conge' ? 'ex. congé du 10 au 14 décembre, mariage' : r.ptype === 'other' ? 'décrivez votre proposition' : 'ex. rendez-vous médical le matin';
+    h += '<label>' + (!chg ? 'Expliquez le problème' : r.ptype === 'other' || r.ptype === 'conge' ? 'Votre proposition (dates, motif…)' : 'Motif (facultatif)') + '</label>' +
+      '<textarea id="rpN" rows="4" maxlength="600" placeholder="' + ph + '">' + esc(r.note) + '</textarea>';
+    h += '<button class="pri" id="rpS"' + (rpOk() ? '' : ' disabled') + '>Envoyer à mon responsable</button>' +
       '<button id="rpX" type="button" style="width:100%;margin-top:8px">Annuler</button>' +
       '<p class="hint" style="margin-top:8px">Votre responsable reçoit le message dans le chat. Sa réponse arrivera dans l\'onglet <b>Chat</b>, conversation « Responsable ». Rien n\'est changé dans votre planning tant qu\'il ne l\'a pas fait.</p></div>';
     return h;
   }
   function rpOk() {
     var r = S.rp, n = String(r.note || '').replace(/^\s+|\s+$/g, '');
-    if (r.kind === 'chg') return !!r.want && (r.want !== '__autre' || n.length >= 3);
+    if (r.kind !== 'chg') return n.length >= 3;
+    if (r.ptype === 'code') return !!r.day && !!r.want;
+    if (r.ptype === 'swap') return !!r.day && !!r.mate;
     return n.length >= 3;
   }
   function rpBody() {
     var r = S.rp, d = r.day ? dayInfo(r.day) : null, cur = d && d.code ? rpName(d.code) : 'rien de planifié', n = String(r.note || '').replace(/^\s+|\s+$/g, '');
     var day = r.day ? lbl(r.day) + ' ' + fromKey(r.day).getFullYear() + ' (' + fr(r.day) + ')' : '';
-    if (r.kind === 'chg') return '🔁 PROPOSITION DE CHANGEMENT\n📅 Jour : ' + day + '\nPrévu : ' + cur + '\nProposé : ' + (r.want === '__autre' ? 'autre (voir motif)' : rpName(r.want)) + (n ? '\nMotif : ' + n : '');
+    if (r.kind === 'chg') {
+      var mt = ''; if (r.ptype === 'swap') S.agents.forEach(function (a) { if (a.id === r.mate) mt = a.name; });
+      return '🔁 PROPOSITION : ' + rpTypeName(r.ptype).toUpperCase() + (day ? '\n📅 Jour : ' + day + '\nPrévu : ' + cur : '') +
+        (r.ptype === 'swap' ? '\nÉchange avec : ' + mt : '') + (r.want ? '\nProposé : ' + rpName(r.want) : '') + (n ? '\n' + (r.ptype === 'other' || r.ptype === 'conge' ? 'Détail' : 'Motif') + ' : ' + n : '');
+    }
     return '⚠️ ANOMALIE DANS MON PLANNING' + (day ? '\n📅 Jour : ' + day + '\nPrévu : ' + cur : '') + '\nDétail : ' + n;
   }
   function bindRp() {
     var ds = document.querySelectorAll('[data-rp]');
     for (var i = 0; i < ds.length; i++) ds[i].onclick = function () {
       var k = this.getAttribute('data-rp');
-      S.rp = { day: k, kind: S.rp && S.rp.day === k ? S.rp.kind : 'anom', want: '', note: S.rp && S.rp.day === k ? S.rp.note : '' }; S.msg = ''; render(); rpFocus();
+      if (S.rp) { S.rp.day = k; } else S.rp = rpNew('anom', k);
+      S.msg = ''; render(); rpFocus();
     };
-    if ($('rpGen')) $('rpGen').onclick = function () { S.rp = { day: null, kind: 'anom', want: '', note: '' }; S.msg = ''; render(); rpFocus(); };
+    if ($('rpGenA')) $('rpGenA').onclick = function () { S.rp = rpNew('anom', S.rp ? S.rp.day : null); S.msg = ''; render(); rpFocus(); };
+    if ($('rpGenC')) $('rpGenC').onclick = function () { S.rp = rpNew('chg', S.rp ? S.rp.day : null); S.msg = ''; render(); rpFocus(); };
     if (!S.rp || !$('rpCard')) return;
-    var keep = function () { if ($('rpN')) S.rp.note = $('rpN').value; if ($('rpW')) S.rp.want = $('rpW').value; };
+    var keep = function () { if ($('rpN')) S.rp.note = $('rpN').value; if ($('rpW')) S.rp.want = $('rpW').value; if ($('rpM')) S.rp.mate = $('rpM').value; };
     var upd = function () { keep(); var b = $('rpS'); if (b) b.disabled = !rpOk(); };
     $('rpA').onclick = function () { keep(); S.rp.kind = 'anom'; render(); };
-    if ($('rpC')) $('rpC').onclick = function () { keep(); S.rp.kind = 'chg'; render(); };
+    $('rpC').onclick = function () { keep(); S.rp.kind = 'chg'; render(); };
+    $('rpD').onchange = function () { keep(); S.rp.day = this.value || null; S.rp.want = ''; render(); };
+    if ($('rpT')) $('rpT').onchange = function () { keep(); S.rp.ptype = this.value; S.rp.want = ''; render(); };
     if ($('rpW')) $('rpW').onchange = upd;
+    if ($('rpM')) $('rpM').onchange = upd;
     $('rpN').oninput = upd;
     $('rpX').onclick = function () { S.rp = null; render(); };
     $('rpS').onclick = function () {
