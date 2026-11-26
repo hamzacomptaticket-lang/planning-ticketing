@@ -19,6 +19,8 @@ select, input { width: 100%; font-size: 16px; padding: 10px; border: 1px solid #
 button { font-size: 15px; padding: 10px 14px; border-radius: 8px; border: 1px solid #b9c2cf; background: #fff; color: var(--ink); cursor: pointer; }
 button.pri { background: var(--pri); border-color: var(--pri); color: #fff; font-weight: 600; width: 100%; margin-top: 14px; }
 button[disabled] { opacity: .45; }
+.rst { text-align: center; } .rst button { width: 100%; margin-top: 8px; background: #fff; border: 1px solid var(--line); color: var(--ink); font-weight: 600; }
+.rst button.arm { background: #fdecec; border-color: #e5484d; color: #b42318; }
 .hint { font-size: 13px; color: var(--mut); line-height: 1.45; }
 .msg { padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
 .msg.ok { background: #dff3e6; color: #13703b; } .msg.err { background: #fde3e3; color: var(--bad); }
@@ -227,15 +229,15 @@ body.chat main { max-width: 1100px; padding-bottom: 8px; } body.chat .gc { heigh
     $('bell').style.display = S.view ? 'inline-block' : 'none'; bellShow();
     document.body.classList.toggle('in', !!S.view);
     $('hsub').textContent = S.view && S.view.agent ? S.view.agent.name + (S.view.agent.team ? ' · ' + S.view.agent.team : '') : 'Division Billetterie';
-    if (!URL_ || !KEY) { app.innerHTML = '<div class="card"><h2>Lien incomplet</h2><p class="hint">' + (BADLINK ? 'Le lien utilisé est coupé ou incomplet. ' : '') + 'Ouvrez la page avec le lien complet envoyé par votre responsable (il est long : il commence par hamzacomptaticket-lang.github.io/planning-ticketing/#u=…).</p></div>'; return; }
+    if (!URL_ || !KEY) { app.innerHTML = '<div class="card"><h2>Lien incomplet</h2><p class="hint">' + (BADLINK ? 'Le lien utilisé est coupé ou incomplet. ' : '') + 'Ouvrez la page avec le lien complet envoyé par votre responsable (il est long : il commence par planning-ticketing.netlify.app/#u=…).</p></div>' + rstHtml(); bindRst(); return; }
     if (S.msg) h += '<div class="msg ' + S.cls + '">' + S.msg + '</div>';
     if (!S.view) {
       var o = '<option value="">— choisir —</option>';
       S.agents.forEach(function (a) { o += '<option value="' + esc(a.id) + '"' + (S.agent === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
       h += '<div class="card"><h2>Bonjour !</h2><label>Votre nom</label><select id="ag">' + o + '</select>' +
         '<label>Votre code confidentiel</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="code donné par votre responsable">' +
-        '<button class="pri" id="go">Se connecter</button><p class="hint" style="margin-top:10px">Ce code est personnel : ne le donnez à personne. Votre nom n\'apparaît pas ? Demandez votre code à votre responsable.</p></div>';
-      app.innerHTML = h + foot();
+        '<button class="pri" id="go">Se connecter</button><p class="hint" style="margin-top:10px">Ce code est personnel : ne le donnez à personne. Votre nom n\'apparaît pas ? Demandez votre code à votre responsable.</p></div>' + rstHtml();
+      app.innerHTML = h + foot(); bindRst();
       $('go').onclick = login; $('pin').onkeydown = function (e) { if (e.key === 'Enter') login(); };
       return;
     }
@@ -1151,6 +1153,23 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
   }
   window.addEventListener('pagehide', function () { if (S.view) bye(S.agent, S.pin); });
   document.addEventListener('visibilitychange', function () { if (!document.hidden && S.view) { pollNotifs(); } });
+  // réinitialisation avant connexion : efface ce que la page a gardé sur ce téléphone (sauf le lien) et recharge la dernière version
+  function rstHtml() { return '<div class="card rst"><p class="hint">La page ne marche pas bien, ne montre pas les nouveautés ou garde un mauvais nom ?</p><button id="rst" type="button">&#128260; Réinitialiser et recharger</button></div>'; }
+  function bindRst() {
+    var b = $('rst'); if (!b) return; var armed = false;
+    b.onclick = function () {
+      if (!armed) { armed = true; b.textContent = 'Touchez encore pour confirmer'; b.classList.add('arm'); setTimeout(function () { armed = false; if (b) { b.innerHTML = '&#128260; Réinitialiser et recharger'; b.classList.remove('arm'); } }, 5000); return; }
+      b.disabled = true; b.textContent = 'Réinitialisation…';
+      var u = store.get('gp_u'), k = store.get('gp_k');
+      try { localStorage.clear(); } catch (e) {}
+      try { sessionStorage.clear(); } catch (e) {}
+      if (u) store.set('gp_u', u); if (k) store.set('gp_k', k);
+      var p = [];
+      try { if (window.caches && caches.keys) p.push(caches.keys().then(function (ks) { return Promise.all(ks.map(function (x) { return caches.delete(x); })); })); } catch (e) {}
+      try { if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) p.push(navigator.serviceWorker.getRegistrations().then(function (rs) { return Promise.all(rs.map(function (r) { return r.unregister(); })); })); } catch (e) {}
+      Promise.all(p).catch(function () {}).then(function () { location.replace(location.pathname + '?r=' + Date.now()); });
+    };
+  }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
   function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { S.view = v; }); }
   function login() {
