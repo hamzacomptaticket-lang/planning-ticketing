@@ -1116,7 +1116,7 @@ function GPChat(A) {
       if (k === 'g') sub = 'Toutes les équipes · ' + online() + ' connecté(s)';
       else if (k.indexOf('t:') === 0) { var nb = 0, no = 0, pl = people(); for (var j = 0; j < pl.length; j++) if (pl[j].team === k.slice(2)) { nb++; if (pl[j].on) no++; } sub = 'Salon de l\'équipe · ' + nb + ' membre(s), ' + no + ' connecté(s)'; }
       else if (p) sub = (p.team ? esc(p.team) + ' · ' : '') + (p.on ? '<em class="gcon">connecté</em>' : 'déconnecté');
-      else if (k.indexOf('p:') === 0) sub = 'Responsable · conversation privée';
+      else if (k.indexOf('p:') === 0) sub = (k === 'p:admin' ? 'Administrateur' : 'Responsable') + ' · conversation privée';
       else sub = 'Conversation privée — lecture seule';
     } else sub = '<em class="gcty">' + sub + '</em>';
     $q('gcHav').innerHTML = av(k, title(k), ic) + (p ? '<b class="gcdot' + (p.on ? ' on' : '') + '"></b>' : '');
@@ -1134,7 +1134,7 @@ function GPChat(A) {
   function bubble(m, k, grp, lastMine) {
     var my = mine(m), h = '', d = ts(m.at);
     h += '<div class="gcb' + (my ? ' me' : '') + (m.k === 'mgr' ? ' mg' : '') + (m.del ? ' del' : '') + (C.act === m.id ? ' sel' : '') + (C.hl === m.id ? ' hl' : '') + '" id="gcm' + m.id + '" data-id="' + m.id + '">';
-    if (!my && (k.indexOf('p:') !== 0) && grp) h += '<b class="gcn" style="color:' + COLS[hash(m.k + m.f) % COLS.length] + '">' + esc(m.n) + (m.k === 'mgr' ? ' · responsable' : '') + '</b>';
+    if (!my && (k.indexOf('p:') !== 0) && grp) h += '<b class="gcn" style="color:' + COLS[hash(m.k + m.f) % COLS.length] + '">' + esc(m.n) + (m.k === 'mgr' ? (m.f === 'admin' ? ' · administrateur' : ' · responsable') : '') + '</b>';
     if (m.del) h += '<span class="gcdel">🚫 Message supprimé</span>';
     else {
       if (m.rp && m.rq) h += '<span class="gcq" data-go="' + m.rp + '"><b>' + esc(m.rq.n) + '</b>' + (m.rq.d ? '<i>Message supprimé</i>' : esc((m.rq.b || ('📎 ' + (m.rq.fn || 'fichier'))).slice(0, 120))) + '</span>';
