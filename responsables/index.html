@@ -218,6 +218,8 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
   var URL_ = q.u || store.get('gp_u'), KEY = q.k || store.get('gp_k'), BADLINK = false;
   if (q.u || q.k) { if (okLink(q.u, q.k)) { store.set('gp_u', q.u); store.set('gp_k', q.k); } else BADLINK = true; history.replaceState(null, '', location.pathname); }
   if (!okLink(URL_, KEY)) { if (!BADLINK) BADLINK = !!(URL_ || KEY); URL_ = store.get('gp_u'); KEY = store.get('gp_k'); if (!okLink(URL_, KEY)) { store.del('gp_u'); store.del('gp_k'); URL_ = KEY = null; } }
+  // lien court (planning-ticketing.netlify.app) : connexion par défaut à la base de l'Espace billettiste (clé publique « anon », la même que dans le lien long)
+  if (!URL_ || !KEY) { URL_ = 'https://qgkkvvburjxaetgeoujj.supabase.co'; KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFna2t2dmJ1cmp4YWV0Z2VvdWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwNzgxNjgsImV4cCI6MjEwOTY1NDE2OH0.cz0i4c1DnZ9EaMa9MDBXGTKAOJi6pW6ndZKfxAU6vmM'; BADLINK = false; }
   var S = { list: [], mgr: store.get('gp_mgr') || '', pin: store.get('gp_mpin') || '', v: null, tab: 'plan', per: 0, brush: null, ch: {}, msg: '', cls: '', busy: false };
   var $ = function (id) { return document.getElementById(id); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
