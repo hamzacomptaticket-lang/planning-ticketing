@@ -205,6 +205,13 @@ body { background: var(--bg) radial-gradient(circle at 100% 0, rgba(47,111,208,.
 .d.td { background: #fff7dc; border-color: var(--gold); } .d.td .n { color: #8a6200; font-weight: 700; }
 .mnav b { letter-spacing: .3px; }
 footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14px; margin-bottom: 2px; }
+.mlraw { width: 100%; font: 13px/1.45 Consolas, "Courier New", monospace; padding: 10px; border: 1px solid #b9c2cf; border-radius: 8px; resize: vertical; white-space: pre; overflow-x: auto; }
+.mlbar { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; } .mlbar .pri { flex: 1 1 180px; margin: 0; width: auto; } .mlbar button:not(.pri) { flex: 0 0 auto; }
+.mlrow { display: flex; align-items: center; gap: 8px; background: #f4f7fc; border: 1px solid var(--line); border-radius: 8px; padding: 6px 6px 6px 10px; } .mlrow b { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 14px; } .mlrow button { padding: 6px 12px; font-size: 13px; }
+.mlprev { border: 1px solid var(--line); border-radius: 10px; padding: 4px 14px; background: #fff; font: 14px/1.5 Arial, sans-serif; color: #222; max-height: 60vh; overflow: auto; }
+.mlgm { display: inline-flex; align-items: center; justify-content: center; padding: 10px 14px; border-radius: 8px; border: 1px solid #c5221f; color: #c5221f; font-weight: 600; text-decoration: none; background: #fff; }
+.tabs button.k-em.on > i { background: #fde7e3; }
+@media (min-width: 900px) { .tabs button.k-em > i { background: #d9534f !important; } }
 </style>
 </head>
 <body>
@@ -296,12 +303,18 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
         (v.updated ? '<p class="hint bpu">Planning mis à jour le ' + new Date(+v.updated).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</p>' : '') + '</div>' +
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
-    h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button></div>';
+    h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>Email</button></div>';
     var isR = S.tab === 'recup';
     if (S.tab === 'notif') {
       h += notifHtml();
       app.innerHTML = h + foot();
       bindTabs(); bindNotif(); bindSnd(); badge();
+      return;
+    }
+    if (S.tab === 'mail') {
+      h += mailHtml();
+      app.innerHTML = h + foot();
+      bindTabs(); bindMail(); badge();
       return;
     }
     if (S.tab === 'kb') {
@@ -1314,6 +1327,7 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
       kbLoad().then(function () { if (S.tab !== 'kb' || S.kv) return; var ae = document.activeElement; if (ae && ae.id === 'kQ') kbList(); else render(); });
     };
     if ($('tbMsg')) $('tbMsg').onclick = function () { if (S.tab !== 'msg') { S.tab = 'msg'; S.msg = ''; render(); } };
+    if ($('tbMail')) $('tbMail').onclick = function () { if (S.tab !== 'mail') { S.tab = 'mail'; S.msg = ''; render(); } };
   }
   $('bell').onclick = function () { S.tab = 'notif'; S.conv = null; S.msg = ''; render(); pollNotifs(); window.scrollTo(0, 0); };
   function bye(ag, pin) {
@@ -1431,6 +1445,187 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
     return rpc('gp_mgr_teams').then(function (l) { var f = null; (l || []).forEach(function (m) { if (!f && tm && m.team === tm) f = m; }); return f; }, function () { return null; });
   }
   function rpFocus() { setTimeout(function () { var c = $('rpCard'); if (c) c.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50); }
+/*FLYN-BEGIN*/
+// moteur de l'extension « Flynbeds – Email changement d'horaire » v1.9 (même calcul que dans Gmail)
+var FLYN = (function () {
+  const AP = {ALG:'Alger',AMM:'Amman',DAM:'Damas',TUN:'Tunis',CDG:'Paris CDG',ORY:'Paris Orly',IST:'Istanbul',SAW:'Istanbul Sabiha',DXB:'Dubaï',JED:'Djeddah',MED:'Médine',BEY:'Beyrouth',CAI:'Le Caire',CZL:'Constantine',ORN:'Oran',AAE:'Annaba',BJA:'Béjaïa',TLM:'Tlemcen',RUH:'Riyad',DOH:'Doha',BCN:'Barcelone',MRS:'Marseille',LYS:'Lyon',BRU:'Bruxelles',MAD:'Madrid',FCO:'Rome',MXP:'Milan',AZR:'Adrar',TIN:'Tindouf',GHA:'Ghardaïa',TLS:'Toulouse',NCE:'Nice',FRA:'Francfort',LHR:'Londres',MUC:'Munich',AMS:'Amsterdam',CMN:'Casablanca',TNG:'Tanger',KWI:'Koweït',AUH:'Abou Dabi',BGW:'Bagdad',EBL:'Erbil',NJF:'Najaf',BSR:'Bassora',TIP:'Tripoli',DPS:'Denpasar (Bali)',KUL:'Kuala Lumpur',SIN:'Singapour',BKK:'Bangkok',CGK:'Jakarta',MLE:'Malé'};
+  const MO = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+  const ap = c => AP[c] ? `${AP[c]} (${c})` : c;
+  const hm = t => t.slice(0,2) + ':' + t.slice(2);
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+  function findEmail(raw) {
+    const m = raw.toUpperCase().match(/\bAPE[\s\-]+([A-Z0-9._%+\-]+@[A-Z0-9\-]+(?:\.[A-Z0-9\-]+)+)/);
+    return m ? m[1].toLowerCase() : '';
+  }
+  function build(raw, pnrManual) {
+    const r = buildCore(raw, pnrManual);
+    if (!r.error && !r.needPnr) r.email = findEmail(raw);
+    return r;
+  }
+  function buildCore(raw, pnrManual) {
+    const t = raw.toUpperCase();
+    const now = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    const yearOf = d => { let y = now.getFullYear(); if (new Date(y, MO.indexOf(d.slice(2)), +d.slice(0,2)) < new Date(now.getTime() - 90*864e5)) y++; return y; };
+    const mkd = (d, add) => new Date(yearOf(d), MO.indexOf(d.slice(2)), +d.slice(0,2) + (add || 0));
+    const dt = (d, add) => { const x = mkd(d, add); return pad(x.getDate()) + '/' + pad(x.getMonth()+1) + '/' + x.getFullYear(); };
+    const mk = (d, a, h) => { const x = mkd(d, a); x.setHours(+h.slice(0,2), +h.slice(2)); return x; };
+    const fm = n => { n = Math.abs(n); return n >= 60 ? Math.floor(n/60) + 'h' + (n%60 ? pad(n%60) : '') : n + ' min'; };
+    const df = (o, n, w, f) => { const d = Math.round((n-o)/60000);
+      return d === 0 ? `${w} ${f?'inchangée':'inchangé'}` : `${w} ${d>0?(f?'retardée':'retardé'):(f?'avancée':'avancé')} de ${fm(d)}`; };
+    const base = n => n.replace(/[A-Z]$/, '');            // 857D -> 857
+    const fn = (cc, n) => cc + ' ' + base(n);
+    const keyOf = (cc, n, d) => cc + base(n) + d;
+
+    let pnr = pnrManual || '';
+    if (!pnr) { const m = t.match(/RP\/\S+\s+.*?\s([A-Z0-9]{6})\s*$/m); if (m) pnr = m[1]; }
+    const names = [...t.matchAll(/\d+\.\s*([A-Z][A-Z' \-]*\/[A-Z][A-Z' \-]*?)\s*(?:\(\w+(?:\/[^)]*)?\))?(?=\s{2,}|\s+\d+\.|\s*$)/gm)].map(m => m[1].trim());
+
+    // --- événements de l'historique (RHA) ---
+    const FL = "([A-Z0-9]{2})\\s*(\\d{1,4}[A-Z]?)\\s*([A-Z])\\s+(\\d{2}[A-Z]{3})\\s+\\d\\s+([A-Z]{3})([A-Z]{3})";
+    const reTC = new RegExp("TC\\/" + FL + "\\s+[A-Z]{2}\\d\\s+(\\d{4})\\s+(\\d{4})(?:\\s*\\+(\\d))?\\s*\\/\\s*(?:(\\d{2}[A-Z]{3})\\s+)?(\\d{4})\\s+(\\d{4})(?:\\s*\\+(\\d))?", "g");
+    const reUN = new RegExp("(?:^|\\s)CS\\/" + FL + "\\s+UN\\d\\s+(\\d{4})\\s+(\\d{4})(?:\\s*\\+(\\d))?", "g");
+    const reAS = new RegExp("(?:^|\\s)AS\\/" + FL + "\\s+(?:TK|HK|KK|SC)\\d\\s+(\\d{4})\\s+(\\d{4})(?:\\s*\\+(\\d))?", "g");
+    const reDS = new RegExp("^\\s*\\d+\\s+" + FL + "\\s+(TK|HK|KK|SC)\\d\\s+(?:[A-Z0-9]\\s+)?(\\d{4})\\s+(\\d{4})(?:\\s*\\+(\\d))?", "gm");
+    const lastBy = re => { const mp = new Map(); for (const m of t.matchAll(re)) mp.set(keyOf(m[1], m[2], m[4]), m); return [...mp.values()]; };
+    const tcAll = lastBy(reTC), uns = lastBy(reUN), ass = lastBy(reAS), ds = [...t.matchAll(reDS)];
+    if (!tcAll.length && !uns.length) return { error: "Aucun changement trouvé (ligne « TC/ » ou statut UN). Copie l'historique RHA + le PNR." };
+    if (!pnr) return { needPnr: true };
+
+    // --- vols annulés (+ vol de remplacement : PNR actuel en priorité, sinon ligne AS/) ---
+    const unKeys = new Set(uns.map(u => keyOf(u[1], u[2], u[4])));
+    const used = new Set(), cancel = [], repKeys = new Set();
+    for (const u of uns) {
+      const from = u[5], to = u[6]; let nw = null;
+      const d = ds.find(x => !used.has(x) && x[5] === from && x[6] === to && !unKeys.has(keyOf(x[1], x[2], x[4])));
+      if (d) { used.add(d); nw = { cc: d[1], num: d[2], date: d[4], from, to, dep: d[8], arr: d[9], plus: d[10] }; }
+      else {
+        const r = ass.find(x => !used.has(x) && x[5] === from && x[6] === to && x.index > u.index);
+        if (r) { used.add(r); nw = { cc: r[1], num: r[2], date: r[4], from, to, dep: r[7], arr: r[8], plus: r[9] };
+          const tx = tcAll.find(x => keyOf(x[1], x[2], x[4]) === keyOf(r[1], r[2], r[4]) && x.index > r.index);
+          if (tx) { nw.dep = tx[7]; nw.arr = tx[8]; nw.plus = tx[9]; } }
+      }
+      if (nw) repKeys.add(keyOf(nw.cc, nw.num, nw.date));
+      cancel.push({ u, nw });
+    }
+    const tcs = tcAll.filter(m => { const k = keyOf(m[1], m[2], m[4]); return !unKeys.has(k) && !repKeys.has(k); });
+    if (!tcs.length && !cancel.length) return { error: "Aucun changement exploitable trouvé. Copie l'historique RHA + le PNR." };
+
+    const pax = names.length ? names.map(esc).join('<br>') : '[NOM Prénom]';
+    const head = `<p><b>PNR :</b> ${pnr}<br><b>${names.length > 1 ? 'Passagers' : 'Passager'} :</b><br>${pax}</p>`;
+    const both = tcs.length && cancel.length;
+    const tail = `<p><i>Tous les horaires sont en heure locale.</i></p>
+<p><b>Merci d'informer votre client de ${both ? 'ces changements' : 'ce changement'}.</b></p>
+<p>* Pour plus d'informations, veuillez contacter notre service client (support Flynbeds).</p>
+<p>Cordialement,<br>L'équipe Flynbeds</p>`;
+
+    // === bloc : annulation ===
+    const allPaired = cancel.every(c => c.nw);
+    let cHtml = '';
+    for (const { u, nw } of cancel) {
+      const [, cc, num, , date, from, to, d1, a1, p1] = u;
+      cHtml += `<p><b><span style="color:#b00020">VOL ANNULÉ</span></b><br>Vol : ${fn(cc, num)}<br>Trajet : ${ap(from)} → ${ap(to)}<br>Départ : ${dt(date,0)} à ${hm(d1)}<br>Arrivée : ${dt(date,+(p1||0))} à ${hm(a1)}</p>`;
+      if (nw) cHtml += `<p><b><span style="color:#1E7B3A">NOUVEAU VOL</span></b><br><b>Vol : ${fn(nw.cc, nw.num)}</b><br><b>Trajet : ${ap(nw.from)} → ${ap(nw.to)}</b><br><b>Départ : ${dt(nw.date,0)} à ${hm(nw.dep)}</b><br><b>Arrivée : ${dt(nw.date,+(nw.plus||0))} à ${hm(nw.arr)}</b></p>`;
+    }
+    // === bloc : changement d'horaire ===
+    let hHtml = '';
+    for (const m of tcs) {
+      // TC/ : 1re paire = NOUVEL horaire, après le « / » = ANCIEN horaire
+      const [, cc, num, , ndate, from, to, nd2, na, na1, odate, od, oa, oa1] = m;
+      const date = odate || ndate, newDate = ndate;
+      const chg = df(mk(date,0,od), mk(newDate,0,nd2), 'Départ', false) + ' · ' +
+                  df(mk(date,+(oa1||0),oa), mk(newDate,+(na1||0),na), 'Arrivée', true);
+      hHtml += `<p><b>Vol :</b> ${fn(cc, num)}<br><b>Trajet :</b> ${ap(from)} → ${ap(to)}</p>
+<p><b>Changement :</b> ${chg}</p>
+<p><b><span style="color:#555555">ANCIEN HORAIRE</span></b><br>Départ : ${dt(date,0)} à ${hm(od)}<br>Arrivée : ${dt(date,+(oa1||0))} à ${hm(oa)}</p>
+<p><b><span style="color:#1E7B3A">NOUVEL HORAIRE</span></b><br><b>Départ : ${dt(newDate,0)} à ${hm(nd2)}</b><br><b>Arrivée : ${dt(newDate,+(na1||0))} à ${hm(na)}</b></p>`;
+    }
+
+    const cTitle = allPaired ? 'VOL ANNULÉ ET REMPLACÉ' : 'VOL ANNULÉ';
+    if (both) {
+      return { subject: `Modification de votre vol – PNR ${pnr}`, html:
+`<p>Cher partenaire,</p>
+<p>Nous vous informons que la compagnie aérienne a apporté des modifications au voyage de votre client. Veuillez prendre note des détails ci-dessous :</p>
+${head}<p><b><u>1. ${cTitle}</u></b></p>${cHtml}<p><b><u>2. CHANGEMENT D'HORAIRE</u></b></p>${hHtml}${tail}` };
+    }
+    if (cancel.length) {
+      return { subject: `${allPaired ? 'Vol annulé et remplacé' : 'Vol annulé'} – PNR ${pnr}`, html:
+`<p>Cher partenaire,</p>
+<p>Nous vous informons que le vol de votre client a été annulé par la compagnie aérienne${allPaired ? ' et remplacé par un autre vol' : ''}. Veuillez prendre note des détails ci-dessous :</p>
+${head}${cHtml}${tail}` };
+    }
+    return { subject: `Changement d'horaire de votre vol – PNR ${pnr}`, html:
+`<p>Cher partenaire,</p>
+<p>Nous vous informons que l'horaire du vol de votre client a été modifié par la compagnie aérienne. Veuillez prendre note des détails ci-dessous :</p>
+${head}${hHtml}${tail}` };
+  }
+
+  return { build: build };
+})();
+/*FLYN-END*/
+  // ---------- Email changement d'horaire (outil billettiste) ----------
+  var ML = { raw: '', pnr: '', r: null, err: '', need: false };
+  function mailHtml() {
+    var h = '<div class="card"><h2>&#9993;&#65039; Email changement d\'horaire</h2>' +
+      '<p class="hint">Copiez dans Amadeus l\'<b>historique RHA</b> et le <b>PNR</b>, collez-les ci-dessous, puis touchez <b>Générer</b>. L\'email (vol annulé, remplacé ou changement d\'horaire) est prêt à coller dans Gmail ou Google Groups.</p>' +
+      '<textarea id="mlRaw" class="mlraw" rows="9" spellcheck="false" placeholder="RP/ALG...  XK7Q2M\n  1.NOM/PRENOM MR\n  ...\nTC/AH1006 Y 15DEC 2 ALGCDG HK1 0930 1215/0800 1045">' + esc(ML.raw) + '</textarea>' +
+      (ML.need ? '<label>PNR (introuvable dans le texte)</label><input id="mlPnr" value="' + esc(ML.pnr) + '" placeholder="ex. XK7Q2M" style="text-transform:uppercase">' : '') +
+      '<div class="mlbar"><button class="pri" id="mlGo">&#9992;&#65039; Générer l\'email</button><button id="mlPaste">&#128203; Coller</button><button id="mlClr">Effacer</button></div>' +
+      (ML.err ? '<div class="msg err" style="margin-top:10px">' + esc(ML.err) + '</div>' : '') + '</div>';
+    if (ML.r) {
+      var gm = 'https://mail.google.com/mail/?view=cm&fs=1' + (ML.r.email ? '&to=' + encodeURIComponent(ML.r.email) : '') + '&su=' + encodeURIComponent(ML.r.subject);
+      h += '<div class="card"><h2>Email prêt</h2>' +
+        '<label>Objet</label><div class="mlrow"><b class="mlsub" id="mlSub">' + esc(ML.r.subject) + '</b><button data-cp="sub">Copier</button></div>' +
+        (ML.r.email ? '<label>Adresse du client (APE)</label><div class="mlrow"><b>' + esc(ML.r.email) + '</b><button data-cp="to">Copier</button></div>' : '<p class="hint">Aucune adresse « APE » dans le PNR : ajoutez le destinataire à la main.</p>') +
+        '<label>Message</label><div class="mlprev" id="mlPrev">' + ML.r.html + '</div>' +
+        '<div class="mlbar"><button class="pri" id="mlCopy">&#128203; Copier le message</button><a class="mlgm" href="' + esc(gm) + '" target="_blank" rel="noopener">Ouvrir Gmail</a></div>' +
+        '<p class="hint" style="margin-top:8px">« Ouvrir Gmail » remplit l\'objet' + (ML.r.email ? ' et le destinataire' : '') + ' : collez ensuite le message (Ctrl+V) dans le corps, vérifiez puis envoyez.</p></div>';
+    }
+    return h;
+  }
+  function mlCopyText(v) {
+    var ok = false;
+    try { var ta = document.createElement('textarea'); ta.value = v; ta.style.position = 'fixed'; ta.style.top = '-200px'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); document.body.removeChild(ta); } catch (e) {}
+    if (!ok) try { navigator.clipboard.writeText(v); ok = true; } catch (e) {}
+    return ok;
+  }
+  function mlCopyHtml(el, html) {
+    var plain = el.innerText || el.textContent || '';
+    var done = function (ok) { mlFlash(ok ? '✔ Message copié : collez-le (Ctrl+V) dans Gmail.' : 'Copie impossible : sélectionnez le message et copiez-le.', ok); };
+    try {
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
+        navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([plain], { type: 'text/plain' }) })]).then(function () { done(true); }, function () { done(mlSelCopy(el)); });
+        return;
+      }
+    } catch (e) {}
+    done(mlSelCopy(el));
+  }
+  function mlSelCopy(el) {
+    try { var sel = window.getSelection(), rg = document.createRange(); rg.selectNodeContents(el); sel.removeAllRanges(); sel.addRange(rg); var ok = document.execCommand('copy'); sel.removeAllRanges(); return ok; } catch (e) { return false; }
+  }
+  function mlFlash(t, ok) { S.msg = esc(t); S.cls = ok ? 'ok' : 'err'; var y = window.scrollY; render(); window.scrollTo(0, y); }
+  function bindMail() {
+    var keep = function () { if ($('mlRaw')) ML.raw = $('mlRaw').value; if ($('mlPnr')) ML.pnr = $('mlPnr').value; };
+    $('mlRaw').oninput = keep; if ($('mlPnr')) $('mlPnr').oninput = keep;
+    $('mlGo').onclick = function () {
+      keep(); S.msg = ''; ML.err = ''; ML.r = null;
+      if (!String(ML.raw).replace(/\s/g, '')) { ML.err = 'Collez d\'abord le texte du PNR et de l\'historique RHA.'; render(); return; }
+      var r = null;
+      try { r = FLYN.build(ML.raw, ML.need && ML.pnr ? String(ML.pnr).trim().toUpperCase() : ''); } catch (e) { r = { error: 'Erreur de lecture : ' + e.message }; }
+      if (r.needPnr) { ML.need = true; ML.err = ML.pnr ? '' : 'Le PNR n\'a pas été trouvé dans le texte : tapez-le puis touchez Générer.'; render(); if ($('mlPnr')) $('mlPnr').focus(); return; }
+      if (r.error) { ML.err = r.error; render(); return; }
+      ML.r = r; render();
+      setTimeout(function () { var p = $('mlPrev'); if (p) p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 50);
+    };
+    $('mlPaste').onclick = function () {
+      try { navigator.clipboard.readText().then(function (t) { $('mlRaw').value = t; keep(); }, function () { $('mlRaw').focus(); }); } catch (e) { $('mlRaw').focus(); }
+    };
+    $('mlClr').onclick = function () { ML.raw = ''; ML.pnr = ''; ML.r = null; ML.err = ''; ML.need = false; S.msg = ''; render(); };
+    if ($('mlCopy')) $('mlCopy').onclick = function () { mlCopyHtml($('mlPrev'), ML.r.html); };
+    var cps = document.querySelectorAll('[data-cp]');
+    for (var i = 0; i < cps.length; i++) cps[i].onclick = function () { var w = this.getAttribute('data-cp'), v = w === 'sub' ? ML.r.subject : ML.r.email; mlFlash(mlCopyText(v) ? '✔ ' + (w === 'sub' ? 'Objet' : 'Adresse') + ' copié(e).' : 'Copie impossible.', true); };
+  }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
   function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { S.view = v; }); }
   function login() {
