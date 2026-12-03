@@ -1729,7 +1729,7 @@ var FLYN = window.FlynEngine;
     })(cards[c]);
   }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
-  function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { S.view = v; }); }
+  function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } S.view = v; }); }
   function login() {
     S.agent = $('ag').value; S.pin = $('pin').value.trim();
     if (!S.agent || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code PIN.'; S.cls = 'err'; render(); return; }
