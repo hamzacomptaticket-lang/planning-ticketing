@@ -248,6 +248,9 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
     S.dlist.forEach(function (k, i) { if (fromKey(k).getDate() === 25) st.push(i); });
     if (!st.length || st[0] !== 0) st.unshift(0);
     st.forEach(function (b, i) { var e = i + 1 < st.length ? st[i + 1] : S.dlist.length - 1; if (e > b || (e === b && i === 0)) S.pers.push({ days: S.dlist.slice(b, e + 1) }); });
+    // mois précédent : consultation seulement
+    var cs = (function () { var d = fromKey(td0), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25); return key(s); })();
+    S.dlist.forEach(function (k) { if (k < cs) { S.lock[k] = true; S.past[k] = true; } });
     if (S.per >= S.pers.length) S.per = 0;
     if (S.per === 0) { var t = today(); S.pers.forEach(function (p, i) { if (p.days.indexOf(t) >= 0) S.per = i; }); }
   }
