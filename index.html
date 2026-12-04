@@ -219,6 +219,10 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
 .mlprev { border: 1px solid var(--line); border-radius: 8px; padding: 4px 14px; margin-top: 6px; background: #fff; font: 14px/1.5 Arial, sans-serif; color: #222; max-height: 60vh; overflow: auto; }
 @media (max-width: 700px) { .mlf { grid-template-columns: minmax(0, 1fr); } .mlpax { flex-basis: 100%; } }
 .mlc { overflow: hidden; } .mlc .mlbar button { margin: 0; }
+.mlc.cur { box-shadow: 0 0 0 2px #2a6ad8; }
+.mlq { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: #eef4ff; border: 1px solid #c9dafc; border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; }
+.mlq button { margin: 0; } .mlq .hint { flex: 1 1 220px; margin: 0; }
+.mlm.e { color: #b00020; }
 .tabs button.k-em.on > i { background: #fde7e3; }
 @media (min-width: 900px) { .tabs button.k-em > i { background: #d9534f !important; } }
 </style>
@@ -1630,50 +1634,71 @@ ${head}${hHtml}${tail}` };
 
 var FLYN = window.FlynEngine;
 /*FLYN-END*/
-  // ---------- Emails changement d'horaire / annulation (modèle « page » v3.3 : un email par PNR) ----------
-  var ML = { raw: '', items: [], cc: store.get('gp_mlcc') || '', sent: {} };
+  // ---------- Emails changement d'horaire / annulation (v4 : léger + envoi en série) ----------
+  // ID client Google (OAuth « Application Web », origine https://planning-ticketing.netlify.app) : vide = envoi direct désactivé
+  var GCID = '';
+  var ML = { raw: '', items: [], cc: store.get('gp_mlcc') || '', sent: {}, busy: false, tok: null, tokAt: 0, prog: '' };
   try { ML.sent = JSON.parse(store.get('gp_mlsent') || '{}') || {}; } catch (e) { ML.sent = {}; }
   var ML_RE = /^[^\s@,;]+@[^\s@,;]+\.[A-Za-z]{2,}$/;
   function mlHash(x) { var h = 0; x = String(x || ''); for (var i = 0; i < x.length; i++) h = (h * 31 + x.charCodeAt(i)) | 0; return String(h); }
-  function mlKey(it) { return it.pnr + '|' + mlHash(it.subject + it.html); }
+  function mlKey(it) { if (!it._k) it._k = it.pnr + '|' + mlHash(it.subject + it.html); return it._k; }
   function mlCc() { var v = String(ML.cc || '').trim(); return ML_RE.test(v) ? v : ''; }
   function mlDiag() {
     var raw = ML.raw; if (!String(raw).trim()) return '';
     var n = function (re) { return (raw.match(re) || []).length; };
     return raw.length + ' caractères · ' + n(/^\s*RP\/\S+\s+.*?\s[A-Z0-9]{6}\s*$/gim) + ' en-tête(s) PNR (RP/…) · ' + n(/\bTC\/[A-Z0-9]{2}/gi) + ' ligne(s) TC/ (horaire) · ' + n(/\bCS\/[A-Z0-9]{2}.*\bUN\d/gi) + ' vol(s) annulé(s) (UN)';
   }
+  function mlTodo() { return ML.items.filter(function (x) { return x.status === 'ok' && !ML.sent[mlKey(x)] && ML_RE.test(x.email || ''); }); }
   function mlCard(it, i) {
-    var kind = it.status === 'ok' ? FLYN.KIND(it.subject) : '', done = ML.sent[mlKey(it)];
+    var kind = it.status === 'ok' ? FLYN.KIND(it.subject) : '', done = it.status === 'ok' && ML.sent[mlKey(it)];
     if (it.status === 'needpnr') return '<div class="mlc err" data-mi="' + i + '"><div class="mlt"><span class="mltag x">PNR introuvable</span><span class="mlpax">Le code du PNR (6 caractères) n\'est pas dans le texte : l\'en-tête « RP/… » manque.</span></div>' +
       '<div class="mlf"><div><label>Code PNR</label><input data-ma="pnr" maxlength="6" placeholder="ex. XKCATE" style="text-transform:uppercase"></div><div class="mlfb"><button class="pri" data-ma="repnr">Générer avec ce PNR</button></div></div>' + (it.msg ? '<div class="mlm e">' + esc(it.msg) + '</div>' : '') + '</div>';
-    if (it.status !== 'ok') return '<div class="mlc skip"><div class="mlt"><span class="mlpnr">' + esc(it.pnr || '?') + '</span><span class="mltag s">Aucun changement</span><span class="mlpax">' + esc((it.names || []).join(' · ')) + '</span></div>' +
+    if (it.status !== 'ok') return '<div class="mlc skip" data-mi="' + i + '"><div class="mlt"><span class="mlpnr">' + esc(it.pnr || '?') + '</span><span class="mltag s">Aucun changement</span><span class="mlpax">' + esc((it.names || []).join(' · ')) + '</span></div>' +
       '<div class="mlm">Aucune ligne TC/ (changement d\'horaire) ni vol annulé (statut UN) pour ce PNR. Vérifiez que l\'historique RHA a bien été copié.</div></div>';
     var hasMail = ML_RE.test(it.email || '');
-    return '<div class="mlc' + (done ? ' sent' : '') + '" data-mi="' + i + '"><div class="mlt"><span class="mlpnr">' + esc(it.pnr) + '</span><span class="mltag' + (/Annul/.test(kind) ? ' x' : '') + '">' + esc(kind) + '</span>' +
-      (done ? '<span class="mltag b">Envoyé le ' + new Date(done).toLocaleDateString('fr-FR') + '</span>' : '') + '<span class="mlpax">' + esc((it.names || []).join(' · ')) + '</span></div>' +
+    return '<div class="mlc' + (done ? ' sent' : '') + (it.cur ? ' cur' : '') + '" data-mi="' + i + '"><div class="mlt"><span class="mlpnr">' + esc(it.pnr) + '</span><span class="mltag' + (/Annul/.test(kind) ? ' x' : '') + '">' + esc(kind) + '</span>' +
+      (done ? '<span class="mltag b">&#10004; Envoyé le ' + new Date(done).toLocaleDateString('fr-FR') + '</span>' : '') + '<span class="mlpax">' + esc((it.names || []).join(' · ')) + '</span></div>' +
       '<div class="mlf"><div><label>Destinataire' + (hasMail ? ' (ligne APE)' : ' — APE absent : à saisir') + '</label><input type="email" data-ma="email" value="' + esc(it.email || '') + '" placeholder="email du client"></div>' +
       '<div><label>Objet</label><input data-ma="subject" value="' + esc(it.subject) + '"></div></div>' +
-      '<details' + (it.open ? ' open' : '') + ' data-ma="det"><summary>Voir le message</summary><div class="mlprev" id="mlPv' + i + '">' + it.html + '</div></details>' +
-      '<div class="mlbar"><button class="pri" data-ma="gmail">&#9993;&#65039; Ouvrir dans Gmail</button><button data-ma="copy">&#128203; Copier le message</button><button data-ma="done">' + (done ? '&#8634; Pas encore envoyé' : '&#10004; Marquer envoyé') + '</button></div>' +
-      (it.msg ? '<div class="mlm k">' + esc(it.msg) + '</div>' : '') + '</div>';
+      '<details' + (it.open ? ' open' : '') + ' data-ma="det"><summary>Voir le message</summary><div class="mlprev" id="mlPv' + i + '">' + (it.open ? it.html : '') + '</div></details>' +
+      '<div class="mlbar">' + (GCID ? '<button class="pri" data-ma="send"' + (hasMail && !done && !ML.busy ? '' : ' disabled') + '>&#10148; Envoyer</button>' : '') +
+      '<button' + (GCID ? '' : ' class="pri"') + ' data-ma="gmail">&#9993;&#65039; Ouvrir dans Gmail</button><button data-ma="copy">&#128203; Copier</button><button data-ma="done">' + (done ? '&#8634; Pas encore envoyé' : '&#10004; Marquer envoyé') + '</button></div>' +
+      (it.msg ? '<div class="mlm' + (it.err ? ' e' : ' k') + '">' + esc(it.msg) + '</div>' : '') + '</div>';
+  }
+  function mlTopHtml() {
+    if (!ML.items.length) return '';
+    var ok = ML.items.filter(function (x) { return x.status === 'ok'; }), wm = ok.filter(function (x) { return ML_RE.test(x.email || ''); }), sn = ok.filter(function (x) { return ML.sent[mlKey(x)]; }), td = mlTodo().length;
+    var h = '<div class="mlstats"><b>' + ML.items.length + '</b> PNR · <b>' + ok.length + '</b> avec changement · <b>' + wm.length + '</b> avec email · <b>' + (ok.length - wm.length) + '</b> sans email · <b>' + sn.length + '</b> envoyé(s)</div>';
+    if (td || ML.busy) {
+      h += '<div class="mlq">';
+      if (GCID) h += '<button class="pri" id="mlAll"' + (ML.busy ? ' disabled' : '') + '>&#10148; Envoyer les ' + td + ' email(s) restants</button>';
+      h += '<button' + (GCID ? '' : ' class="pri"') + ' id="mlNext"' + (ML.busy || !td ? ' disabled' : '') + '>&#9654; Ouvrir le suivant dans Gmail (' + td + ' restant' + (td > 1 ? 's' : '') + ')</button>';
+      h += '<span class="hint">' + (ML.prog ? esc(ML.prog) : GCID ? 'Envoi direct depuis votre compte Gmail (autorisation Google demandée au premier envoi).' : 'Un clic = un email ouvert dans Gmail et marqué envoyé ; cliquez « Envoyer » dans Gmail puis revenez ici pour le suivant.') + '</span></div>';
+    }
+    return h;
   }
   function mailHtml() {
     var h = '<div class="card"><h2>&#9993;&#65039; Emails changement d\'horaire / annulation</h2>' +
       '<p class="hint">Collez le résultat du copieur Smart Flow (un ou <b>plusieurs PNR</b> avec leur historique RHA) : un email est préparé pour chaque PNR, avec le destinataire lu dans la ligne APE.</p>' +
-      '<textarea id="mlRaw" class="mlraw" rows="7" spellcheck="false" placeholder="Collez ici (Ctrl+V) : la génération est automatique…">' + esc(ML.raw) + '</textarea>' +
+      '<textarea id="mlRaw" class="mlraw" rows="6" spellcheck="false" placeholder="Collez ici (Ctrl+V) : la génération est automatique…">' + esc(ML.raw) + '</textarea>' +
       '<div class="mldiag" id="mlDiag">' + esc(mlDiag()) + '</div>' +
       '<div class="mlbar"><button class="pri" id="mlGo">&#9992;&#65039; Générer les emails</button><button id="mlPaste">&#128203; Lire le presse-papiers</button><button id="mlClr">Effacer</button></div>' +
       '<label>Cc (facultatif, ajouté à tous les emails)</label><input type="email" id="mlCc" value="' + esc(ML.cc) + '" placeholder="ex. ticket_support@flynbeds.dz"></div>';
-    if (ML.items.length) {
-      var ok = ML.items.filter(function (x) { return x.status === 'ok'; }), wm = ok.filter(function (x) { return ML_RE.test(x.email || ''); }), sn = ok.filter(function (x) { return ML.sent[mlKey(x)]; });
-      h += '<div class="mlstats"><b>' + ML.items.length + '</b> PNR · <b>' + ok.length + '</b> avec changement · <b>' + wm.length + '</b> avec email · <b>' + (ok.length - wm.length) + '</b> sans email · <b>' + sn.length + '</b> envoyé(s)</div>';
-      h += ML.items.map(mlCard).join('');
-    }
+    h += '<div id="mlTop">' + mlTopHtml() + '</div><div id="mlList">' + ML.items.map(mlCard).join('') + '</div>';
     return h;
   }
+  // mise à jour ciblée (pas de reconstruction de toute la page)
+  function mlTop() { var t = $('mlTop'); if (!t) return; t.innerHTML = mlTopHtml(); mlBindTop(); }
+  function mlRef(i) {
+    var old = document.querySelector('[data-mi="' + i + '"]'); if (!old) return;
+    var w = document.createElement('div'); w.innerHTML = mlCard(ML.items[i], i); var nw = w.firstChild;
+    old.parentNode.replaceChild(nw, old); mlBindCard(nw);
+  }
+  function mlAllRef() { var l = $('mlList'); if (!l) return; l.innerHTML = ML.items.map(mlCard).join(''); var c = l.querySelectorAll('[data-mi]'); for (var k = 0; k < c.length; k++) mlBindCard(c[k]); mlTop(); }
+  function mlMark(it, on) { var k = mlKey(it); if (on) ML.sent[k] = Date.now(); else delete ML.sent[k]; store.set('gp_mlsent', JSON.stringify(ML.sent)); }
   function mlCopyRich(i) {
-    var it = ML.items[i], el = $('mlPv' + i), text = FLYN.htmlToText(it.html);
-    var fin = function (ok) { it.msg = ok ? 'Message copié (mise en forme conservée) : collez-le (Ctrl+V) dans Gmail.' : 'Copie impossible : ouvrez « Voir le message », sélectionnez-le et copiez.'; render(); };
+    var it = ML.items[i], text = FLYN.htmlToText(it.html);
+    var fin = function (ok) { it.err = !ok; it.msg = ok ? 'Message copié (mise en forme conservée) : collez-le (Ctrl+V) dans Gmail.' : 'Copie impossible : ouvrez « Voir le message », sélectionnez-le et copiez.'; mlRef(i); };
     var selCopy = function () { try { var d = document.createElement('div'); d.innerHTML = it.html; d.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(d); var r = document.createRange(); r.selectNodeContents(d); var sl = getSelection(); sl.removeAllRanges(); sl.addRange(r); var ok = document.execCommand('copy'); sl.removeAllRanges(); d.parentNode.removeChild(d); return ok; } catch (e) { return false; } };
     try {
       if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) {
@@ -1688,45 +1713,104 @@ var FLYN = window.FlynEngine;
     return 'https://mail.google.com/mail/?view=cm&fs=1&to=' + encodeURIComponent(it.email || '') + (cc ? '&cc=' + encodeURIComponent(cc) : '') +
       '&su=' + encodeURIComponent(it.subject) + '&body=' + encodeURIComponent(FLYN.htmlToText(it.html));
   }
+  // ----- envoi direct (Gmail API, autorisation Google dans le navigateur) -----
+  function mlB64(s) { return btoa(unescape(encodeURIComponent(s))); }
+  function mlB64url(s) { return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function mlMime(to, cc, subject, html) {
+    var l = ['To: ' + to]; if (cc) l.push('Cc: ' + cc);
+    l.push('Subject: =?UTF-8?B?' + mlB64(subject) + '?=', 'MIME-Version: 1.0', 'Content-Type: text/html; charset="UTF-8"', 'Content-Transfer-Encoding: base64', '',
+      mlB64('<html><body style="font-family:Arial,sans-serif;font-size:14px">' + html + '</body></html>').replace(/(.{76})/g, '$1\r\n'));
+    return l.join('\r\n');
+  }
+  function mlGis() {
+    if (window.google && google.accounts && google.accounts.oauth2) return Promise.resolve();
+    return new Promise(function (ok, ko) { var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.onload = function () { ok(); }; s.onerror = function () { ko(new Error('Google inaccessible')); }; document.head.appendChild(s); });
+  }
+  function mlToken() {
+    if (ML.tok && Date.now() - ML.tokAt < 50 * 60000) return Promise.resolve(ML.tok);
+    return mlGis().then(function () {
+      return new Promise(function (ok, ko) {
+        var c = google.accounts.oauth2.initTokenClient({ client_id: GCID, scope: 'https://www.googleapis.com/auth/gmail.send',
+          callback: function (r) { if (r && r.access_token) { ML.tok = r.access_token; ML.tokAt = Date.now(); ok(r.access_token); } else ko(new Error((r && (r.error_description || r.error)) || 'autorisation refusée')); },
+          error_callback: function (e) { ko(new Error((e && e.message) || 'fenêtre Google fermée')); } });
+        c.requestAccessToken();
+      });
+    });
+  }
+  function mlSendApi(it) {
+    return mlToken().then(function (t) {
+      return fetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/send', { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ raw: mlB64url(mlMime(it.email, mlCc(), it.subject, it.html)) }) })
+        .then(function (r) { if (r.status === 401) { ML.tok = null; } if (!r.ok) return r.json().then(function (j) { throw new Error((j.error && j.error.message) || ('Erreur ' + r.status)); }, function () { throw new Error('Erreur ' + r.status); }); });
+    });
+  }
+  function mlSendList(list) {
+    if (!list.length || ML.busy) return;
+    ML.busy = true; var n = 0, ko = 0;
+    var step = function (k) {
+      if (k >= list.length) { ML.busy = false; ML.prog = n + ' email(s) envoyé(s)' + (ko ? ', ' + ko + ' en échec (voir les cartes en rouge)' : '') + '.'; mlAllRef(); return; }
+      var it = list[k], i = ML.items.indexOf(it); ML.prog = 'Envoi ' + (k + 1) + ' / ' + list.length + '…'; mlTop();
+      mlSendApi(it).then(function () { n++; mlMark(it, true); it.err = false; it.msg = 'Envoyé à ' + it.email + ' le ' + new Date().toLocaleString('fr-FR') + '.'; },
+        function (e) { ko++; it.err = true; it.msg = 'Échec : ' + (e && e.message || e); if (/autoris|fermée|refus|client|origin/i.test(it.msg)) k = list.length - 1; })
+        .then(function () { mlRef(i); setTimeout(function () { step(k + 1); }, 400); });
+    };
+    step(0);
+  }
+  function mlNext() {
+    var l = mlTodo(); if (!l.length) return;
+    var it = l[0], i = ML.items.indexOf(it);
+    window.open(mlGmail(it), '_blank');
+    ML.items.forEach(function (x) { x.cur = false; }); it.cur = true;
+    mlMark(it, true); it.err = false; it.msg = 'Ouvert dans Gmail et marqué envoyé (si vous ne l\'envoyez pas : « Pas encore envoyé »).';
+    ML.prog = 'PNR ' + it.pnr + ' ouvert dans Gmail. Cliquez « Envoyer » dans Gmail, puis revenez ici pour le suivant.';
+    mlRef(i); mlTop();
+  }
+  function mlBindTop() {
+    if ($('mlAll')) $('mlAll').onclick = function () { var l = mlTodo(); if (l.length && confirm('Envoyer ' + l.length + ' email(s) maintenant depuis votre Gmail ?\n\n' + l.map(function (x) { return '• ' + x.email + '  (PNR ' + x.pnr + ')'; }).join('\n'))) mlSendList(l); };
+    if ($('mlNext')) $('mlNext').onclick = mlNext;
+  }
+  function mlBindCard(card) {
+    var i = +card.getAttribute('data-mi'), it = ML.items[i];
+    var q = function (a) { return card.querySelector('[data-ma="' + a + '"]'); };
+    if (q('email')) q('email').onchange = function () { it.email = this.value.trim(); mlRef(i); mlTop(); };
+    if (q('subject')) q('subject').oninput = function () { it.subject = this.value; };
+    if (q('det')) q('det').ontoggle = function () { it.open = this.open; var p = $('mlPv' + i); if (p && this.open && !p.innerHTML) p.innerHTML = it.html; };
+    if (q('gmail')) q('gmail').onclick = function () { if (!ML_RE.test(it.email || '')) { it.err = true; it.msg = 'Adresse absente : Gmail s\'ouvre sans destinataire, ajoutez-la avant d\'envoyer.'; mlRef(i); } window.open(mlGmail(it), '_blank'); };
+    if (q('send')) q('send').onclick = function () { mlSendList([it]); };
+    if (q('copy')) q('copy').onclick = function () { mlCopyRich(i); };
+    if (q('done')) q('done').onclick = function () { mlMark(it, !ML.sent[mlKey(it)]); it.msg = ''; it.cur = false; mlRef(i); mlTop(); };
+    if (q('repnr')) q('repnr').onclick = function () {
+      var v = String(q('pnr').value || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(v)) { it.err = true; it.msg = 'Saisissez un code de 6 caractères.'; mlRef(i); return; }
+      var r = FLYN.build(it.text, v);
+      if (r.error || r.needPnr) { it.status = 'skip'; it.pnr = v; }
+      else { it.status = 'ok'; it.subject = r.subject; it.html = r.html; it.email = r.email || ''; it.names = r.names || []; it.pnr = v; it._k = null; }
+      it.msg = ''; mlRef(i); mlTop();
+    };
+  }
   function mlGenerate() {
     S.msg = '';
     if (!String(ML.raw).trim()) { S.msg = 'Collez d\'abord le texte copié (PNR + historique RHA).'; S.cls = 'err'; render(); return; }
     try { ML.items = FLYN.buildAll(ML.raw).map(function (it) { it.msg = ''; return it; }); }
     catch (e) { ML.items = []; S.msg = 'Erreur de lecture : ' + esc(e.message); S.cls = 'err'; render(); return; }
+    ML.prog = '';
     var ok = ML.items.filter(function (x) { return x.status === 'ok'; }).length, np = ML.items.filter(function (x) { return x.status === 'needpnr'; }).length;
     S.msg = esc(ML.items.length + ' PNR analysé(s) → ' + ok + ' email(s) prêt(s)' + (np ? ' · ' + np + ' PNR sans code (à saisir)' : '') + (ok ? '.' : ' — aucun changement détecté.')); S.cls = ok ? 'ok' : 'err';
     render();
   }
   function bindMail() {
-    var ta = $('mlRaw');
-    ta.oninput = function () { ML.raw = ta.value; var d = $('mlDiag'); if (d) d.textContent = mlDiag(); };
+    var ta = $('mlRaw'), dt = null;
+    ta.oninput = function () { ML.raw = ta.value; clearTimeout(dt); dt = setTimeout(function () { var d = $('mlDiag'); if (d) d.textContent = mlDiag(); }, 300); };
     ta.onpaste = function () { setTimeout(function () { ML.raw = ta.value; if (String(ML.raw).trim()) mlGenerate(); }, 60); };
     $('mlGo').onclick = function () { ML.raw = ta.value; mlGenerate(); };
     $('mlPaste').onclick = function () {
       try { navigator.clipboard.readText().then(function (t) { if (t && String(t).trim()) { ML.raw = t; mlGenerate(); } else { S.msg = 'Le presse-papiers est vide : copiez d\'abord avec le copieur Smart Flow.'; S.cls = 'err'; render(); } }, function () { ta.focus(); S.msg = 'Lecture du presse-papiers refusée : cliquez dans la zone et faites Ctrl+V.'; S.cls = 'err'; render(); }); }
       catch (e) { ta.focus(); }
     };
-    $('mlClr').onclick = function () { ML.raw = ''; ML.items = []; S.msg = ''; render(); };
+    $('mlClr').onclick = function () { ML.raw = ''; ML.items = []; ML.prog = ''; S.msg = ''; render(); };
     $('mlCc').onchange = $('mlCc').oninput = function () { ML.cc = this.value.trim(); store.set('gp_mlcc', ML.cc); };
-    var cards = document.querySelectorAll('[data-mi]');
-    for (var c = 0; c < cards.length; c++) (function (card) {
-      var i = +card.getAttribute('data-mi'), it = ML.items[i];
-      var q = function (a) { return card.querySelector('[data-ma="' + a + '"]'); };
-      if (q('email')) q('email').oninput = function () { it.email = this.value.trim(); };
-      if (q('subject')) q('subject').oninput = function () { it.subject = this.value; };
-      if (q('det')) q('det').ontoggle = function () { it.open = this.open; };
-      if (q('gmail')) q('gmail').onclick = function () { if (!ML_RE.test(it.email || '')) { it.msg = 'Adresse absente : Gmail s\'ouvre sans destinataire, ajoutez-la avant d\'envoyer.'; } window.open(mlGmail(it), '_blank'); };
-      if (q('copy')) q('copy').onclick = function () { mlCopyRich(i); };
-      if (q('done')) q('done').onclick = function () { var k = mlKey(it); if (ML.sent[k]) delete ML.sent[k]; else ML.sent[k] = Date.now(); store.set('gp_mlsent', JSON.stringify(ML.sent)); render(); };
-      if (q('repnr')) q('repnr').onclick = function () {
-        var v = String(q('pnr').value || '').trim().toUpperCase();
-        if (!/^[A-Z0-9]{6}$/.test(v)) { it.msg = 'Saisissez un code de 6 caractères.'; render(); return; }
-        var r = FLYN.build(it.text, v);
-        if (r.error || r.needPnr) { it.status = 'skip'; it.pnr = v; }
-        else { it.status = 'ok'; it.subject = r.subject; it.html = r.html; it.email = r.email || ''; it.names = r.names || []; it.pnr = v; }
-        it.msg = ''; render();
-      };
-    })(cards[c]);
+    mlBindTop();
+    var cards = document.querySelectorAll('#mlList [data-mi]');
+    for (var c = 0; c < cards.length; c++) mlBindCard(cards[c]);
   }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
   function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } S.view = v; }); }
