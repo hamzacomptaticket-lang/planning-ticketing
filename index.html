@@ -751,6 +751,7 @@ function GPChat(A) {
   function unlock() { try { var X = window.AudioContext || window.webkitAudioContext; if (!X) return; if (!C.ac) C.ac = new X(); if (C.ac.resume) C.ac.resume(); } catch (e) {} }
   if (A.sound && document.addEventListener) { document.addEventListener('click', unlock, true); document.addEventListener('touchstart', unlock, true); }
   function beep() {
+    if (A.beep) { try { A.beep(); } catch (e) {} return; }
     if (!A.sound || !C.ac) return;
     try {
       var t = C.ac.currentTime, f = [880, 1320];
@@ -1247,7 +1248,7 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
     confirm: function (t, ok) { if (window.confirm(t)) ok(); },
     onUnread: function () { badge(); },
     shown: function () { return S.tab === 'msg' && !!S.view; },
-    sound: true, idle: 15000
+    sound: true, idle: 15000, beep: function () { nSound(chatSnd()); }
   });
   function badge() { var b = $('badge'); if (!b) return; var n = CH.unread(); b.innerHTML = n ? ' <i class="bdg">' + (n > 99 ? '99+' : n) + '</i>' : ''; }
   function pollMsgs() { CH.poll(); return Promise.resolve(); }
@@ -1295,6 +1296,7 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
     ['ding', 'Ding', 'sine', [[1318,0,.6]]],
     ['aucun', 'Aucun son', '', []]
   ];
+  function chatSnd() { var v = store.get('gp_csound'); for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i][0] === v) return v; return 'ding'; }
   function sndId() { var v = store.get('gp_nsound'); for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i][0] === v) return v; return 'carillon'; }
   function nSound(id) {
     id = id || sndId(); var sd = null; for (var i = 0; i < SOUNDS.length; i++) if (SOUNDS[i][0] === id) sd = SOUNDS[i];
@@ -1314,9 +1316,14 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
   function sndHtml() {
     var cur = sndId(), h = '<div class="card"><h2>&#128276; Son des notifications</h2><p class="hint">Choisissez le son joué quand vous recevez une notification. Touchez un son pour l\'écouter.</p><div class="sndl">';
     SOUNDS.forEach(function (x) { h += '<button class="snd' + (x[0] === cur ? ' on' : '') + '" data-snd="' + x[0] + '">' + (x[0] === cur ? '&#10004; ' : '') + x[1] + '</button>'; });
+    h += '</div></div>';
+    var cc = chatSnd(); h += '<div class="card"><h2>&#128172; Son des messages du chat</h2><p class="hint">Son joué à chaque nouveau message reçu dans le chat. Touchez un son pour l\'écouter.</p><div class="sndl">';
+    SOUNDS.forEach(function (x) { h += '<button class="snd' + (x[0] === cc ? ' on' : '') + '" data-csnd="' + x[0] + '">' + (x[0] === cc ? '&#10004; ' : '') + x[1] + '</button>'; });
     return h + '</div></div>';
   }
   function bindSnd() {
+    var cb = document.querySelectorAll('[data-csnd]');
+    for (var j = 0; j < cb.length; j++) cb[j].onclick = function () { var id = this.getAttribute('data-csnd'); store.set('gp_csound', id); nSound(id); render(); };
     var bs = document.querySelectorAll('[data-snd]');
     for (var i = 0; i < bs.length; i++) bs[i].onclick = function () { var id = this.getAttribute('data-snd'); store.set('gp_nsound', id); nSound(id); render(); };
   }
