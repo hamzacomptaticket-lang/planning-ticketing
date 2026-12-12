@@ -151,6 +151,8 @@ body.in main { padding-bottom: 100px; }
 
 .ntk { display: inline-block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; border-radius: 10px; padding: 2px 9px; background: #e8effc; color: #2f6fd0; }
 .ntk.new { background: #fcefcf; color: #9a5b00; }
+.ntk.kb { background: #dff3e6; color: #13703b; }
+.nkb { margin: 8px 8px 0 0; border: 1px solid #13703b; background: #fff; color: #13703b; font-weight: 700; border-radius: 8px; padding: 7px 12px; cursor: pointer; }
 .sndl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .snd { border: 1px solid var(--line); background: #fff; border-radius: 20px; padding: 8px 14px; font-size: 15px; cursor: pointer; }
 .snd.on { background: #2f6fd0; color: #fff; border-color: #2f6fd0; font-weight: 600; }
@@ -686,9 +688,42 @@ function GPChat(A) {
   function hash(s) { var h = 0; s = String(s || ''); for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) % 100000; return h; }
   function ini(n) { var w = String(n || '?').replace(/^\s+|\s+$/g, '').split(/\s+/); return ((w[0] || '?').charAt(0) + (w[1] ? w[1].charAt(0) : '')).toUpperCase(); }
   function av(key, name, icon) { return '<i class="gcav" style="background:' + COLS[hash(key) % COLS.length] + '">' + (icon || esc(ini(name))) + '</i>'; }
-  function txt(s) {
-    return esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>');
+  function txt(s) { return hlFind(kbCards(txt0(s))); }
+  function txt0(s) {
+    var h = esc(s).replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>').replace(/\n/g, '<br>');
+    if (h.indexOf('@') < 0) return h;
+    var ns = menNames(), u = me(), mf = u && u.name ? '@' + fold(u.name) : '';
+    for (var i = 0; i < ns.length; i++) {
+      var e = esc(ns[i]).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      h = h.replace(new RegExp('@' + e, 'gi'), function (x) { return '<b class="gcmen' + (mf && fold(x) === mf ? ' me' : '') + '">&#64;' + x.slice(1) + '</b>'; });
+    }
+    return h;
   }
+  // ---------- mentions @agent ----------
+  function menNames() { var l = people(), o = [], u = me(); for (var i = 0; i < l.length; i++) if (l[i].name) o.push(l[i].name); if (u && u.name) o.push(u.name); o.sort(function (a, b) { return b.length - a.length; }); return o; }
+  function myMention(m) { var u = me(); if (!u || !u.name || !m || !m.b || m.del || mine(m)) return false; return fold(m.b).indexOf('@' + fold(u.name)) >= 0; }
+  function menHide() { var d = $q('gcMen'); if (d) d.parentNode.removeChild(d); C.menQ = null; }
+  function menPick(name) {
+    var t = $q('gcTxt'), q = C.menQ; if (!t || !q) return;
+    var v = t.value, b = v.slice(0, q.at) + '@' + name + ' ', a = v.slice(q.end);
+    t.value = b + a; C.draft[C.conv] = t.value; menHide(); fit(t);
+    try { t.focus(); t.setSelectionRange(b.length, b.length); } catch (e) {}
+  }
+  function menCheck(t) {
+    if (!t || C.conv.indexOf('p:') === 0) { menHide(); return; }
+    var pos = t.selectionStart == null ? t.value.length : t.selectionStart, before = t.value.slice(0, pos);
+    var mt = /(^|\s)@([^\s@]{0,20})$/.exec(before); if (!mt) { menHide(); return; }
+    var q = fold(mt[2]), l = people(), c = [], u = me();
+    for (var i = 0; i < l.length && c.length < 7; i++) { var nm = l[i].name || ''; if (!nm || (u && nm === u.name)) continue; var w = fold(nm).split(/\s+/), ok = !q; for (var j = 0; j < w.length && !ok; j++) if (w[j].indexOf(q) === 0) ok = true; if (ok) c.push(l[i]); }
+    if (!c.length) { menHide(); return; }
+    C.menQ = { at: pos - mt[2].length - 1, end: pos, list: c, sel: 0 };
+    var P = $q('gcCmp'), d = $q('gcMen'); if (!P) return; P.style.position = 'relative';
+    if (!d) { d = document.createElement('div'); d.id = 'gcMen'; P.appendChild(d); }
+    var h = '<p>Mentionner un agent</p>'; for (var k2 = 0; k2 < c.length; k2++) h += '<div data-mn="' + k2 + '"' + (k2 === 0 ? ' class="on"' : '') + '><b class="gcdot' + (c[k2].on ? ' on' : '') + '"></b>' + esc(c[k2].name) + (c[k2].team ? ' <small>' + esc(c[k2].team) + '</small>' : '') + '</div>';
+    d.innerHTML = h;
+    var it = d.getElementsByTagName('div'); for (var z = 0; z < it.length; z++) it[z].onmousedown = function (ev) { if (ev && ev.preventDefault) ev.preventDefault(); menPick(C.menQ.list[+this.getAttribute('data-mn')].name); };
+  }
+  function menMove(dir) { var q = C.menQ, d = $q('gcMen'); if (!q || !d) return; q.sel = (q.sel + dir + q.list.length) % q.list.length; var it = d.getElementsByTagName('div'); for (var z = 0; z < it.length; z++) it[z].className = z === q.sel ? 'on' : ''; }
   function $q(id) { return document.getElementById(id); }
   function me() { return A.me(); }
   function isMgr() { return !!me().mgr; }
@@ -697,7 +732,9 @@ function GPChat(A) {
   function person(id) { var l = people(); for (var i = 0; i < l.length; i++) if (l[i].id === id) return l[i]; return null; }
   function pname(id) { var p = person(id); if (p) return p.name; for (var i = C.ids.length - 1; i >= 0; i--) { var m = C.M[C.ids[i]]; if (m.k === 'mgr' && m.f === id) return m.n || 'Responsable'; } return 'Responsable'; }
   function myTeam() { return C.st && C.st.me ? C.st.me.team : null; }
-  function teams() { if (isMgr()) return ((C.st && C.st.teams) || []).slice().sort(); return myTeam() ? [myTeam()] : []; }
+  var SPECIAL = ['★ Doublons', '★ Support interne'];
+  function isSp(k) { var sp = (C.st && C.st.rooms) || SPECIAL; return !!k && k.indexOf('t:') === 0 && sp.indexOf(k.slice(2)) >= 0; }
+  function teams() { var sp = (C.st && C.st.rooms) || SPECIAL; if (isMgr()) { var t = ((C.st && C.st.teams) || []).filter(function (x) { return sp.indexOf(x) < 0; }).sort(); return sp.concat(t); } return sp.concat(myTeam() ? [myTeam()] : []); }
   function mine(m) { var u = me(); return u.mgr ? (m.k === 'mgr' && m.f === u.id) : (m.k === 'agent' && m.f === u.id); }
   function keyOf(m) {
     if (m.t == null) return m.r ? 't:' + m.r : 'g';
@@ -721,8 +758,8 @@ function GPChat(A) {
     if (k.indexOf('p:') === 0) return pname(k.slice(2));
     var p = k.slice(2).split('|'); return pname(p[0]) + ' ↔ ' + pname(p[1]);
   }
-  function icon(k) { return k === 'g' ? '&#128226;' : k.indexOf('t:') === 0 ? '&#128101;' : k.indexOf('x:') === 0 ? '&#128065;' : null; }
-  function canPost(k) { return isMgr() ? (k === 'g' || k.indexOf('t:') === 0 || k.indexOf('p:') === 0) : true; }
+  function icon(k) { if (isSp(k)) return k.slice(2) === '★ Doublons' ? '&#128257;' : k.slice(2) === '★ Support interne' ? '&#128229;' : '&#128226;'; return k === 'g' ? '&#128226;' : k.indexOf('t:') === 0 ? '&#128101;' : k.indexOf('x:') === 0 ? '&#128065;' : null; }
+  function canPost(k) { if (isSp(k)) return isMgr() || ((C.st && C.st.roomw) || []).indexOf(k.slice(2)) >= 0; return isMgr() ? (k === 'g' || k.indexOf('t:') === 0 || k.indexOf('p:') === 0) : true; }
   function typers(k) {
     var t = (C.st && C.st.typing) || [], o = [], u = me();
     for (var i = 0; i < t.length; i++) {
@@ -744,7 +781,7 @@ function GPChat(A) {
   }
   function prev(m) {
     if (m.del) return '🚫 Message supprimé';
-    return m.b ? m.b.replace(/\s+/g, ' ').slice(0, 70) : '📎 ' + (m.fn || 'fichier');
+    return m.b ? m.b.replace(/📚 Fiche : ([^\n]*?) \[kb:\d+\]/g, '📚 $1').replace(/\s+/g, ' ').slice(0, 70) : '📎 ' + (m.fn || 'fichier');
   }
   function online() { var l = people(), n = 0; for (var i = 0; i < l.length; i++) if (l[i].on) n++; return n; }
   // ---------- son ----------
@@ -833,7 +870,7 @@ function GPChat(A) {
       for (var i = 0; i < ms.length; i++) {
         var m = ms[i]; C.M[m.id] = m;
         if (m.id > mx) mx = m.id;
-        if (!first && m.id > C.lastMax && !mine(m) && !m.del) fresh++;
+        if (!first && m.id > C.lastMax && !mine(m) && !m.del) { fresh++; if (myMention(m)) C.menFresh = 1; }
       }
       C.lastMax = mx;
       C.ids = []; for (var id in C.M) if (C.M.hasOwnProperty(id)) C.ids.push(+id);
@@ -841,6 +878,7 @@ function GPChat(A) {
       index();
       C.st = r; C.rev = r.rev || 0;
       if (fresh) beep();
+      if (C.menFresh) { C.menFresh = 0; setTimeout(beep, 700); }
       if (A.onUnread) A.onUnread(totalUnread());
       if (C.el) draw();
       schedule(); if (cb) cb(null);
@@ -875,13 +913,14 @@ function GPChat(A) {
   }
   function pendOf(k) { var o = []; for (var i = 0; i < C.pend.length; i++) if (C.pend[i].k === k && C.pend[i].st !== 'done') o.push(C.pend[i]); return o; }
   function item(k, sub, l, extra) {
-    var u = unreadIn(k, l), lm = l.length ? l[l.length - 1] : null, ty = typingTxt(k), ic = icon(k), on = '', pd = pendOf(k);
+    var u = unreadIn(k, l), mnN = 0; if (u) { var s0 = myRead(k); for (var q0 = 0; q0 < l.length; q0++) if (l[q0].id > s0 && myMention(l[q0])) mnN++; }
+    var lm = l.length ? l[l.length - 1] : null, ty = typingTxt(k), ic = icon(k), on = '', pd = pendOf(k);
     if (pd.length) { var px = pd[pd.length - 1]; lm = { id: 1e15, k: me().mgr ? 'mgr' : 'agent', f: me().id, n: me().name, b: px.b, fn: px.fn, at: px.at, _p: px.st }; }
     if (k.indexOf('p:') === 0) { var p = person(k.slice(2)); on = '<b class="gcdot' + (p && p.on ? ' on' : '') + '"></b>'; }
     var line = ty ? '<em class="gcty">' + ty + '</em>' : lm ? (lm._p ? (lm._p === 'failed' ? '<b class="gcwarn">&#9888;</b> ' : '&#9201; ') : mine(lm) ? 'Vous : ' : (k.indexOf('p:') === 0 ? '' : esc(lm.n.split(' ')[0]) + ' : ')) + esc(prev(lm)) : esc(sub || '');
     return '<div class="gci' + (C.conv === k ? ' on' : '') + (u ? ' un' : '') + '" data-k="' + esc(k) + '"><span class="gcavw">' + av(k, title(k), ic) + on + '</span>' +
       '<span class="gcit"><span class="gcr1"><b>' + esc(title(k)) + '</b>' + (lm ? '<small>' + shortWhen(ts(lm.at)) + '</small>' : '') + '</span>' +
-      '<span class="gcr2"><span>' + line + '</span>' + (u ? '<i class="gcbdg">' + (u > 99 ? '99+' : u) + '</i>' : '') + (extra || '') + '</span></span></div>';
+      '<span class="gcr2"><span>' + line + '</span>' + (mnN ? '<i class="gcmbdg" title="Vous êtes mentionné">@</i>' : '') + (u ? '<i class="gcbdg">' + (u > 99 ? '99+' : u) + '</i>' : '') + (extra || '') + '</span></span></div>';
   }
   function drawList(force) {
     var L = $q('gcList'); if (!L) return;
@@ -890,7 +929,7 @@ function GPChat(A) {
     var match = function (s) { return !q || fold(s).indexOf(q) >= 0; };
     var sal = '';
     if (match('Chat général toutes les équipes')) sal += item('g', 'Toutes les équipes', cv.g || []);
-    for (i = 0; i < tl.length; i++) { k = 't:' + tl[i]; if (match(tl[i] + ' salon')) sal += item(k, 'Salon de l\'équipe', cv[k] || []); }
+    for (i = 0; i < tl.length; i++) { k = 't:' + tl[i]; if (match(tl[i] + ' salon')) sal += item(k, isSp(k) ? (canPost(k) ? 'Discussion entre équipes' : 'Discussion spéciale · lecture seule') : 'Salon de l\'équipe', cv[k] || []); }
     if (sal) h += '<div class="gcsec">Salons</div>' + sal;
     var pv = [];
     for (k in cv) if (cv.hasOwnProperty(k) && (k.indexOf('p:') === 0 || k.indexOf('x:') === 0)) pv.push(k);
@@ -930,7 +969,7 @@ function GPChat(A) {
     for (i = 0; i < it.length; i++) if (it[i].getAttribute('data-k')) it[i].onclick = function () { open(this.getAttribute('data-k'), this.getAttribute('data-m')); };
   }
   function open(k, mid) {
-    if (C.conv !== k) { C.reply = null; C.edit = null; C.pick = null; C.act = null; C.rx = null; C.typingAt = 0; C.newBelow = 0; C.unFrom[k] = unreadIn(k, list(k)) ? myRead(k) : null; var T0 = $q('gcThr'); if (T0) T0._h = null; }
+    if (C.conv !== k) { C.fq = null; C.fi = 0; C.pinI = 0; closeInfo(); C.reply = null; C.edit = null; C.pick = null; C.act = null; C.rx = null; C.typingAt = 0; C.newBelow = 0; C.unFrom[k] = unreadIn(k, list(k)) ? myRead(k) : null; var T0 = $q('gcThr'); if (T0) T0._h = null; }
     C.conv = k; C.hl = mid ? +mid : null;
     draw(true);
     var t = $q('gcTxt'); if (t && !TOUCH) try { t.focus(); } catch (e) {}
@@ -943,9 +982,11 @@ function GPChat(A) {
     if (!k) { if (M._k !== '') { M._k = ''; M.innerHTML = '<div class="gcempty"><div>&#128172;</div><p>Choisissez une conversation à gauche.</p><div id="gcErr"></div></div>'; drawErr(); } return; }
     if (M._k !== k || force) {
       M._k = k;
-      M.innerHTML = '<div class="gch"><button class="gcback" id="gcBack" title="Retour">&#8592;</button><span class="gcavw" id="gcHav"></span><span class="gcht"><b id="gcHt"></b><small id="gcHs"></small></span></div>' +
+      M.innerHTML = '<div class="gch"><button class="gcback" id="gcBack" title="Retour">&#8592;</button><span class="gcavw" id="gcHav"></span><span class="gcht"><b id="gcHt"></b><small id="gcHs"></small></span><button class="gcfb" id="gcFindB" title="Rechercher dans la conversation">&#128269;</button></div><div id="gcFind"></div><div id="gcPin"></div>' +
         '<div id="gcErr"></div><div class="gcthrw"><div class="gcthr" id="gcThr"></div><button class="gcdown" id="gcDown" title="Aller en bas">&#8595;</button></div><div id="gcCmp"></div>';
       $q('gcBack').onclick = back;
+      $q('gcFindB').onclick = function () { if (C.fq == null) { C.fq = ''; drawFind(); } else closeFind(); };
+      drawFind();
       $q('gcThr').onscroll = scrollBtn;
       $q('gcDown').onclick = function () { var T = $q('gcThr'); if (T) T.scrollTop = T.scrollHeight; C.newBelow = 0; scrollBtn(); };
       M._t = null; drawCmp();
@@ -954,6 +995,7 @@ function GPChat(A) {
     var ic = icon(k), sub = typingTxt(k), p = k.indexOf('p:') === 0 ? person(k.slice(2)) : null;
     if (!sub) {
       if (k === 'g') sub = 'Toutes les équipes · ' + online() + ' connecté(s)';
+      else if (isSp(k)) sub = canPost(k) ? 'Discussion entre équipes · votre équipe peut écrire ici' : 'Discussion spéciale · lecture seule';
       else if (k.indexOf('t:') === 0) { var nb = 0, no = 0, pl = people(); for (var j = 0; j < pl.length; j++) if (pl[j].team === k.slice(2)) { nb++; if (pl[j].on) no++; } sub = 'Salon de l\'équipe · ' + nb + ' membre(s), ' + no + ' connecté(s)'; }
       else if (p) sub = (p.team ? esc(p.team) + ' · ' : '') + (p.on ? '<em class="gcon">connecté</em>' : 'déconnecté');
       else if (k.indexOf('p:') === 0) sub = (k === 'p:admin' ? 'Administrateur' : 'Responsable') + ' · conversation privée';
@@ -961,6 +1003,7 @@ function GPChat(A) {
     } else sub = '<em class="gcty">' + sub + '</em>';
     $q('gcHav').innerHTML = av(k, title(k), ic) + (p ? '<b class="gcdot' + (p.on ? ' on' : '') + '"></b>' : '');
     $q('gcHt').innerHTML = esc(title(k)); $q('gcHs').innerHTML = sub;
+    drawPin();
     drawThread();
   }
   function rxHtml(m) {
@@ -973,7 +1016,9 @@ function GPChat(A) {
   }
   function bubble(m, k, grp, lastMine) {
     var my = mine(m), h = '', d = ts(m.at);
-    h += '<div class="gcb' + (my ? ' me' : '') + (m.k === 'mgr' ? ' mg' : '') + (m.del ? ' del' : '') + (C.act === m.id ? ' sel' : '') + (C.hl === m.id ? ' hl' : '') + '" id="gcm' + m.id + '" data-id="' + m.id + '">';
+    var qk = m.del || TOUCH ? '' : '<span class="gcqk">' + (canPost(k) ? '<button data-qr="' + m.id + '" title="Répondre">&#8617;</button>' : '') + '<button data-qe="' + m.id + '" title="Réagir, épingler, modifier…">&#128578;</button></span>';
+    if (my) h += qk;
+    h += '<div class="gcb' + (my ? ' me' : '') + (m.k === 'mgr' ? ' mg' : '') + (m.del ? ' del' : '') + (C.act === m.id ? ' sel' : '') + (C.hl === m.id ? ' hl' : '') + (myMention(m) ? ' mn' : '') + '" id="gcm' + m.id + '" data-id="' + m.id + '">';
     if (!my && (k.indexOf('p:') !== 0) && grp) h += '<b class="gcn" style="color:' + COLS[hash(m.k + m.f) % COLS.length] + '">' + esc(m.n) + (m.k === 'mgr' ? (m.f === 'admin' ? ' · administrateur' : ' · responsable') : '') + '</b>';
     if (m.del) h += '<span class="gcdel">🚫 Message supprimé</span>';
     else {
@@ -982,9 +1027,9 @@ function GPChat(A) {
       if (m.b) h += '<span class="gctx">' + txt(m.b) + '</span>';
     }
     var tick = '';
-    if (my && !m.del) { var sb = seenBy(k, m); tick = '<span class="gctk' + (sb.length ? ' seen' : '') + '" title="' + (sb.length ? 'Lu par : ' + esc(sb.join(', ')) : 'Envoyé') + '">' + (sb.length ? '✓✓' : '✓') + '</span>'; if (lastMine && sb.length && k.indexOf('p:') !== 0) tick += ' <span class="gcvu">lu par ' + sb.length + '</span>'; }
-    h += '<small class="gcft">' + (m.ed && !m.del ? 'modifié · ' : '') + hm(d) + ' ' + tick + '</small>';
-    h += '</div>' + rxHtml(m);
+    if (my && !m.del) { var sb = seenBy(k, m); tick = '<span class="gctk' + (sb.length ? ' seen' : '') + '" title="' + (sb.length ? 'Lu par : ' + esc(sb.join(', ')) : 'Envoyé') + '">' + (sb.length ? '✓✓' : '✓') + '</span>'; if (lastMine && sb.length && k.indexOf('p:') !== 0) tick += ' <span class="gcvu" data-inf="' + m.id + '" title="Voir qui a lu">lu par ' + sb.length + '</span>'; }
+    h += '<small class="gcft">' + (m.pn && !m.del ? '<span title="Message épinglé">&#128204;</span> ' : '') + (m.ed && !m.del ? 'modifié · ' : '') + hm(d) + ' ' + tick + '</small>';
+    h += '</div>'; if (!my) h += qk; h += rxHtml(m);
     if (C.act === m.id && !m.del) {
       h += '<div class="gcact' + (my ? ' me' : '') + '">';
       for (var i = 0; i < EMO.length; i++) h += '<button data-re="' + m.id + '" data-e="' + EMO[i] + '">' + EMO[i] + '</button>';
@@ -992,6 +1037,8 @@ function GPChat(A) {
       if (m.b) h += '<button data-do="copy">&#128203; Copier</button>';
       if (my) h += '<button data-do="edit">✎ Modifier</button>';
       if (my || isMgr()) h += '<button data-do="del">🗑 Supprimer</button>';
+      if (canPin(k)) h += '<button data-do="pin">&#128204; ' + (m.pn ? 'Désépingler' : 'Épingler') + '</button>';
+      if (my) h += '<button data-do="info">&#8505;&#65039; Lu par…</button>';
       h += '</div>';
     }
     return '<div class="gcrow' + (my ? ' me' : '') + '">' + h + '</div>';
@@ -1012,6 +1059,7 @@ function GPChat(A) {
       h += bubble(m, k, grp, m.id === lastMine);
     }
     for (i = 0; i < pe.length; i++) h += pbubble(pe[i]);
+    var tyN = typers(k); if (tyN.length) h += '<div class="gcrow"><div class="gcb gctyb"><span class="gcdots"><i></i><i></i><i></i></span>' + (k.indexOf('p:') === 0 ? '' : ' <small>' + esc(tyN.join(', ')) + '</small>') + '</div></div>';
     if (!all.length && !pe.length) h = '<p class="gchint gcc">' + (k === 'g' ? 'Aucun message. Écrivez le premier !' : canPost(k) ? 'Écrivez votre premier message.' : 'Aucun message.') + '</p>';
     var near = T.scrollHeight - T.scrollTop - T.clientHeight < 120;
     if (T._h === h) return;
@@ -1050,10 +1098,175 @@ function GPChat(A) {
       if (x.getAttribute && x.getAttribute('data-go')) x.onclick = function () { var t = $q('gcm' + this.getAttribute('data-go')); if (t) { C.hl = +this.getAttribute('data-go'); T._h = null; drawThread(); } };
       if (x.getAttribute && x.getAttribute('data-re')) x.onclick = function () { react(+this.getAttribute('data-re'), this.getAttribute('data-e')); };
       if (x.getAttribute && x.getAttribute('data-rx')) x.onclick = function () { react(+this.getAttribute('data-rx'), this.getAttribute('data-e')); };
+      if (x.getAttribute && x.getAttribute('data-qr')) x.onclick = function () { C.act = +this.getAttribute('data-qr'); action('reply'); };
+      if (x.getAttribute && x.getAttribute('data-qe')) x.onclick = function () { var id = +this.getAttribute('data-qe'); C.act = C.act === id ? null : id; T._h = null; drawThread(); };
+      if (x.getAttribute && x.getAttribute('data-inf')) x.onclick = function (ev) { ev = ev || window.event; if (ev.stopPropagation) ev.stopPropagation(); else ev.cancelBubble = true; showInfo(+this.getAttribute('data-inf')); };
+      if (x.getAttribute && x.getAttribute('data-kb')) x.onclick = function () { var id = +this.getAttribute('data-kb'); if (A.kbOpen) A.kbOpen(id); else flash('Ouvrez la base de connaissances pour lire cette fiche.'); };
+      if (x.tagName === 'IMG' && x.src) x.onclick = function (ev) { ev = ev || window.event; if (ev.preventDefault) ev.preventDefault(); else ev.returnValue = false; if (ev.stopPropagation) ev.stopPropagation(); lightbox(this); return false; };
+      if (!TOUCH && x.className && /(^| )gcb( |$)/.test(x.className) && !/ del\b/.test(x.className)) x.ondblclick = function () { var id = +this.getAttribute('data-id'); if (id && C.M[id] && !C.M[id].del) react(id, '👍'); };
       if (x.getAttribute && x.getAttribute('data-do')) x.onclick = function () { action(this.getAttribute('data-do')); };
       if (x.getAttribute && x.getAttribute('data-retry')) x.onclick = function () { var p = findP(+this.getAttribute('data-retry')); if (p) { p.st = 'sending'; p.tries = 0; redrawT(); deliver(p); } };
       if (x.getAttribute && x.getAttribute('data-drop')) x.onclick = function () { var t = +this.getAttribute('data-drop'), o = []; for (var j = 0; j < C.pend.length; j++) if (C.pend[j].tid !== t) o.push(C.pend[j]); C.pend = o; redrawT(); };
     }
+  }
+  // ---------- épingles, recherche, infos, images, fiches ----------
+  function canPin(k) { if (!k) return false; if (isMgr()) return k.indexOf('x:') === 0 || canPost(k); return k.indexOf('p:') === 0; }
+  function pins(k) { var l = list(k), o = []; for (var i = 0; i < l.length; i++) if (l[i].pn && !l[i].del) o.push(l[i]); o.sort(function (a, b) { return ts(b.pn) - ts(a.pn); }); return o; }
+  function drawPin() {
+    var P = $q('gcPin'), k = C.conv; if (!P) return;
+    var l = pins(k), h = '';
+    if (l.length) {
+      var i = (C.pinI || 0) % l.length, m = l[i];
+      h = '<div class="gcpin" id="gcPinGo" title="Aller au message épinglé"><i>&#128204;</i><span><b>Message épinglé' + (l.length > 1 ? ' (' + (i + 1) + '/' + l.length + ')' : '') + '</b>' + esc(m.n) + ' : ' + esc(prev(m)) + '</span>' +
+        (canPin(k) ? '<button id="gcPinX" title="Désépingler">&#10005;</button>' : '') + '</div>';
+    }
+    if (P._h === h) return; P._h = h; P.innerHTML = h;
+    if (!l.length) return;
+    $q('gcPinGo').onclick = function (ev) {
+      ev = ev || window.event; var tg = ev.target || ev.srcElement; if (tg && tg.id === 'gcPinX') return;
+      var l2 = pins(C.conv); if (!l2.length) return; var j = (C.pinI || 0) % l2.length;
+      C.hl = l2[j].id; C.pinI = j + 1; P._h = null; drawPin(); var T = $q('gcThr'); if (T) { T._h = null; drawThread(); }
+    };
+    if ($q('gcPinX')) $q('gcPinX').onclick = function () { var l2 = pins(C.conv); if (l2.length) pinMsg(l2[(C.pinI || 0) % l2.length].id); };
+  }
+  function pinMsg(id) {
+    var m = C.M[id]; if (!m) return;
+    var was = m.pn; m.pn = was ? null : new Date().toISOString(); C.pinI = 0;
+    var P = $q('gcPin'); if (P) { P._h = null; drawPin(); } var T = $q('gcThr'); if (T) { T._h = null; drawThread(); }
+    A.call('act', { act: 'pin', id: id }, function (err) { if (err) { m.pn = was; flash(err); if (P) { P._h = null; drawPin(); } } else { flash(was ? '✔ Message désépinglé' : '✔ Message épinglé en haut de la conversation'); ping(); } poll(); });
+  }
+  function hlFind(h) {
+    var q = C.fq ? String(C.fq).replace(/^\s+|\s+$/g, '') : '';
+    if (q.length < 2) return h;
+    var re = new RegExp(esc(q).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+    return h.replace(/(^|>)([^<]*)/g, function (x, a, t) { return a + t.replace(re, function (y) { return '<mark class="gcfm">' + y + '</mark>'; }); });
+  }
+  function kbCards(h) {
+    return h.replace(/📚 Fiche : ([^<]*?) \[kb:(\d+)\]/g, function (x, t, id) {
+      return '<button class="gckb" data-kb="' + id + '" title="Ouvrir la fiche dans la base de connaissances"><i>&#128218;</i><span><small>Base de connaissances</small><b>' + t + '</b><u>Ouvrir la fiche</u></span></button>';
+    });
+  }
+  function findHits() {
+    var q = fold(String(C.fq || '').replace(/^\s+|\s+$/g, '')), l = list(C.conv), o = [];
+    if (q.length < 2) return o;
+    for (var i = l.length - 1; i >= 0; i--) if (!l[i].del && l[i].b && fold(l[i].b).indexOf(q) >= 0) o.push(l[i].id);
+    return o;
+  }
+  function findGo(d) {
+    var hits = findHits(), n = $q('gcFindN');
+    if (!hits.length) { if (n) n.innerHTML = String(C.fq || '').replace(/\s/g, '').length >= 2 ? 'aucun' : ''; var T0 = $q('gcThr'); if (T0) { T0._h = null; drawThread(); } return; }
+    C.fi = ((C.fi || 0) + (d || 0) + hits.length) % hits.length;
+    if (n) n.innerHTML = (C.fi + 1) + ' / ' + hits.length;
+    C.hl = hits[C.fi]; var T = $q('gcThr'); if (T) { T._h = null; drawThread(); }
+  }
+  function drawFind() {
+    var F = $q('gcFind'); if (!F) return;
+    if (C.fq == null) { F.innerHTML = ''; return; }
+    F.innerHTML = '<div class="gcfind"><input type="text" id="gcFindQ" placeholder="Rechercher dans cette conversation…" value="' + esc(C.fq) + '"><small id="gcFindN"></small>' +
+      '<button id="gcFindUp" title="Plus ancien">&#8593;</button><button id="gcFindDn" title="Plus récent">&#8595;</button><button id="gcFindX" title="Fermer">&#10005;</button></div>';
+    var q = $q('gcFindQ');
+    q.onkeyup = function (e) { e = e || window.event; if (e.keyCode === 13) { findGo(e.shiftKey ? -1 : 1); return; } if (e.keyCode === 27) { closeFind(); return; } if (C.fq !== this.value) { C.fq = this.value; C.fi = 0; findGo(0); } };
+    $q('gcFindUp').onclick = function () { findGo(1); };
+    $q('gcFindDn').onclick = function () { findGo(-1); };
+    $q('gcFindX').onclick = closeFind;
+    try { q.focus(); } catch (e) {}
+    if (C.fq) findGo(0);
+  }
+  function closeFind() { C.fq = null; C.fi = 0; drawFind(); var T = $q('gcThr'); if (T) { T._h = null; drawThread(); } }
+  function audience(k, m) {
+    var l = people(), o = [], u = me();
+    if (k === 'g') o = l.slice();
+    else if (k.indexOf('t:') === 0 && !isSp(k)) for (var i = 0; i < l.length; i++) { if (l[i].team === k.slice(2)) o.push(l[i]); }
+    else if (k.indexOf('p:') === 0) { var p = person(k.slice(2)); o = p ? [p] : [{ id: k.slice(2), name: pname(k.slice(2)) }]; }
+    else return null;
+    var r = []; for (var j = 0; j < o.length; j++) if (o[j].id !== u.id && !(m.k === 'agent' && o[j].id === m.f)) r.push(o[j]);
+    return r;
+  }
+  function showInfo(id) {
+    var m = C.M[id], k = C.conv; if (!m || !k) return;
+    var sb = seenBy(k, m), au = audience(k, m), no = [], i;
+    if (au) for (i = 0; i < au.length; i++) if (sb.indexOf(au[i].name) < 0) no.push(au[i].name);
+    no.sort();
+    var h = '<div class="gcinfo"><div class="gcih"><b>Infos du message</b><button id="gcInfX" title="Fermer">&#10005;</button></div>' +
+      '<div class="gcip">' + esc(prev(m)) + '<small>Envoyé ' + dayLabel(ts(m.at)).toLowerCase() + ' à ' + hm(ts(m.at)) + (m.ed ? ' · modifié' : '') + '</small></div>' +
+      '<div class="gcis"><b class="ok">&#10003;&#10003; Lu par (' + sb.length + ')</b>' + (sb.length ? '<p>' + esc(sb.sort().join(', ')) + '</p>' : '<p class="no">Personne pour l\'instant.</p>') + '</div>';
+    if (au) h += '<div class="gcis"><b>&#10003; Pas encore lu (' + no.length + ')</b>' + (no.length ? '<p>' + esc(no.join(', ')) + '</p>' : '<p class="no">Tout le monde a lu ce message.</p>') + '</div>';
+    h += '<p class="gcin">La liste se met à jour quand les personnes ouvrent la conversation.</p></div>';
+    var M = $q('gcMain'); if (!M) return;
+    var d = $q('gcInf'); if (!d) { d = document.createElement('div'); d.id = 'gcInf'; d.className = 'gcinfw'; M.appendChild(d); }
+    d.innerHTML = h;
+    d.onclick = function (ev) { ev = ev || window.event; var tg = ev.target || ev.srcElement; if (tg === d || (tg && tg.id === 'gcInfX')) closeInfo(); };
+  }
+  function closeInfo() { var d = $q('gcInf'); if (d) d.parentNode.removeChild(d); }
+  var LB = { el: null, imgs: [], i: 0, z: 1, drag: null };
+  function lightbox(img) {
+    var T = $q('gcThr'), all = T ? T.getElementsByTagName('img') : [img], l = [], i;
+    for (i = 0; i < all.length; i++) if (all[i].src) l.push({ src: all[i].src, alt: all[i].getAttribute('alt') || '' });
+    LB.imgs = l; LB.i = 0; for (i = 0; i < l.length; i++) if (l[i].src === img.src) LB.i = i;
+    if (!LB.el) {
+      var d = document.createElement('div'); d.className = 'gclb'; LB.el = d;
+      d.innerHTML = '<div class="gclbt"><span id="gcLbN"></span><button id="gcLbM" title="Réduire (touche -)">&#8722;</button><button id="gcLbZ" title="Taille de l\'écran">Ajuster</button><button id="gcLbP" title="Agrandir (touche +)">+</button>' +
+        '<a id="gcLbO" target="_blank" rel="noopener" title="Ouvrir / enregistrer l\'image">&#11015; Ouvrir</a><button id="gcLbX" title="Fermer (Échap)">&#10005;</button></div>' +
+        '<div class="gclbs" id="gcLbS"><img id="gcLbI" alt=""></div><button class="gclba l" id="gcLbL" title="Image précédente">&#8249;</button><button class="gclba r" id="gcLbR" title="Image suivante">&#8250;</button>';
+      document.body.appendChild(d);
+      $q('gcLbX').onclick = lbClose; $q('gcLbM').onclick = function () { lbZoom(LB.z / 1.5); }; $q('gcLbP').onclick = function () { lbZoom(LB.z * 1.5); }; $q('gcLbZ').onclick = function () { lbZoom(1); };
+      $q('gcLbL').onclick = function () { lbShow(LB.i - 1); }; $q('gcLbR').onclick = function () { lbShow(LB.i + 1); };
+      var S = $q('gcLbS'), I = $q('gcLbI');
+      I.onclick = function () { if (LB.moved) { LB.moved = false; return; } lbZoom(LB.z > 1 ? 1 : 2.5); };
+      S.onclick = function (ev) { ev = ev || window.event; if ((ev.target || ev.srcElement) === S) lbClose(); };
+      S.onmousedown = function (ev) { ev = ev || window.event; if (LB.z <= 1) return; LB.drag = { x: ev.clientX, y: ev.clientY, l: S.scrollLeft, t: S.scrollTop }; LB.moved = false; if (ev.preventDefault) ev.preventDefault(); };
+      S.onmousemove = function (ev) { ev = ev || window.event; if (!LB.drag) return; var dx = ev.clientX - LB.drag.x, dy = ev.clientY - LB.drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) LB.moved = true; S.scrollLeft = LB.drag.l - dx; S.scrollTop = LB.drag.t - dy; };
+      S.onmouseup = S.onmouseleave = function () { LB.drag = null; };
+      S.onwheel = function (ev) { if (!ev.ctrlKey) return; ev.preventDefault(); lbZoom(ev.deltaY < 0 ? LB.z * 1.25 : LB.z / 1.25); };
+      if (document.addEventListener) document.addEventListener('keydown', function (ev) { if (!LB.el || LB.el.style.display !== 'flex') return; var c = ev.keyCode; if (c === 27) lbClose(); else if (c === 37) lbShow(LB.i - 1); else if (c === 39) lbShow(LB.i + 1); else if (c === 107 || c === 187) lbZoom(LB.z * 1.5); else if (c === 109 || c === 189) lbZoom(LB.z / 1.5); }, true);
+    }
+    LB.el.style.display = 'flex'; lbShow(LB.i);
+  }
+  function lbShow(i) {
+    var l = LB.imgs; if (!l.length) return; LB.i = (i + l.length) % l.length; var it = l[LB.i];
+    var I = $q('gcLbI'); I.src = it.src; I.alt = it.alt; $q('gcLbO').href = it.src; try { $q('gcLbO').setAttribute('download', it.alt || 'image.jpg'); } catch (e) {}
+    $q('gcLbN').innerHTML = esc(it.alt) + (l.length > 1 ? ' · ' + (LB.i + 1) + '/' + l.length : '');
+    $q('gcLbL').style.display = $q('gcLbR').style.display = l.length > 1 ? 'block' : 'none';
+    lbZoom(1);
+  }
+  function lbZoom(z) {
+    var I = $q('gcLbI'), S = $q('gcLbS'); if (!I || !S) return;
+    z = Math.max(1, Math.min(8, z)); LB.z = z;
+    if (z <= 1) { I.style.maxWidth = '100%'; I.style.maxHeight = '100%'; I.style.width = 'auto'; I.style.cursor = 'zoom-in'; S.className = 'gclbs'; return; }
+    var nw = I.naturalWidth || 800, nh = I.naturalHeight || 600, fit = Math.min(1, S.clientWidth / nw, S.clientHeight / nh);
+    var cx = (S.scrollLeft + S.clientWidth / 2) / Math.max(1, S.scrollWidth), cy = (S.scrollTop + S.clientHeight / 2) / Math.max(1, S.scrollHeight);
+    I.style.maxWidth = 'none'; I.style.maxHeight = 'none'; I.style.width = Math.round(nw * fit * z) + 'px'; I.style.cursor = 'zoom-out'; S.className = 'gclbs big';
+    S.scrollLeft = cx * S.scrollWidth - S.clientWidth / 2; S.scrollTop = cy * S.scrollHeight - S.clientHeight / 2;
+  }
+  function lbClose() { if (LB.el) LB.el.style.display = 'none'; LB.drag = null; }
+  function kbPicker() {
+    var P = $q('gcCmp'); if (!P || !A.kbList) return;
+    var d = $q('gcKbP'); if (d) { d.parentNode.removeChild(d); return; }
+    d = document.createElement('div'); d.id = 'gcKbP'; d.className = 'gckbp'; P.insertBefore(d, P.firstChild);
+    d.innerHTML = '<div class="gckbph"><b>&#128218; Partager une fiche</b><button id="gcKbX" title="Fermer">&#10005;</button></div><input type="text" id="gcKbQ" placeholder="Chercher une fiche (titre, mot-clé)…"><div id="gcKbL"><p>Chargement…</p></div>';
+    $q('gcKbX').onclick = function () { var x = $q('gcKbP'); if (x) x.parentNode.removeChild(x); };
+    A.kbList(function (items) {
+      C.kbItems = items || [];
+      var q = $q('gcKbQ'); if (!q) return;
+      q.onkeyup = function (e) { e = e || window.event; if (e.keyCode === 27) { $q('gcKbX').onclick(); return; } kbPickList(this.value); };
+      kbPickList(''); try { q.focus(); } catch (e) {}
+    });
+  }
+  function kbPickList(q) {
+    var L = $q('gcKbL'); if (!L) return;
+    var w = fold(q).split(/\s+/), l = C.kbItems || [], o = [], i, j;
+    for (i = 0; i < l.length && o.length < 8; i++) { var s = fold(l[i].title + ' ' + (l[i].cat || '') + ' ' + (l[i].tags || '')), ok = true; for (j = 0; j < w.length; j++) if (w[j] && s.indexOf(w[j]) < 0) ok = false; if (ok) o.push(l[i]); }
+    var h = ''; for (i = 0; i < o.length; i++) h += '<div data-kp="' + o[i].id + '"><b>' + esc(o[i].title) + '</b><small>' + esc(o[i].cat || '') + '</small></div>';
+    L.innerHTML = h || '<p>' + (l.length ? 'Aucune fiche trouvée.' : 'Aucune fiche publiée.') + '</p>';
+    var it = L.getElementsByTagName('div');
+    for (i = 0; i < it.length; i++) it[i].onclick = function () {
+      var id = +this.getAttribute('data-kp'), f = null; for (var z = 0; z < l.length; z++) if (l[z].id === id) f = l[z]; if (!f) return;
+      var t = $q('gcTxt'); if (!t) return;
+      var tok = '📚 Fiche : ' + String(f.title).replace(/[\[\]\n]/g, ' ') + ' [kb:' + f.id + ']';
+      t.value = (t.value.replace(/\s+$/, '') ? t.value.replace(/\s+$/, '') + '\n' : '') + tok; C.draft[C.conv] = t.value; fit(t);
+      var x = $q('gcKbP'); if (x) x.parentNode.removeChild(x);
+      try { t.focus(); } catch (e) {}
+    };
   }
   function react(id, e) {
     C.act = null;
@@ -1066,6 +1279,8 @@ function GPChat(A) {
     var m = C.M[C.act]; if (!m) return;
     if (a === 'copy') { copyTxt(m.b || ''); }
     else if (a === 'reply') { C.reply = m.id; C.edit = null; }
+    else if (a === 'pin') { var pid = m.id; C.act = null; pinMsg(pid); return; }
+    else if (a === 'info') { var iid = m.id; C.act = null; var T1 = $q('gcThr'); if (T1) { T1._h = null; drawThread(); } showInfo(iid); return; }
     else if (a === 'edit') { C.edit = m.id; C.reply = null; C.draft[C.conv] = m.b || ''; }
     else if (a === 'del') {
       var id = m.id;
@@ -1088,23 +1303,26 @@ function GPChat(A) {
   function findP(t) { for (var i = 0; i < C.pend.length; i++) if (C.pend[i].tid === t) return C.pend[i]; return null; }
   function drawCmp() {
     var P = $q('gcCmp'), k = C.conv; if (!P || !k) return;
+    if (!canPost(k) && isSp(k)) { P.innerHTML = '<div class="gcro">Discussion spéciale : les messages sont publiés par le Contrôle Support. Lecture seule.</div>'; return; }
     if (!canPost(k)) { P.innerHTML = '<div class="gcro">Conversation privée entre agents : vous pouvez la lire et supprimer un message, mais pas y écrire.</div>'; return; }
     var bn = '';
     if (C.reply && C.M[C.reply]) { var r = C.M[C.reply]; bn = '<div class="gcbn"><span><b>Réponse à ' + esc(mine(r) ? 'vous-même' : r.n) + '</b>' + esc(prev(r)) + '</span><button id="gcX" title="Annuler">&#10005;</button></div>'; }
     if (C.edit) bn = '<div class="gcbn ed"><span><b>Modification du message</b>Corrigez le texte puis appuyez sur Enregistrer</span><button id="gcX" title="Annuler">&#10005;</button></div>';
     var pk = C.pick ? '<div class="gcpk">&#128206; ' + esc(C.pick.name) + ' <button id="gcUnpick" title="Retirer">&#10005;</button></div>' : '';
-    P.innerHTML = bn + pk + '<div class="gccmp">' + (C.edit ? '' : '<button class="gcclip" id="gcClip" title="Joindre une photo ou un fichier">&#128206;</button>') +
-      '<textarea id="gcTxt" rows="1" maxlength="1000" placeholder="' + (k === 'g' ? 'Message à toutes les équipes…' : k.indexOf('t:') === 0 ? 'Message au salon ' + esc(k.slice(2)) + '…' : 'Message privé…') + '">' + esc(C.draft[k] || '') + '</textarea>' +
+    P.innerHTML = bn + pk + '<div class="gccmp">' + (C.edit ? '' : '<button class="gcclip" id="gcClip" title="Joindre une photo ou un fichier">&#128206;</button>' + (A.kbList ? '<button class="gcclip" id="gcKbB" title="Partager une fiche de la base de connaissances">&#128218;</button>' : '')) +
+      '<textarea id="gcTxt" rows="1" maxlength="1000" placeholder="' + (k === 'g' ? 'Message à toutes les équipes…' : isSp(k) ? 'Message à la discussion ' + esc(k.slice(2)) + '…' : k.indexOf('t:') === 0 ? 'Message au salon ' + esc(k.slice(2)) + '…' : 'Message privé…') + '">' + esc(C.draft[k] || '') + '</textarea>' +
       '<button class="gcsend" id="gcSend" title="' + (TOUCH ? 'Envoyer' : 'Envoyer (Entrée) — Maj+Entrée pour aller à la ligne') + '">' + (C.edit ? 'Enregistrer' : '&#10148;') + '</button></div>';
     var t = $q('gcTxt'); fit(t);
     t.onkeyup = t.oninput = function () {
-      C.draft[k] = this.value; fit(this);
+      C.draft[k] = this.value; fit(this); menCheck(this);
       if (this.value.replace(/\s/g, '')) { var was = C.typingAt && (+new Date() - C.typingAt < 6000); C.typingAt = +new Date(); if (!was || !C.typingSent) { if (!C.busy) poll(function (er) { if (!er) ping(); }); } }
       else C.typingAt = 0;
     };
-    t.onkeydown = function (e) { e = e || window.event; if ((e.keyCode === 13) && !e.shiftKey && (!TOUCH || e.ctrlKey)) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; send(); return false; } if (e.keyCode === 27 && (C.reply || C.edit)) { cancel(); } };
+    t.onblur = function () { setTimeout(menHide, 150); };
+    t.onkeydown = function (e) { e = e || window.event; if (C.menQ && $q('gcMen')) { if (e.keyCode === 13 || e.keyCode === 9) { if (e.preventDefault) e.preventDefault(); menPick(C.menQ.list[C.menQ.sel].name); return false; } if (e.keyCode === 38 || e.keyCode === 40) { if (e.preventDefault) e.preventDefault(); menMove(e.keyCode === 40 ? 1 : -1); return false; } if (e.keyCode === 27) { menHide(); return false; } } if ((e.keyCode === 13) && !e.shiftKey && (!TOUCH || e.ctrlKey)) { if (e.preventDefault) e.preventDefault(); else e.returnValue = false; send(); return false; } if (e.keyCode === 27 && (C.reply || C.edit)) { cancel(); } };
     if ($q('gcX')) $q('gcX').onclick = cancel;
     if ($q('gcUnpick')) $q('gcUnpick').onclick = function () { C.pick = null; drawCmp(); };
+    if ($q('gcKbB')) $q('gcKbB').onclick = kbPicker;
     if ($q('gcClip')) $q('gcClip').onclick = function () { A.pickFile(function (f, er) { if (er) flash(er); if (f) { C.pick = f; drawCmp(); } }); };
     $q('gcSend').onclick = send;
   }
@@ -1210,6 +1428,9 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
 '.gcm{background:#efeae2}.gcthr{background:#efeae2}.gch{background:#f0f2f5}.gcl{background:#fff}.gci.on{background:#f0f2f5}.gci:hover{background:#f5f6f6}' +
 '.gcb{border-radius:8px;box-shadow:0 1px .5px rgba(11,20,26,.13)}.gcb.me{background:#d9fdd3;border-radius:8px}.gcrow .gcb:not(.me){border-top-left-radius:0}.gcrow.me .gcb{border-top-right-radius:0}' +
 '.gctk{color:#8696a0}.gctk.seen{color:#53bdeb}.gcvu{color:#53bdeb}' +
+'.gcmen{color:#0a5bc4;background:#e6effc;border-radius:4px;padding:0 3px;font-weight:650}.gcmen.me{background:#ffe7a0;color:#6b4200}.gcb.mn{box-shadow:inset 3px 0 0 #f0a500}' +
+'.gcmbdg{background:#f0a500;color:#fff;font-style:normal;font-weight:700;border-radius:10px;min-width:20px;height:20px;line-height:20px;text-align:center;font-size:12px;margin-left:4px;padding:0 5px}' +
+'#gcMen{position:absolute;left:10px;right:10px;bottom:100%;margin-bottom:6px;background:#fff;border:1px solid #c9d2de;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.15);max-height:260px;overflow:auto;z-index:60;padding:4px 0}#gcMen p{margin:4px 12px;font-size:12px;color:#667}#gcMen div{padding:8px 12px;cursor:pointer;display:flex;gap:8px;align-items:center;font-size:14px}#gcMen div small{color:#889}#gcMen div.on,#gcMen div:hover{background:#eaf1fb}' +
 '.gcsend{background:#00a884;border-color:#00a884;width:42px;height:42px;border-radius:50%;font-size:18px;padding:0}.gcsend:hover{background:#008f72}.gccmp{background:#f0f2f5;align-items:center}.gccmp textarea{border-color:#fff;background:#fff;border-radius:21px}' +
 '.gcclip{border:0;background:transparent;font-size:20px}.gcbdg{background:#25d366}.gci.un .gcr1 small{color:#25d366}.gcdot.on{background:#25d366}' +
 '.gcday span{background:#fff;color:#54656f;box-shadow:0 1px .5px rgba(11,20,26,.13);text-transform:uppercase;font-size:11px}' +
@@ -1219,6 +1440,23 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
 '.gcmore{text-align:center;margin:4px 0 8px}.gcmore button{border:0;background:#fff;border-radius:14px;padding:5px 12px;font-size:12.5px;color:#00a884;cursor:pointer;box-shadow:0 1px .5px rgba(11,20,26,.13)}' +
 '.gcb.pend{opacity:.85}.gcb.fail{background:#fde3e3}.gcwarn{color:#b3261e}.gcfail{display:block;font-size:12px;color:#b3261e;margin-top:3px}.gcfail button{font-size:12px;border:1px solid #e4a3a3;background:#fff;border-radius:12px;padding:2px 8px;cursor:pointer;margin-left:4px}' +
 '.gcok{background:#d9fdd3;color:#0f6e3c;font-size:12.5px;padding:6px 10px}.gcoff{background:#fff4d6;color:#6b4e00;font-size:12.5px;padding:6px 10px}.gcoff button{font-size:12px;border:1px solid #e0c36b;background:#fff;border-radius:12px;padding:2px 8px;margin-left:6px;cursor:pointer}';
+GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:nowrap}.gcrow:hover .gcqk{display:inline-block}.gcqk button{border:0;background:#fff;border-radius:50%;width:28px;height:28px;margin:0 2px;cursor:pointer;font-size:14px;box-shadow:0 1px 2px rgba(0,0,0,.18);color:#54656f;padding:0}.gcqk button:hover{background:#e9edef}' +
+'.gcfb{border:0;background:transparent;font-size:18px;cursor:pointer;padding:4px 8px;color:#54656f;border-radius:50%}.gcfb:hover{background:#eef2f6}' +
+'.gcfind{display:flex;align-items:center;gap:4px;padding:6px 10px;background:#fff;border-bottom:1px solid #e6ebf2}.gcfind input{flex:1;min-width:0;font-size:14px;padding:6px 10px;border:1px solid #c9d2de;border-radius:16px;outline:0}.gcfind small{color:#6b7686;font-size:12px;min-width:52px;text-align:center}.gcfind button{border:1px solid #d5dde8;background:#fff;border-radius:50%;width:30px;height:30px;cursor:pointer;font-size:14px}' +
+'mark.gcfm{background:#ffe066;color:inherit;border-radius:2px;padding:0 1px}' +
+'.gcpin{display:flex;align-items:center;gap:8px;padding:6px 12px;background:#fffbea;border-bottom:1px solid #f0e2a8;cursor:pointer;font-size:12.5px;color:#46505e}.gcpin:hover{background:#fff5cc}.gcpin i{font-style:normal;font-size:16px}.gcpin span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.gcpin b{display:block;color:#9a5b00;font-size:11.5px}.gcpin button{border:0;background:transparent;cursor:pointer;font-size:14px;color:#7b8594;padding:2px 6px}' +
+'.gcvu[data-inf]{cursor:pointer;text-decoration:underline}' +
+'.gcm{position:relative}.gcinfw{position:absolute;left:0;top:0;right:0;bottom:0;background:rgba(17,27,33,.35);display:flex;align-items:center;justify-content:center;z-index:20}.gcinfo{background:#fff;border-radius:12px;width:92%;max-width:420px;max-height:85%;overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.25);padding:0 0 10px}' +
+'.gcih{display:flex;align-items:center;padding:12px 14px;border-bottom:1px solid #e6ebf2}.gcih b{flex:1;font-size:15px}.gcih button{border:0;background:transparent;font-size:16px;cursor:pointer}.gcip{margin:10px 14px;padding:8px 10px;background:#d9fdd3;border-radius:8px;font-size:13px}.gcip small{display:block;color:#6b7686;font-size:11.5px;margin-top:3px}' +
+'.gcis{padding:6px 14px}.gcis b{display:block;font-size:12.5px;color:#6b7686;margin-bottom:3px}.gcis b.ok{color:#2f8fe0}.gcis p{margin:0;font-size:13.5px;line-height:1.5}.gcis p.no{color:#9aa4b2;font-style:italic}.gcin{margin:8px 14px 0;font-size:11.5px;color:#9aa4b2}' +
+'.gctyb{cursor:default;padding:8px 12px 7px}.gctyb small{color:#6b7686;font-size:12px}.gcdots{display:inline-block;vertical-align:middle}.gcdots i{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:#90a0ad;animation:gcdot 1.2s infinite ease-in-out}.gcdots i:nth-child(2){animation-delay:.2s}.gcdots i:nth-child(3){animation-delay:.4s}@keyframes gcdot{0%,60%,100%{opacity:.3;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}' +
+'.gckb{display:flex;align-items:center;gap:10px;width:100%;min-width:220px;text-align:left;border:1px solid #cfe3d6;background:#f3faf5;border-radius:8px;padding:8px 10px;margin:3px 0;cursor:pointer;font:inherit;color:#1d2330}.gckb:hover{background:#e6f5ea}.gckb i{font-style:normal;font-size:22px}.gckb span{min-width:0}.gckb small{display:block;font-size:11px;color:#13703b;text-transform:uppercase;letter-spacing:.3px}.gckb b{display:block;font-size:13.5px}.gckb u{font-size:12px;color:#2f6fd0}' +
+'.gckbp{background:#fff;border-top:1px solid #e6ebf2;padding:8px 10px;max-height:260px;overflow:auto}.gckbph{display:flex;align-items:center;margin-bottom:6px}.gckbph b{flex:1;font-size:13px}.gckbph button{border:0;background:transparent;cursor:pointer;font-size:15px}.gckbp input{width:100%;font-size:14px;padding:7px 10px;border:1px solid #c9d2de;border-radius:16px;outline:0;margin-bottom:6px}' +
+'.gckbp div[data-kp]{padding:6px 8px;border-radius:6px;cursor:pointer}.gckbp div[data-kp]:hover{background:#eef6f1}.gckbp div[data-kp] b{display:block;font-size:13.5px}.gckbp div[data-kp] small{color:#6b7686;font-size:11.5px}.gckbp p{color:#7b8594;font-size:13px;margin:4px 2px}' +
+'.gcb img.att{cursor:zoom-in}.gclb{display:none;position:fixed;left:0;top:0;right:0;bottom:0;z-index:9999;background:rgba(0,0,0,.95);flex-direction:column}' +
+'.gclbt{display:flex;align-items:center;gap:6px;padding:8px 12px;color:#fff;font-size:13px}.gclbt span{flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;opacity:.85}.gclbt button,.gclbt a{border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;border-radius:16px;padding:5px 12px;cursor:pointer;font-size:14px;text-decoration:none}.gclbt button:hover,.gclbt a:hover{background:rgba(255,255,255,.2)}' +
+'.gclbs{flex:1;min-height:0;overflow:auto;display:flex;align-items:center;justify-content:center;padding:6px}.gclbs.big{display:block;text-align:center}.gclbs img{display:inline-block;max-width:100%;max-height:100%;background:#fff;cursor:zoom-in;-webkit-user-drag:none;user-select:none}' +
+'.gclba{position:absolute;top:50%;margin-top:-26px;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:34px;line-height:48px;cursor:pointer}.gclba:hover{background:rgba(255,255,255,.3)}.gclba.l{left:14px}.gclba.r{right:14px}';
 /*GPCHAT-END*/
 
   (function () { var st = document.createElement('style'); st.appendChild(document.createTextNode(GPCHAT_CSS)); document.head.appendChild(st); })();
@@ -1234,6 +1472,15 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
       pr.then(function (r) { cb(null, r); }, function (e) { cb(e.message || 'erreur'); });
     },
     fileHtml: fileHtml, bindFiles: bindFiles,
+    kbList: function (cb) { (S.K ? Promise.resolve() : kbLoad()).then(function () { cb((S.K || []).filter(function (k) { return k.st === 'publie'; })); }); },
+    kbOpen: function (id) {
+      S.tab = 'kb'; S.kv = null; S.msg = ''; render(); window.scrollTo(0, 0);
+      kbLoad().then(function () {
+        if (S.tab !== 'kb') return;
+        if ((S.K || []).some(function (x) { return x.id === id && x.st === 'publie'; })) S.kv = id; else { S.msg = 'Cette fiche n\'est plus disponible (supprimée ou retirée par un responsable).'; S.cls = 'err'; }
+        render(); window.scrollTo(0, 0);
+      });
+    },
     pickFile: function (cb) {
       var inp = document.createElement('input'); inp.type = 'file'; inp.accept = ACCEPT; inp.style.display = 'none'; document.body.appendChild(inp);
       inp.onchange = function () {
@@ -1267,14 +1514,26 @@ var GPCHAT_CSS = '.gc{display:flex;height:70vh;min-height:420px;background:#fff;
     if (!l) return h + '<div class="card"><p class="hint">Chargement…</p></div>';
     if (!l.length) return h + '<div class="card"><p class="hint">Aucune notification pour l\'instant.</p></div>' + sndHtml();
     l.forEach(function (n) {
-      h += '<div class="nt' + (n.ack ? '' : ' unread') + '"><span class="ntk' + (n.kind === 'new' ? ' new' : '') + '">' + (n.kind === 'new' ? 'Nouveauté' : 'Notification') + '</span>' +
+      h += '<div class="nt' + (n.ack ? '' : ' unread') + '"><span class="ntk' + (n.kind === 'new' ? ' new' : n.kind === 'kb' ? ' kb' : '') + '">' + (n.kind === 'new' ? 'Nouveauté' : n.kind === 'kb' ? '&#128218; Base de connaissances' : 'Notification') + '</span>' +
         '<h3>' + esc(n.title) + '</h3><small>' + esc(n.by) + ' · ' + nWhen(n.at) + '</small>' +
         (n.body ? '<div class="nb">' + esc(n.body).replace(/\n/g, '<br>') + '</div>' : '') +
+        (n.kind === 'kb' && n.kb ? '<button class="nkb" data-nkb="' + n.kb + '">&#128214; Ouvrir la fiche</button>' : '') +
         (n.ack ? '<div class="nok">&#10004; Lu et approuvé le ' + nWhen(n.ack) + '</div>' : '<button class="nack" data-ack="' + n.id + '">Lu et approuvé</button>') + '</div>';
     });
     return h + '<div id="nErr"></div>' + sndHtml();
   }
   function bindNotif() {
+    var ob = document.querySelectorAll('[data-nkb]');
+    for (var j = 0; j < ob.length; j++) ob[j].onclick = function () {
+      var kid = +this.getAttribute('data-nkb');
+      S.tab = 'kb'; S.kv = null; S.msg = ''; render(); window.scrollTo(0, 0);
+      kbLoad().then(function () {
+        if (S.tab !== 'kb') return;
+        if ((S.K || []).some(function (x) { return x.id === kid; })) S.kv = kid;
+        else { S.msg = 'Cette fiche n\'est plus disponible (supprimée ou retirée par un responsable).'; S.cls = 'err'; }
+        render(); window.scrollTo(0, 0);
+      });
+    };
     var bs = document.querySelectorAll('[data-ack]');
     for (var i = 0; i < bs.length; i++) bs[i].onclick = function () {
       var id = +this.getAttribute('data-ack'), btn = this; btn.disabled = true; btn.textContent = 'Envoi…';
