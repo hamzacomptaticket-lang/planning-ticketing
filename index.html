@@ -361,7 +361,7 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
     if (S.tab === 'plan') h += homeHtml();
-    h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>Email</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Vol</button></div>';
+    h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>Email</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Amadeus</button></div>';
     var isR = S.tab === 'recup';
     if (S.tab === 'notif') {
       h += notifHtml();
@@ -2356,7 +2356,7 @@ var FLYN = window.FlynEngine;
     return { text: T.join('\n'), html: H.join(''), n: segs.length };
   }
   function volHtml() {
-    var r = VOL.res, h = '<div class="card"><h2>&#9992;&#65039; Plan de vol clair (Amadeus)</h2><p class="hint">Collez l\'affichage Amadeus (PNR avec l\'en-tête RP/…, ou seulement les lignes de vol). L\'outil le traduit en itinéraire lisible pour l\'agence : villes, aéroports, compagnie, dates complètes, horaires, correspondances, statut.</p>' +
+    var r = VOL.res, h = '<div class="card"><h2>&#9992;&#65039; Traduire un plan de vol Amadeus</h2><p class="hint">Collez l\'affichage Amadeus (PNR avec l\'en-tête RP/…, ou seulement les lignes de vol). L\'outil le traduit en itinéraire lisible pour l\'agence : villes, aéroports, compagnie, dates complètes, horaires, correspondances, statut.</p>' +
       '<textarea id="vRaw" class="mlraw" rows="7" spellcheck="false" placeholder="Collez ici (Ctrl+V)…">' + esc(VOL.raw) + '</textarea>' +
       '<div class="mlbar"><button class="pri" id="vGo">&#9992;&#65039; Traduire</button><button id="vClr">Effacer</button><span class="vlang"><button id="vFr"' + (VOL.lang === 'fr' ? ' class="on"' : '') + '>Français</button><button id="vEn"' + (VOL.lang === 'en' ? ' class="on"' : '') + '>English</button></span></div></div>';
     if (r) {
