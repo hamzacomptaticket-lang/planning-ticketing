@@ -2278,8 +2278,8 @@ var FLYN = window.FlynEngine;
     lines.forEach(function (l) {
       // passagers : « 1.BENALI/MOHAMED MR  2.BENALI/SARA MRS(CHD/05JAN15) »
       if (/^\s*\d+\.[A-Z][A-Z' -]*\/[A-Z]/.test(l)) {
-        var re = /(\d+)\.([A-Z][A-Z' -]*?)\/([A-Z][A-Z' -]*?)(?:\s+(MR|MRS|MS|MISS|MSTR|DR))?(?:\s*\((CHD|INF)[^)]*\))?(?=\s+\d+\.|\s*$)/g, m;
-        while ((m = re.exec(l))) out.pax.push({ last: m[2].trim(), first: m[3].trim(), t: m[4] || m[5] || '' });
+        var re = /(\d+)\.([A-Z][A-Z'-]*(?: [A-Z'-]+)*)\/([A-Z][A-Z'-]*(?: [A-Z'-]+)*?)(?:\s+(MR|MRS|MS|MISS|MSTR|DR))?(?:\s*\((CHD|INF)[^)]*\)|\s{2,}(CHD|INF|CNN)\b)?(?=\s+\d+\.|\s{2,}|\s*$)/g, m;
+        while ((m = re.exec(l))) out.pax.push({ last: m[2].trim(), first: m[3].trim(), t: m[4] || m[5] || (m[6] === 'CNN' ? 'CHD' : m[6]) || '' });
       }
     });
     var reS = /^\s*(\d{1,2})\s+([A-Z0-9]{2})\s?(\d{1,4}[A-Z]?)\s+([A-Z])\s+(\d{1,2}[A-Z]{3})\s+(\d)?\s*\*?([A-Z]{3})([A-Z]{3})\s+([A-Z]{2})(\d{1,2})?\s+(?:([A-Z0-9]{1,2})\s+(?:([A-Z0-9]{1,2})\s+)?)?(\d{3,4})\s+(\d{3,4})(\+\d|\s*-\d)?(?:\s+(\d{1,2}[A-Z]{3}))?(.*)$/;
@@ -2304,8 +2304,40 @@ var FLYN = window.FlynEngine;
       last = { n: +m[1], al: m[2], fl: m[3], cl: m[4], d: d, from: m[7], to: m[8], st: m[9], nb: m[10] ? +m[10] : 0, td: okT(m[11]), ta: okT(m[12]), dep: vTime(m[13]), arr: vTime(m[14]), ad: ad, eq: eq, train: /^(TRS|TRN|ICE|TGV|THS)$/.test(eq), bus: /^BUS$/.test(eq) };
       out.segs.push(last);
     });
+    if (!out.segs.length) vTkt(txt, lines, out);
     return out;
   }
+  var VCS = { O: ['Valide (non utilisé)', 'Open (not used yet)'], F: ['Utilisé (vol effectué)', 'Flown (used)'], V: ['Annulé', 'Void'], R: ['Remboursé', 'Refunded'], E: ['Échangé', 'Exchanged'], A: ['En contrôle aéroport', 'Airport control'], C: ['Enregistré', 'Checked in'], L: ['Embarqué', 'Boarded'], S: ['Suspendu', 'Suspended'], P: ['Imprimé', 'Printed'], X: ['Imprimé', 'Printed'], I: ['Irrégularité', 'Irregular operation'], Z: ['Statut inconnu', 'Unknown'] };
+  function vTkt(txt, lines, out) {
+    var mt = /\bTKT-?\s*(\d{3})-?(\d{10})\b/.exec(txt); if (mt) out.tkt = mt[1] + '-' + mt[2];
+    var ml = /\bLOC-\s*([A-Z0-9]{6})\b/.exec(txt); if (ml && !out.pnr) out.pnr = ml[1];
+    var mi = /\bDOI-\s*(\d{2}[A-Z]{3}\d{2})\b/.exec(txt); if (mi) out.ref = vDate(mi[1]) || out.ref;
+    if (!out.pax.length) lines.forEach(function (l) { var m = /^\s*\d+\.([A-Z][A-Z' -]*?)\/([A-Z][A-Z' -]*?)(?:\s+(MR|MRS|MS|MISS|MSTR|DR))?(?:\s{2,}(CHD|INF|ADT|CNN|YTH)\b|\s*$|\s{2,})/.exec(l); if (m) out.pax.push({ last: m[1].trim(), first: m[2].trim(), t: m[3] || (m[4] && m[4] !== 'ADT' ? (m[4] === 'CNN' ? 'CHD' : m[4]) : '') }); });
+    var cps = [], dest = '';
+    lines.forEach(function (l) {
+      var m = /^\s*(\d{1,2})\s+([OX])([A-Z]{3})\s+(.*)$/.exec(l);
+      if (m) {
+        var tk = m[4].trim().split(/\s+/), c = { n: +m[1], from: m[3], stop: m[2] === 'O' }, k = 0, x;
+        if ((x = /^([A-Z0-9]{2})(\d{1,4}[A-Z]?|OPEN)?$/.exec(tk[k] || ''))) { c.al = x[1]; c.fl = x[2] || ''; k++; if (!c.fl && /^(\d{1,4}[A-Z]?|OPEN)$/.test(tk[k] || '')) c.fl = tk[k++]; }
+        else if (/^(VOID|ARNK|SURFACE)$/.test(tk[k] || '')) { c.arnk = true; }
+        if (/^[A-Z]$/.test(tk[k] || '')) c.cl = tk[k++];
+        if ((x = /^(\d{2}[A-Z]{3})(\d{4})?$/.exec(tk[k] || ''))) { c.dm = x[1]; c.tm = x[2] || ''; k++; }
+        if (/^[A-Z]{2}$/.test(tk[k] || '')) c.st = tk[k++];
+        for (; k < tk.length; k++) {
+          if (/^[OFVREACLSPXIZ]$/.test(tk[k]) && !c.cs) c.cs = tk[k];
+          else if (/^(\d{1,2}(PC|P|K|KG)|NIL|\d{1,3}L?B)$/.test(tk[k])) c.bag = tk[k];
+        }
+        cps.push(c); return;
+      }
+      var d = /^\s{2,}([A-Z]{3})\s*$/.exec(l); if (d && cps.length) dest = d[1];
+    });
+    cps.forEach(function (c, i) {
+      var to = i + 1 < cps.length ? cps[i + 1].from : dest; if (c.arnk || !c.al) { out.segs.push({ arnk: true }); return; }
+      var dd = c.dm ? vDate(c.dm, out.ref) : null;
+      out.segs.push({ n: c.n, al: c.al, fl: c.fl, cl: c.cl || '', d: dd, from: c.from, to: to || '???', st: c.st === 'OK' ? 'HK' : (c.st || ''), stTxt: c.st === 'OK' ? '' : '', nb: 0, dep: c.tm ? vTime(c.tm) : '', arr: '', ad: null, bag: c.bag || '', cs: c.cs || '', tkt: true });
+    });
+  }
+  function vBag(b, en) { var m = /^(\d+)(PC|P)$/.exec(b); if (m) return en ? m[1] + ' checked bag(s) (piece concept)' : m[1] + ' bagage(s) en soute'; m = /^(\d+)(K|KG)$/.exec(b); if (m) return en ? m[1] + ' kg checked baggage' : m[1] + ' kg de bagages en soute'; if (b === 'NIL' || /^0(PC|K)$/.test(b)) return en ? 'No checked baggage' : 'Pas de bagage en soute'; return b; }
   function vApt(c, en) { var a = VAP[c]; if (!a) return c; return a[0] + ' (' + c + ')' + (a[1] && a[1] !== a[0] ? ' — ' + (en || /^gare/.test(a[1]) ? '' : 'aéroport ') + a[1] + (en && !/^gare/.test(a[1]) ? ' Airport' : '') : ''); }
   function vCity(c) { return VAP[c] ? VAP[c][0] : c; }
   function vDay(d, en) { if (!d) return ''; return en ? VJE[d.getDay()] + ' ' + d.getDate() + ' ' + VME[d.getMonth()] + ' ' + d.getFullYear() : VJF[d.getDay()] + ' ' + d.getDate() + ' ' + VMF[d.getMonth()] + ' ' + d.getFullYear(); }
@@ -2313,8 +2345,8 @@ var FLYN = window.FlynEngine;
   function vBuild(p, en) { // → { text, html }
     var T = [], H = [], segs = p.segs.filter(function (s) { return !s.arnk; });
     var tt = en ? 'FLIGHT ITINERARY' : 'PLAN DE VOL';
-    T.push(tt + (p.pnr ? ' — ' + (en ? 'Booking ref.' : 'Réservation') + ' ' + p.pnr : ''));
-    H.push('<div style="font-family:Arial,sans-serif;font-size:14px;color:#1d2330;max-width:640px"><div style="background:#0f1d33;color:#fff;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:bold;font-size:15px">&#9992; ' + esc(tt) + (p.pnr ? ' &nbsp;·&nbsp; ' + (en ? 'Booking ref.' : 'Réservation') + ' <span style="letter-spacing:1px">' + esc(p.pnr) + '</span>' : '') + '</div><div style="border:1px solid #dfe5ee;border-top:0;border-radius:0 0 8px 8px;padding:12px 14px">');
+    T.push(tt + (p.pnr ? ' — ' + (en ? 'Booking ref.' : 'Réservation') + ' ' + p.pnr : '') + (p.tkt ? ' — ' + (en ? 'Ticket' : 'Billet') + ' ' + p.tkt : ''));
+    H.push('<div style="font-family:Arial,sans-serif;font-size:14px;color:#1d2330;max-width:640px"><div style="background:#0f1d33;color:#fff;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:bold;font-size:15px">&#9992; ' + esc(tt) + (p.pnr ? ' &nbsp;·&nbsp; ' + (en ? 'Booking ref.' : 'Réservation') + ' <span style="letter-spacing:1px">' + esc(p.pnr) + '</span>' : '') + (p.tkt ? ' &nbsp;·&nbsp; ' + (en ? 'Ticket' : 'Billet') + ' ' + esc(p.tkt) : '') + '</div><div style="border:1px solid #dfe5ee;border-top:0;border-radius:0 0 8px 8px;padding:12px 14px">');
     if (p.pax.length) {
       var px = p.pax.map(function (x) { var t = x.t ? (en ? VTE[x.t] : VTI[x.t]) || x.t : ''; return (t ? t + ' ' : '') + vCap(x.first) + ' ' + x.last; });
       T.push((en ? 'Passenger(s)' : 'Passager(s)') + ' : ' + px.join(', '));
@@ -2334,7 +2366,10 @@ var FLYN = window.FlynEngine;
       T.push(kind + (i + 1) + ' : ' + vCity(s.from) + ' → ' + vCity(s.to) + ' — ' + aln);
       T.push('  ' + (en ? 'Date' : 'Date') + ' : ' + vDay(s.d, en));
       T.push('  ' + (en ? 'Departure' : 'Départ') + ' : ' + s.dep + ' — ' + vApt(s.from, en) + tdx);
-      T.push('  ' + (en ? 'Arrival' : 'Arrivée') + ' : ' + s.arr + (nd ? ' (' + vDay(s.ad, en) + ')' : '') + ' — ' + vApt(s.to, en) + tax);
+      T.push('  ' + (en ? 'Arrival' : 'Arrivée') + ' : ' + (s.arr ? s.arr + (nd ? ' (' + vDay(s.ad, en) + ')' : '') + ' — ' : '') + vApt(s.to, en) + tax);
+      var inf = []; if (s.bag) inf.push((en ? 'Baggage: ' : 'Bagages : ') + vBag(s.bag, en));
+      if (s.cs && VCS[s.cs]) inf.push((en ? 'Ticket coupon: ' : 'Coupon du billet : ') + VCS[s.cs][en ? 1 : 0]);
+      inf.forEach(function (x) { T.push('  • ' + x); });
       nts.forEach(function (x) { T.push('  ⚠ ' + x); });
       T.push('  ' + (en ? 'Cabin' : 'Cabine') + ' : ' + cab + ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : ''));
       T.push('  ' + (en ? 'Status' : 'Statut') + ' : ' + st);
@@ -2342,8 +2377,8 @@ var FLYN = window.FlynEngine;
         '<div style="font-weight:bold;font-size:15px;margin-bottom:4px">' + kind + (i + 1) + ' · ' + esc(vCity(s.from)) + ' &#8594; ' + esc(vCity(s.to)) + '</div>' +
         '<div style="color:#5b6576;margin-bottom:6px">' + esc(vDay(s.d, en)) + ' · ' + esc(aln) + '</div>' +
         '<table style="border-collapse:collapse;font-size:14px"><tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Departure' : 'Départ') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.dep + '</td><td>' + esc(vApt(s.from, en) + tdx) + '</td></tr>' +
-        '<tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Arrival' : 'Arrivée') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.arr + '</td><td>' + esc(vApt(s.to, en) + tax) + (nd ? ' <b style="color:#b85a00">(' + esc(vDay(s.ad, en)) + ')</b>' : '') + '</td></tr></table>' +
-        '<div style="margin-top:6px;font-size:13px;color:#5b6576">' + (en ? 'Cabin' : 'Cabine') + ' : ' + esc(cab) + ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : '') + ' · ' + (en ? 'Status' : 'Statut') + ' : <b style="color:' + (bad ? '#b3261e' : '#13703b') + '">' + esc(st) + '</b></div>' + nts.map(function (x) { return '<div style="margin-top:5px;font-size:13px;color:#b85a00;font-weight:bold">&#9888; ' + esc(x) + '</div>'; }).join('') + '</div>');
+        '<tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Arrival' : 'Arrivée') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + (s.arr || '') + '</td><td>' + esc(vApt(s.to, en) + tax) + (nd ? ' <b style="color:#b85a00">(' + esc(vDay(s.ad, en)) + ')</b>' : '') + '</td></tr></table>' +
+        '<div style="margin-top:6px;font-size:13px;color:#5b6576">' + (en ? 'Cabin' : 'Cabine') + ' : ' + esc(cab) + (s.cl ? ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' : '') + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : '') + ' · ' + (en ? 'Status' : 'Statut') + ' : <b style="color:' + (bad ? '#b3261e' : '#13703b') + '">' + esc(st) + '</b></div>' + inf.map(function (x) { return '<div style="margin-top:4px;font-size:13px;color:#1d2330">&#8226; ' + esc(x) + '</div>'; }).join('') + nts.map(function (x) { return '<div style="margin-top:5px;font-size:13px;color:#b85a00;font-weight:bold">&#9888; ' + esc(x) + '</div>'; }).join('') + '</div>');
       var nx = segs[i + 1];
       if (nx && nx.from === s.to && s.ad && nx.d) {
         var lay = Math.round((nx.d.getTime() + vMin(nx.dep) * 60000 - (s.ad.getTime() + vMin(s.arr) * 60000)) / 60000);
@@ -2356,7 +2391,7 @@ var FLYN = window.FlynEngine;
     return { text: T.join('\n'), html: H.join(''), n: segs.length };
   }
   function volHtml() {
-    var r = VOL.res, h = '<div class="card"><h2>&#9992;&#65039; Traduire un plan de vol Amadeus</h2><p class="hint">Collez l\'affichage Amadeus (PNR avec l\'en-tête RP/…, ou seulement les lignes de vol). L\'outil le traduit en itinéraire lisible pour l\'agence : villes, aéroports, compagnie, dates complètes, horaires, correspondances, statut.</p>' +
+    var r = VOL.res, h = '<div class="card"><h2>&#9992;&#65039; Traduire un plan de vol Amadeus</h2><p class="hint">Collez l\'affichage Amadeus : le PNR (en-tête RP/…), seulement les lignes de vol, ou l\'affichage du billet (TKT-…). L\'outil le traduit en itinéraire lisible pour l\'agence : villes, aéroports, compagnie, dates complètes, horaires, correspondances, statut.</p>' +
       '<textarea id="vRaw" class="mlraw" rows="7" spellcheck="false" placeholder="Collez ici (Ctrl+V)…">' + esc(VOL.raw) + '</textarea>' +
       '<div class="mlbar"><button class="pri" id="vGo">&#9992;&#65039; Traduire</button><button id="vClr">Effacer</button><span class="vlang"><button id="vFr"' + (VOL.lang === 'fr' ? ' class="on"' : '') + '>Français</button><button id="vEn"' + (VOL.lang === 'en' ? ' class="on"' : '') + '>English</button></span></div></div>';
     if (r) {
