@@ -55,6 +55,14 @@ button[disabled] { opacity: .45; }
 .sum { display: flex; gap: 10px; margin-top: 8px; } .sum div { flex: 1; background: #f4f6f9; border-radius: 8px; padding: 8px 10px; } .sum small { display: block; font-size: 11px; color: var(--mut); text-transform: uppercase; } .sum b { font-size: 15px; }
 .leg { margin-top: 10px; font-size: 12px; color: var(--mut); line-height: 1.8; } .leg span { margin-right: 12px; white-space: nowrap; } .leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: middle; }
 .tabs { display: flex; gap: 8px; margin-bottom: 12px; } .tabs button { flex: 1; font-weight: 600; } .tabs button.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+.msg.warn { background: #fff4e0; color: #7a4b00; border: 1px solid #f0c674; } .qzban { margin-bottom: 10px; }
+.qz h2 { margin-top: 0; } .qzsc { font-size: 44px; font-weight: 800; text-align: center; margin: 6px 0; } .qzsc.ok { color: #13703b; } .qzsc.ko { color: var(--bad); }
+.qzth { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; } .qzth div { border: 1px solid rgba(127,127,127,.25); border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; } .qzth span { font-size: 12px; opacity: .75; } .qzth b { font-size: 17px; }
+.qzbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 10px; border-radius: 12px; background: var(--pri); color: #fff; font-size: 15px; } .qzbar .low { color: #ffd2d2; animation: qzb 1s infinite; } @keyframes qzb { 50% { opacity: .4; } }
+.qzq { padding: 12px 0; border-bottom: 1px solid rgba(127,127,127,.2); } .qzq p { margin: 6px 0 8px; font-weight: 600; } .qzh { display: flex; justify-content: space-between; font-size: 12px; opacity: .8; } .qzh em { font-style: normal; }
+.qzo { display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; margin: 5px 0; border: 1px solid rgba(127,127,127,.3); border-radius: 10px; cursor: pointer; } .qzo.on { border-color: var(--pri); background: rgba(0,90,200,.08); } .qzo input { margin-top: 3px; }
+#qzSend { margin-top: 14px; width: 100%; }
+.qzo { text-transform: none; font-size: 15px; letter-spacing: normal; color: inherit; font-weight: 500; } .qzo input { width: 18px; height: 18px; flex: 0 0 18px; margin: 1px 0 0; padding: 0; } .qzo span { flex: 1; text-align: left; }
 .bdg { display: inline-block; min-width: 20px; padding: 1px 6px; border-radius: 10px; background: var(--bad); color: #fff; font-style: normal; font-size: 12px; font-weight: 700; text-align: center; }
 .note { background: #fff8e6; border-color: #f0dca6; font-size: 13px; color: #6b4e00; padding: 10px 12px; }
 .cv { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 4px; border-bottom: 1px solid #f0f3f7; cursor: pointer; } .cv:hover { background: #f7f9fb; } .cv span { min-width: 0; overflow: hidden; }
@@ -326,6 +334,8 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
   }
   function render() {
     var h = '', app = $('app');
+    if (QZL() && S.tab !== 'plan' && S.tab !== 'test') S.tab = 'test';
+    if (S.tab !== 'test') qzStop();
     CH.unmount(); document.body.classList.toggle('chat', S.tab === 'msg' && !!S.view);
     $('out').style.display = S.view ? 'inline-block' : 'none';
     $('bell').style.display = S.view ? 'inline-block' : 'none'; bellShow();
@@ -361,7 +371,13 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
     if (S.tab === 'plan') h += homeHtml();
-    h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button></div>';
+    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button></div>';
+    if (S.tab === 'test') {
+      h += S.qz || S.qr ? qzHtml() : '<div class="card"><p class="hint">Aucun test à passer.</p></div>';
+      app.innerHTML = h + foot();
+      bindTabs(); bindQz(); badge();
+      return;
+    }
     var isR = S.tab === 'recup';
     if (S.tab === 'notif') {
       h += notifHtml();
@@ -394,7 +410,7 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
       return;
     }
     h += '<div class="card"><h2>' + (isR ? 'Demander une récupération' : 'Mon planning') + '</h2><p class="hint">' + (isR ? (v.norecup ? 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération. Votre responsable accepte ou refuse la demande.' : 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération (plus de ' + v.threshold + ' personnes en Shift 1 / Shift 3 ce jour-là). Pas de récupération les jours où vous êtes en Shift 3.') : 'Votre planning du mois. Une erreur ou un souhait ? Utilisez les boutons <b>Signaler une anomalie</b> ou <b>Proposer un changement</b> (ou touchez un jour). Pour une récupération, ouvrez l\'onglet <b>Récup</b>.') + '</p>';
-    if (!isR) h += '<div class="rpk rptop"><button type="button" id="rpGenA">&#9888;&#65039; Signaler une anomalie</button><button type="button" id="rpGenC">&#128257; Proposer un changement</button></div>';
+    if (!isR && !QZL()) h += '<div class="rpk rptop"><button type="button" id="rpGenA">&#9888;&#65039; Signaler une anomalie</button><button type="button" id="rpGenC">&#128257; Proposer un changement</button></div>';
     if (v.days.length) {
       // mois du 25 au 25 (comme dans l'application)
       var st0 = []; v.days.forEach(function (d, i) { if (fromKey(d.day).getDate() === 25) st0.push(i); });
@@ -446,7 +462,7 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
     var pb = app.querySelectorAll('[data-pr]'); for (var j = 0; j < pb.length; j++) pb[j].onclick = function () { openForm(S.view.recups[+this.getAttribute('data-pr')]); };
     if ($('mp')) $('mp').onclick = function () { S.per--; S.sel = null; S.rp = null; render(); };
     if ($('mn')) $('mn').onclick = function () { S.per++; S.sel = null; S.rp = null; render(); };
-    bindRp();
+    if (!QZL()) bindRp();
     var cs = app.querySelectorAll('.d.ok'); for (var i = 0; i < cs.length; i++) cs[i].onclick = function () { S.sel = this.getAttribute('data-k'); S.nb = 1; S.msg = ''; render(); setTimeout(function () { var f = $('it'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 50); };
     if (S.sel) {
       var keep = function () { S.motif = $('mo').value; };
@@ -1656,6 +1672,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     };
     if ($('tbMsg')) $('tbMsg').onclick = function () { if (S.tab !== 'msg') { S.tab = 'msg'; S.msg = ''; render(); } };
     if ($('tbMail')) $('tbMail').onclick = function () { if (S.tab !== 'mail') { S.tab = 'mail'; S.msg = ''; render(); } };
+    if ($('tbTest')) $('tbTest').onclick = function () { if (S.tab !== 'test') { S.tab = 'test'; S.msg = ''; render(); } };
     if ($('tbVol')) $('tbVol').onclick = function () { if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
   }
   $('bell').onclick = function () { S.tab = 'notif'; S.conv = null; S.msg = ''; render(); pollNotifs(); window.scrollTo(0, 0); };
@@ -2512,8 +2529,107 @@ var FLYN = window.FlynEngine;
     if ($('vCp')) $('vCp').onclick = function () { volCopy(true); };
     if ($('vCt')) $('vCt').onclick = function () { volCopy(false); };
   }
+
+  // ---------- Tests de niveau ----------
+  var QZTH = { amadeus: 'Amadeus', tarifs: 'Billetterie / tarifs', client: 'Service client', procedures: 'Procédures internes' };
+  var qzTimer = null;
+  function QZL() { return !!(S.view && S.qz && S.qz.pending); }
+  function qzLoad() {
+    return rpc('gp_quiz_state', { p_agent: S.agent, p_pin: S.pin }).then(function (r) { S.qz = r && !r.error ? r : null; }, function () { S.qz = null; });
+  }
+  function qzKey(id) { return 'gp_qz_' + S.agent + '_' + id; }
+  function qzSave() { if (S.qt) try { store.set(qzKey(S.qt.id), JSON.stringify({ ans: S.qt.ans, ord: S.qt.ord })); } catch (e) {} }
+  function qzMMSS(ms) { ms = Math.max(0, Math.round(ms / 1000)); return Math.floor(ms / 60) + ':' + pad(ms % 60); }
+  function qzLeft() { return S.qt ? S.qt.end - (Date.now() + S.qt.skew) : 0; }
+  function qzTabs() {
+    var z = S.qz, bl = z.status === 'bloque';
+    return '<div class="msg ' + (bl ? 'err' : 'warn') + ' qzban">&#128221; <b>' + esc(z.title) + '</b> — ' + (bl ? 'Test non réussi après ' + z.max_try + ' essais : votre espace est bloqué. Demandez le déblocage à votre responsable.' : 'Un test vous attend. Votre espace billettiste est limité au test et à votre planning (lecture) jusqu\'à sa réussite.') + '</div>' +
+      '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbTest" class="k-qz' + (S.tab === 'test' ? ' on' : '') + '"><i>&#128221;</i>Test</button></div>';
+  }
+  function qzHtml() {
+    var z = S.qz, h = '';
+    if (S.qr) {
+      var r = S.qr, ok = r.status === 'reussi';
+      h += '<div class="card qz"><h2>' + (ok ? '&#9989; Test réussi' : '&#10060; Test non réussi') + '</h2>' +
+        '<div class="qzsc ' + (ok ? 'ok' : 'ko') + '">' + r.score + ' %</div><p class="hint" style="text-align:center">' + r.good + ' bonne(s) réponse(s) sur ' + r.total + ' · seuil : ' + r.pass + ' %</p><div class="qzth">';
+      Object.keys(r.themes || {}).forEach(function (k) { var g = r.themes[k]; h += '<div><span>' + esc(QZTH[k] || k) + '</span><b>' + g[0] + ' / ' + g[1] + '</b></div>'; });
+      h += '</div><p class="hint">' + (ok ? 'Bravo ! Votre espace billettiste est de nouveau accessible.' : r.status === 'bloque' ? 'Vous avez utilisé vos ' + r.max_try + ' essais. Votre responsable doit débloquer le test avant un nouvel essai.' : 'Il vous reste ' + (r.max_try - r.tries) + ' essai(s). Le prochain essai aura de nouvelles questions.') + '</p>' +
+        '<button class="pri" id="qzOk">' + (ok ? 'Retour à mon espace' : 'Continuer') + '</button></div>';
+      return h;
+    }
+    if (S.qt) {
+      var t = S.qt, n = 0;
+      Object.keys(t.ans).forEach(function () { n++; });
+      h += '<div class="qzbar"><span>&#9201; <b id="qzT">' + qzMMSS(qzLeft()) + '</b></span><span><b id="qzN">' + n + '</b> / ' + t.qs.length + ' répondues</span></div><div class="card qz">';
+      t.qs.forEach(function (q, i) {
+        h += '<div class="qzq"><div class="qzh"><span>Question ' + (i + 1) + '</span><em>' + esc(QZTH[q.theme] || q.theme) + '</em></div><p>' + esc(q.q) + '</p>';
+        t.ord[q.id].forEach(function (o) {
+          var on = t.ans[q.id] === o;
+          h += '<label class="qzo' + (on ? ' on' : '') + '"><input type="radio" name="qz' + q.id + '" data-q="' + q.id + '" data-o="' + o + '"' + (on ? ' checked' : '') + '> <span>' + esc(q.a[o]) + '</span></label>';
+        });
+        h += '</div>';
+      });
+      h += '<button class="pri" id="qzSend">Envoyer mes réponses</button><p class="hint" id="qzW"></p></div>';
+      return h;
+    }
+    var left = z.max_try - z.tries, bl = z.status === 'bloque' || left <= 0;
+    h += '<div class="card qz"><h2>&#128221; ' + esc(z.title) + '</h2><p class="hint">' + (z.kind === 'periodique' ? 'Test périodique' : 'Test de niveau') + ' · thèmes : ' + z.themes.map(function (k) { return esc(QZTH[k] || k); }).join(', ') + '</p>' +
+      '<div class="qzth"><div><span>Questions</span><b>' + z.n + '</b></div><div><span>Durée</span><b>' + z.minutes + ' min</b></div><div><span>Pour réussir</span><b>' + z.pass + ' %</b></div><div><span>Essais restants</span><b>' + Math.max(0, left) + ' / ' + z.max_try + '</b></div></div>';
+    if (z.lastres) h += '<p class="hint">Dernier essai : <b>' + z.lastres.score + ' %</b></p>';
+    if (bl) h += '<div class="msg err">Plus d\'essai disponible. Votre responsable (ou l\'administrateur) doit débloquer le test.</div><button id="qzRe">Vérifier à nouveau</button>';
+    else h += '<p class="hint">Une seule bonne réponse par question. Le chronomètre démarre quand vous touchez « Commencer » ; à la fin du temps, vos réponses sont envoyées automatiquement.</p><button class="pri" id="qzGo">' + (z.open ? 'Reprendre le test' : 'Commencer le test') + '</button>';
+    return h + '</div>';
+  }
+  setInterval(function () { if (!S.view || S.qt || document.hidden) return; var was = QZL(); qzLoad().then(function () { if (QZL() !== was) render(); }); }, 120000);
+  function qzStop() { if (qzTimer) { clearInterval(qzTimer); qzTimer = null; } }
+  function qzSend(auto) {
+    var t = S.qt; if (!t || t.busy) return;
+    var miss = t.qs.length - Object.keys(t.ans).length;
+    if (!auto && miss > 0 && !t.sure) { t.sure = true; if ($('qzW')) $('qzW').innerHTML = '<b style="color:var(--bad)">' + miss + ' question(s) sans réponse.</b> Touchez encore « Envoyer » pour confirmer.'; return; }
+    t.busy = true; if ($('qzSend')) { $('qzSend').disabled = true; $('qzSend').textContent = 'Envoi…'; }
+    var a = {}; Object.keys(t.ans).forEach(function (k) { a[k] = t.ans[k]; });
+    rpc('gp_quiz_submit', { p_agent: S.agent, p_pin: S.pin, p_try: t.id, p_answers: a }).then(function (r) {
+      if (r && r.error) throw new Error(r.error);
+      qzStop(); store.del(qzKey(t.id)); S.qt = null; S.qr = r; return qzLoad();
+    }).then(function () { render(); window.scrollTo(0, 0); }).catch(function (e) {
+      t.busy = false; S.msg = 'Envoi impossible : ' + esc(e.message) + ' — vérifiez la connexion et réessayez.'; S.cls = 'err'; render();
+    });
+  }
+  function qzStart() {
+    if ($('qzGo')) { $('qzGo').disabled = true; $('qzGo').textContent = 'Préparation…'; }
+    rpc('gp_quiz_start', { p_agent: S.agent, p_pin: S.pin }).then(function (r) {
+      if (!r || r.error) throw new Error((r && r.error) || 'Erreur');
+      var sv = {}; try { sv = JSON.parse(store.get(qzKey(r.try)) || '{}') || {}; } catch (e) { sv = {}; }
+      var ord = sv.ord || {};
+      r.questions.forEach(function (q) {
+        if (!ord[q.id] || ord[q.id].length !== q.a.length) { var o = q.a.map(function (x, i) { return i; }); for (var i = o.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), x = o[i]; o[i] = o[j]; o[j] = x; } ord[q.id] = o; }
+      });
+      S.qt = { id: r.try, qs: r.questions, ord: ord, ans: sv.ans || {}, end: Date.parse(r.deadline), skew: Date.parse(r.now) - Date.now() };
+      qzSave(); S.msg = ''; render(); window.scrollTo(0, 0);
+    }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; render(); });
+  }
+  function bindQz() {
+    qzStop();
+    if ($('qzOk')) $('qzOk').onclick = function () { S.qr = null; S.tab = QZL() ? 'test' : 'plan'; render(); };
+    if ($('qzRe')) $('qzRe').onclick = function () { qzLoad().then(render); };
+    if ($('qzGo')) $('qzGo').onclick = qzStart;
+    if (!S.qt) return;
+    var rs = document.querySelectorAll('.qzo input');
+    for (var i = 0; i < rs.length; i++) rs[i].onchange = function () {
+      S.qt.ans[this.getAttribute('data-q')] = +this.getAttribute('data-o'); S.qt.sure = false; qzSave();
+      var ls = this.closest('.qzq').querySelectorAll('.qzo'); for (var j = 0; j < ls.length; j++) ls[j].classList.toggle('on', ls[j].contains(this));
+      if ($('qzN')) $('qzN').textContent = Object.keys(S.qt.ans).length; if ($('qzW')) $('qzW').textContent = '';
+    };
+    $('qzSend').onclick = function () { qzSend(false); };
+    var tick = function () {
+      if (!S.qt || !$('qzT')) { qzStop(); return; }
+      var l = qzLeft(); $('qzT').textContent = qzMMSS(l); $('qzT').parentNode.classList.toggle('low', l < 60000);
+      if (l <= 0) qzSend(true);
+    };
+    qzTimer = setInterval(tick, 1000); tick();
+  }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
-  function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } S.view = v; }); }
+  function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } S.view = v; return qzLoad(); }); }
   function login() {
     S.agent = $('ag').value; S.pin = $('pin').value.trim();
     if (!S.agent || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code PIN.'; S.cls = 'err'; render(); return; }
@@ -2530,7 +2646,7 @@ var FLYN = window.FlynEngine;
       .then(function () { S.msg = '✔ Demande envoyée. Elle attend la validation de votre responsable.'; S.cls = 'ok'; S.sel = null; S.motif = ''; return load(); })
       .then(render).catch(function (e) { S.msg = 'Demande refusée : ' + esc(e.message); S.cls = 'err'; render(); });
   }
-  $('out').onclick = function () { store.del('gp_keep'); CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; PICK = null; render(); };
+  $('out').onclick = function () { store.del('gp_keep'); CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.qz = null; S.qt = null; S.qr = null; qzStop(); S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; PICK = null; render(); };
   S.agent = store.get('gp_agent') || null;
   if (!URL_ || !KEY) { render(); return; }
   rpc('gp_list_agents').then(function (l) { S.agents = l || []; var kp = null; try { kp = JSON.parse(store.get('gp_keep') || 'null'); } catch (e) {} if (kp && kp.a && kp.p && !S.view) { S.agent = kp.a; S.pin = kp.p; S.msg = 'Connexion…'; S.cls = 'ok'; render(); enter(); return; } render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
