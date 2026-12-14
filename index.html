@@ -2232,7 +2232,7 @@ var FLYN = window.FlynEngine;
     TMX: ['Timimoun', 'Timimoun'], IAM: ['In Amenas', 'Zarzaitine'], BMW: ['Bordj Badji Mokhtar', 'Bordj Badji Mokhtar'], TGR: ['Touggourt', 'Sidi Mahdi'], CBH: ['Béchar', 'Boudghene Ben Ali Lotfi'],
     TID: ['Tiaret', 'Abdelhafid Boussouf'], BLJ: ['Batna', 'Mostepha Ben Boulaid'], TEE: ['Tébessa', 'Cheikh Larbi Tébessi'], CFK: ['Chlef', 'Aboubakr Belkaid'], MUW: ['Mascara', 'Ghriss'], LOO: ['Laghouat', 'Molay Ahmed Medeghri'], OGX: ['Ouargla', 'Ain Beida'], INZ: ['In Salah', 'In Salah'], VVZ: ['Illizi', 'Takhamalt'], EBH: ['El Bayadh', 'El Bayadh'],
     CDG: ['Paris', 'Charles de Gaulle'], ORY: ['Paris', 'Orly'], MRS: ['Marseille', 'Provence'], LYS: ['Lyon', 'Saint-Exupéry'], NCE: ['Nice', 'Côte d\'Azur'], TLS: ['Toulouse', 'Blagnac'], BOD: ['Bordeaux', 'Mérignac'], MPL: ['Montpellier', 'Méditerranée'], NTE: ['Nantes', 'Atlantique'], LIL: ['Lille', 'Lesquin'], MLH: ['Bâle-Mulhouse', 'EuroAirport'], BSL: ['Bâle-Mulhouse', 'EuroAirport'], SXB: ['Strasbourg', 'Entzheim'], PUF: ['Pau', 'Pyrénées'], BIQ: ['Biarritz', 'Pays Basque'], FNI: ['Nîmes', 'Garons'], PGF: ['Perpignan', 'Rivesaltes'], TLN: ['Toulon', 'Hyères'], ETZ: ['Metz-Nancy', 'Lorraine'], CFE: ['Clermont-Ferrand', 'Auvergne'], RNS: ['Rennes', 'Saint-Jacques'], BVA: ['Paris', 'Beauvais'],
-    LHR: ['Londres', 'Heathrow'], LGW: ['Londres', 'Gatwick'], STN: ['Londres', 'Stansted'], MAN: ['Manchester', 'Manchester'], BRU: ['Bruxelles', 'Zaventem'], CRL: ['Bruxelles', 'Charleroi'], AMS: ['Amsterdam', 'Schiphol'], FRA: ['Francfort', 'Francfort'], MUC: ['Munich', 'Franz Josef Strauss'], DUS: ['Düsseldorf', 'Düsseldorf'], BER: ['Berlin', 'Brandebourg'], HAM: ['Hambourg', 'Hambourg'], CGN: ['Cologne', 'Cologne-Bonn'], STR: ['Stuttgart', 'Stuttgart'],
+    LHR: ['Londres', 'Heathrow'], LGW: ['Londres', 'Gatwick'], STN: ['Londres', 'Stansted'], MAN: ['Manchester', 'Manchester'], BRU: ['Bruxelles', 'Zaventem'], CRL: ['Bruxelles', 'Charleroi'], AMS: ['Amsterdam', 'Schiphol'], FRA: ['Francfort', 'Francfort-sur-le-Main'], MUC: ['Munich', 'Franz Josef Strauss'], DUS: ['Düsseldorf', 'Düsseldorf'], BER: ['Berlin', 'Brandebourg'], QDU: ['Düsseldorf', 'gare centrale (Hbf)'], QKL: ['Cologne', 'gare centrale (Hbf)'], ZWS: ['Stuttgart', 'gare centrale (Hbf)'], QPP: ['Berlin', 'gare centrale (Hbf)'], ZMB: ['Hambourg', 'gare centrale (Hbf)'], ZRB: ['Francfort', 'gare centrale (Hbf)'], QFB: ['Fribourg', 'gare centrale (Hbf)'], XHJ: ['Aix-la-Chapelle', 'gare centrale'], ZYR: ['Bruxelles', 'gare du Midi'], XPG: ['Paris', 'gare du Nord'], XIZ: ['Champagne-Ardenne', 'gare TGV'], HAM: ['Hambourg', 'Hambourg'], CGN: ['Cologne', 'Cologne-Bonn'], STR: ['Stuttgart', 'Stuttgart'],
     GVA: ['Genève', 'Cointrin'], ZRH: ['Zurich', 'Kloten'], VIE: ['Vienne', 'Schwechat'], FCO: ['Rome', 'Fiumicino'], MXP: ['Milan', 'Malpensa'], LIN: ['Milan', 'Linate'], VCE: ['Venise', 'Marco Polo'], NAP: ['Naples', 'Capodichino'], BCN: ['Barcelone', 'El Prat'], MAD: ['Madrid', 'Barajas'], ALC: ['Alicante', 'Alicante-Elche'], VLC: ['Valence', 'Valence'], AGP: ['Malaga', 'Costa del Sol'], PMI: ['Palma', 'Majorque'], LIS: ['Lisbonne', 'Humberto Delgado'], OPO: ['Porto', 'Francisco Sá Carneiro'],
     IST: ['Istanbul', 'Istanbul'], SAW: ['Istanbul', 'Sabiha Gökçen'], ESB: ['Ankara', 'Esenboğa'], AYT: ['Antalya', 'Antalya'], ATH: ['Athènes', 'Elefthérios-Venizélos'], PRG: ['Prague', 'Václav Havel'], WAW: ['Varsovie', 'Chopin'], BUD: ['Budapest', 'Ferenc Liszt'], OTP: ['Bucarest', 'Henri Coandă'], CPH: ['Copenhague', 'Kastrup'], ARN: ['Stockholm', 'Arlanda'], OSL: ['Oslo', 'Gardermoen'], HEL: ['Helsinki', 'Vantaa'], DUB: ['Dublin', 'Dublin'], SVO: ['Moscou', 'Cheremetievo'], MLA: ['Malte', 'Luqa'],
     TUN: ['Tunis', 'Carthage'], DJE: ['Djerba', 'Zarzis'], MIR: ['Monastir', 'Habib Bourguiba'], NBE: ['Enfidha', 'Hammamet'], SFA: ['Sfax', 'Thyna'], CMN: ['Casablanca', 'Mohammed V'], RAK: ['Marrakech', 'Ménara'], RBA: ['Rabat', 'Salé'], FEZ: ['Fès', 'Saïss'], TNG: ['Tanger', 'Ibn Battouta'], OUD: ['Oujda', 'Angads'], AGA: ['Agadir', 'Al Massira'],
@@ -2282,19 +2282,31 @@ var FLYN = window.FlynEngine;
         while ((m = re.exec(l))) out.pax.push({ last: m[2].trim(), first: m[3].trim(), t: m[4] || m[5] || '' });
       }
     });
-    var reS = /^\s*(\d{1,2})\s+([A-Z0-9]{2})\s?(\d{1,4}[A-Z]?)\s+([A-Z])\s+(\d{1,2}[A-Z]{3})\s+(\d)?\s*\*?([A-Z]{3})([A-Z]{3})\s+([A-Z]{2})(\d{1,2})?\s+(\d{3,4})\s+(\d{3,4})(\+\d|\s*-\d)?(?:\s+(\d{1,2}[A-Z]{3}))?(.*)$/;
+    var reS = /^\s*(\d{1,2})\s+([A-Z0-9]{2})\s?(\d{1,4}[A-Z]?)\s+([A-Z])\s+(\d{1,2}[A-Z]{3})\s+(\d)?\s*\*?([A-Z]{3})([A-Z]{3})\s+([A-Z]{2})(\d{1,2})?\s+(?:([A-Z0-9]{1,2})\s+(?:([A-Z0-9]{1,2})\s+)?)?(\d{3,4})\s+(\d{3,4})(\+\d|\s*-\d)?(?:\s+(\d{1,2}[A-Z]{3}))?(.*)$/;
+    var last = null;
     lines.forEach(function (l) {
-      var m = reS.exec(l); if (!m) { if (/^\s*\d{1,2}\s+ARNK\b/.test(l)) out.segs.push({ arnk: true }); return; }
-      var d = vDate(m[5], out.ref, m[6]), dep = vMin(m[11]), arr = vMin(m[12]), plus = 0;
-      if (m[13]) plus = parseInt(m[13].replace(/\s/g, ''), 10) || 0;
-      var ad = null; if (m[14]) ad = vDate(m[14], d || out.ref);
+      var m = reS.exec(l);
+      if (!m) {
+        if (/^\s*\d{1,2}\s+ARNK\b/.test(l)) { out.segs.push({ arnk: true }); last = null; return; }
+        if (/^\s*\d{1,2}\s+[A-Z]/.test(l)) { last = null; return; } // autre élément du PNR (AP, TK, SSR…)
+        if (last) { // remarques sous le segment
+          var op = /^\s*OPERATED BY\s+(.+?)\s*$/.exec(l); if (op && !/SUBSIDIARY|FRANCHISE/.test(op[1])) last.op = op[1];
+          if (/ONLINE\s+CKI\s+ONLY|NO\s+CKI\s+AT\s+STATION/.test(l)) last.online = true;
+        }
+        return;
+      }
+      var d = vDate(m[5], out.ref, m[6]), dep = vMin(m[13]), arr = vMin(m[14]), plus = 0;
+      if (m[15]) plus = parseInt(m[15].replace(/\s/g, ''), 10) || 0;
+      var ad = null; if (m[16]) ad = vDate(m[16], d || out.ref);
       if (!ad && d) ad = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (plus || (arr < dep ? 1 : 0)));
-      var rest = m[15] || '', term = /\bT(?:ERM(?:INAL)?)?\s*([0-9A-Z]{1,2})\b/.exec(rest);
-      out.segs.push({ n: +m[1], al: m[2], fl: m[3], cl: m[4], d: d, from: m[7], to: m[8], st: m[9], nb: m[10] ? +m[10] : 0, dep: vTime(m[11]), arr: vTime(m[12]), ad: ad, eticket: /\bE\b/.test(rest) });
+      var rest = m[17] || '', eq = (/^\s*([A-Z0-9]{3})\b/.exec(rest) || [])[1] || '';
+      var okT = function (t) { return t && (/\d/.test(t) || t.length === 1) ? t : ''; };
+      last = { n: +m[1], al: m[2], fl: m[3], cl: m[4], d: d, from: m[7], to: m[8], st: m[9], nb: m[10] ? +m[10] : 0, td: okT(m[11]), ta: okT(m[12]), dep: vTime(m[13]), arr: vTime(m[14]), ad: ad, eq: eq, train: /^(TRS|TRN|ICE|TGV|THS)$/.test(eq), bus: /^BUS$/.test(eq) };
+      out.segs.push(last);
     });
     return out;
   }
-  function vApt(c, en) { var a = VAP[c]; if (!a) return c; return a[0] + ' (' + c + ')' + (a[1] && a[1] !== a[0] ? ' — ' + (en ? '' : 'aéroport ') + a[1] + (en ? ' Airport' : '') : ''); }
+  function vApt(c, en) { var a = VAP[c]; if (!a) return c; return a[0] + ' (' + c + ')' + (a[1] && a[1] !== a[0] ? ' — ' + (en || /^gare/.test(a[1]) ? '' : 'aéroport ') + a[1] + (en && !/^gare/.test(a[1]) ? ' Airport' : '') : ''); }
   function vCity(c) { return VAP[c] ? VAP[c][0] : c; }
   function vDay(d, en) { if (!d) return ''; return en ? VJE[d.getDay()] + ' ' + d.getDate() + ' ' + VME[d.getMonth()] + ' ' + d.getFullYear() : VJF[d.getDay()] + ' ' + d.getDate() + ' ' + VMF[d.getMonth()] + ' ' + d.getFullYear(); }
   function vDur(m, en) { var h = Math.floor(m / 60), mm = m % 60; return h + ' h ' + (mm < 10 ? '0' : '') + mm; }
@@ -2312,19 +2324,26 @@ var FLYN = window.FlynEngine;
       var aln = VAL[s.al] ? VAL[s.al] + ' (' + s.al + ' ' + s.fl + ')' : s.al + ' ' + s.fl, st = VST[s.st] ? VST[s.st][en ? 1 : 0] : s.st, bad = /^(UN|UC|NO|HX|XX|WK)$/.test(s.st), cab = VCL[s.cl] || (en ? 'Economy' : 'Économie');
       if (en && VCL[s.cl]) cab = { 'Première': 'First', 'Affaires': 'Business', 'Premium Économie': 'Premium Economy' }[VCL[s.cl]] || cab;
       var nd = s.ad && s.d && s.ad.getTime() !== s.d.getTime();
+      var tdx = s.td ? ' — Terminal ' + s.td : '', tax = s.ta ? ' — Terminal ' + s.ta : '', who = s.op ? vCap(s.op) : '', nts = [];
+      if (s.train) nts.push(en ? 'Train journey' + (who ? ' operated by ' + who : '') : 'Trajet en TRAIN' + (who ? ' opéré par ' + who : ''));
+      else if (s.bus) nts.push(en ? 'Bus transfer' + (who ? ' operated by ' + who : '') : 'Trajet en BUS' + (who ? ' opéré par ' + who : ''));
+      else if (who) nts.push((en ? 'Operated by ' : 'Opéré par ') + who);
+      if (s.online) nts.push(en ? 'No check-in at the station: online check-in only' : 'Pas d\'enregistrement sur place : enregistrement EN LIGNE uniquement');
+      var kind = s.train ? 'Train ' : s.bus ? 'Bus ' : (en ? 'Flight ' : 'Vol ');
       T.push('');
-      T.push((en ? 'Flight ' : 'Vol ') + (i + 1) + ' : ' + vCity(s.from) + ' → ' + vCity(s.to) + ' — ' + aln);
+      T.push(kind + (i + 1) + ' : ' + vCity(s.from) + ' → ' + vCity(s.to) + ' — ' + aln);
       T.push('  ' + (en ? 'Date' : 'Date') + ' : ' + vDay(s.d, en));
-      T.push('  ' + (en ? 'Departure' : 'Départ') + ' : ' + s.dep + ' — ' + vApt(s.from, en));
-      T.push('  ' + (en ? 'Arrival' : 'Arrivée') + ' : ' + s.arr + (nd ? ' (' + vDay(s.ad, en) + ')' : '') + ' — ' + vApt(s.to, en));
+      T.push('  ' + (en ? 'Departure' : 'Départ') + ' : ' + s.dep + ' — ' + vApt(s.from, en) + tdx);
+      T.push('  ' + (en ? 'Arrival' : 'Arrivée') + ' : ' + s.arr + (nd ? ' (' + vDay(s.ad, en) + ')' : '') + ' — ' + vApt(s.to, en) + tax);
+      nts.forEach(function (x) { T.push('  ⚠ ' + x); });
       T.push('  ' + (en ? 'Cabin' : 'Cabine') + ' : ' + cab + ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : ''));
       T.push('  ' + (en ? 'Status' : 'Statut') + ' : ' + st);
       H.push('<div style="border:1px solid ' + (bad ? '#f1b8b5' : '#e3e8f0') + ';background:' + (bad ? '#fff4f3' : '#f7f9fc') + ';border-radius:8px;padding:10px 12px;margin:0 0 8px">' +
-        '<div style="font-weight:bold;font-size:15px;margin-bottom:4px">' + (en ? 'Flight ' : 'Vol ') + (i + 1) + ' · ' + esc(vCity(s.from)) + ' &#8594; ' + esc(vCity(s.to)) + '</div>' +
+        '<div style="font-weight:bold;font-size:15px;margin-bottom:4px">' + kind + (i + 1) + ' · ' + esc(vCity(s.from)) + ' &#8594; ' + esc(vCity(s.to)) + '</div>' +
         '<div style="color:#5b6576;margin-bottom:6px">' + esc(vDay(s.d, en)) + ' · ' + esc(aln) + '</div>' +
-        '<table style="border-collapse:collapse;font-size:14px"><tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Departure' : 'Départ') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.dep + '</td><td>' + esc(vApt(s.from, en)) + '</td></tr>' +
-        '<tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Arrival' : 'Arrivée') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.arr + '</td><td>' + esc(vApt(s.to, en)) + (nd ? ' <b style="color:#b85a00">(' + esc(vDay(s.ad, en)) + ')</b>' : '') + '</td></tr></table>' +
-        '<div style="margin-top:6px;font-size:13px;color:#5b6576">' + (en ? 'Cabin' : 'Cabine') + ' : ' + esc(cab) + ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : '') + ' · ' + (en ? 'Status' : 'Statut') + ' : <b style="color:' + (bad ? '#b3261e' : '#13703b') + '">' + esc(st) + '</b></div></div>');
+        '<table style="border-collapse:collapse;font-size:14px"><tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Departure' : 'Départ') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.dep + '</td><td>' + esc(vApt(s.from, en) + tdx) + '</td></tr>' +
+        '<tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Arrival' : 'Arrivée') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.arr + '</td><td>' + esc(vApt(s.to, en) + tax) + (nd ? ' <b style="color:#b85a00">(' + esc(vDay(s.ad, en)) + ')</b>' : '') + '</td></tr></table>' +
+        '<div style="margin-top:6px;font-size:13px;color:#5b6576">' + (en ? 'Cabin' : 'Cabine') + ' : ' + esc(cab) + ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : '') + ' · ' + (en ? 'Status' : 'Statut') + ' : <b style="color:' + (bad ? '#b3261e' : '#13703b') + '">' + esc(st) + '</b></div>' + nts.map(function (x) { return '<div style="margin-top:5px;font-size:13px;color:#b85a00;font-weight:bold">&#9888; ' + esc(x) + '</div>'; }).join('') + '</div>');
       var nx = segs[i + 1];
       if (nx && nx.from === s.to && s.ad && nx.d) {
         var lay = Math.round((nx.d.getTime() + vMin(nx.dep) * 60000 - (s.ad.getTime() + vMin(s.arr) * 60000)) / 60000);
