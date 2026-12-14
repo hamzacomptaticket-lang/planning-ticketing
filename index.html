@@ -2,7 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1d33">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Billettiste">
 <title>Espace billettiste</title>
 <style>
 :root { --bg: #eef1f5; --card: #fff; --ink: #1d2330; --mut: #5b6576; --line: #dfe5ee; --pri: #0f6e5c; --pri2: #1fa855; --warn: #b85a00; --bad: #b3261e; }
@@ -227,10 +234,36 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
 .mlm.e { color: #b00020; }
 .tabs button.k-em.on > i { background: #fde7e3; }
 @media (min-width: 900px) { .tabs button.k-em > i { background: #d9534f !important; } }
+
+/* accueil agent */
+.hm .nxs { background: linear-gradient(135deg, #0f1d33, #1b4fa6); color: #fff; border-radius: 10px; padding: 12px 14px; margin-bottom: 12px; }
+.hm .nxs.on { background: linear-gradient(135deg, #0f6e5c, #1fa855); }
+.hm .nxs small { display: block; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; opacity: .75; }
+.hm .nxs b { display: block; font-size: 17px; margin: 3px 0 2px; }
+.hm .nxs em { font-style: normal; font-size: 13px; opacity: .9; }
+.hm .cnt { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
+.hm .cnt div { background: #f4f7fb; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; position: relative; overflow: hidden; }
+.hm .cnt b { display: block; font-size: 20px; color: #0f1d33; }
+.hm .cnt small { display: block; font-size: 11.5px; color: var(--mut); }
+.hm .cnt em { display: block; font-style: normal; font-size: 11px; color: var(--mut); margin-top: 2px; }
+.hm .cnt i { display: block; height: 4px; border-radius: 2px; background: #2f6fd0; margin-top: 6px; max-width: 100%; }
+.hm .hmp { margin: 8px 0 0; font-size: 12px; }
+.hm .tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.hm .tools button { flex: 1 1 160px; margin: 0; }
+.mlh { max-height: 260px; overflow: auto; border-top: 1px solid var(--line); margin-top: 6px; }
+.mlh div { display: flex; justify-content: space-between; padding: 5px 2px; border-bottom: 1px solid var(--line); font-size: 13px; }
+.mlh span { color: var(--mut); }
+label.keep { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mut); text-transform: none; letter-spacing: 0; margin: 8px 0 2px; font-weight: 400; }
+label.keep input { width: auto; margin: 0; }
+header #dark { padding: 4px 9px; font-size: 16px; line-height: 1; }
+/* mode sombre */
+html.dark { filter: invert(1) hue-rotate(180deg); background: #fff; }
+html.dark img, html.dark video, html.dark canvas, html.dark [style*="background"], html.dark .av, html.dark header, html.dark .bph, html.dark .nxs { filter: invert(1) hue-rotate(180deg); }
+html.dark [style*="background"] [style*="background"], html.dark header *, html.dark .bph * { filter: none; }
 </style>
 </head>
 <body>
-<header><span class="lg"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M4 9a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v3.2a3.8 3.8 0 0 0 0 7.6V23a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3.2a3.8 3.8 0 0 0 0-7.6z" fill="#fff"/><path d="M20 8v16" stroke="#2f6fd0" stroke-width="1.6" stroke-dasharray="2 2"/><rect x="8" y="12" width="9" height="2.2" rx="1.1" fill="#2f6fd0"/><rect x="8" y="16.5" width="6" height="2.2" rx="1.1" fill="#9db8e6"/></svg></span><div class="ht"><b>Espace billettiste</b><small id="hsub">Division Billetterie</small></div><button id="bell" class="bell" style="display:none" title="Notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 11v4.2L3.8 17a1 1 0 0 0 .7 1.7h15a1 1 0 0 0 .7-1.7l-1.7-1.8V11a6.5 6.5 0 0 0-5-6.3V4A1.5 1.5 0 0 0 12 2.5zM9.5 19.7a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg><i id="bellN"></i></button><button id="out" style="display:none">Quitter</button></header>
+<header><span class="lg"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M4 9a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v3.2a3.8 3.8 0 0 0 0 7.6V23a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3.2a3.8 3.8 0 0 0 0-7.6z" fill="#fff"/><path d="M20 8v16" stroke="#2f6fd0" stroke-width="1.6" stroke-dasharray="2 2"/><rect x="8" y="12" width="9" height="2.2" rx="1.1" fill="#2f6fd0"/><rect x="8" y="16.5" width="6" height="2.2" rx="1.1" fill="#9db8e6"/></svg></span><div class="ht"><b>Espace billettiste</b><small id="hsub">Division Billetterie</small></div><button id="dark" title="Mode sombre" aria-label="Mode sombre">&#127769;</button><button id="bell" class="bell" style="display:none" title="Notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 11v4.2L3.8 17a1 1 0 0 0 .7 1.7h15a1 1 0 0 0 .7-1.7l-1.7-1.8V11a6.5 6.5 0 0 0-5-6.3V4A1.5 1.5 0 0 0 12 2.5zM9.5 19.7a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg><i id="bellN"></i></button><button id="out" style="display:none">Quitter</button></header>
 <main id="app"><div class="card"><p class="hint">Chargement…</p></div></main>
 <div id="pv"><div class="bar"><button id="pvBack">← Retour</button><button class="pri" id="pvPrint">🖨 Imprimer / PDF</button></div><div class="sheet" id="pvSheet"></div></div>
 <script>
@@ -299,7 +332,7 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
       S.agents.forEach(function (a) { o += '<option value="' + esc(a.id) + '"' + (S.agent === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; });
       h += '<div class="card bp"><div class="bph"><span><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg> Carte d\'embarquement</span><b>Billetterie</b></div>' +
         '<div class="bpm"><div class="bpl"><h2>Bonjour !</h2><label>Billettiste</label><select id="ag">' + o + '</select>' +
-        '<label>Code confidentiel</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="code donné par votre responsable">' +
+        '<label>Code confidentiel</label><input id="pin" type="password" inputmode="numeric" autocomplete="off" placeholder="code donné par votre responsable"><label class="keep"><input type="checkbox" id="keep"' + (store.get('gp_keep') ? ' checked' : '') + '> Rester connecté sur ce téléphone (personnel)</label>' +
         '<button class="pri" id="go"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" fill="currentColor"/></svg> Embarquer</button><p class="hint" style="margin-top:10px">Ce code est personnel : ne le donnez à personne. Votre nom n\'apparaît pas ? Demandez votre code à votre responsable.</p></div>' +
         '<div class="bps"><small>Porte</small><b>GP</b><small>Classe</small><b>Agent</b><i class="bpbar"></i></div></div></div>' + rstHtml();
       app.innerHTML = h + foot(); bindRst();
@@ -321,6 +354,7 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
         (v.updated ? '<p class="hint bpu">Planning mis à jour le ' + new Date(+v.updated).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</p>' : '') + '</div>' +
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
+    if (S.tab === 'plan') h += homeHtml();
     h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>Email</button></div>';
     var isR = S.tab === 'recup';
     if (S.tab === 'notif') {
@@ -396,7 +430,7 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
       h += '</div>';
     }
     app.innerHTML = h + foot();
-    bindTabs(); badge();
+    bindTabs(); badge(); bindHome();
     var pb = app.querySelectorAll('[data-pr]'); for (var j = 0; j < pb.length; j++) pb[j].onclick = function () { openForm(S.view.recups[+this.getAttribute('data-pr')]); };
     if ($('mp')) $('mp').onclick = function () { S.per--; S.sel = null; S.rp = null; render(); };
     if ($('mn')) $('mn').onclick = function () { S.per++; S.sel = null; S.rp = null; render(); };
@@ -1952,7 +1986,7 @@ var FLYN = window.FlynEngine;
       '<div class="mlbar"><button class="pri" id="mlGo">&#9992;&#65039; Générer les emails</button><button id="mlPaste">&#128203; Lire le presse-papiers</button><button id="mlClr">Effacer</button></div>' +
       '<label>Cc (facultatif, ajouté à tous les emails)</label><input type="email" id="mlCc" value="' + esc(ML.cc) + '" placeholder="ex. ticket_support@flynbeds.dz"></div>';
     h += '<div id="mlTop">' + mlTopHtml() + '</div><div id="mlList">' + ML.items.map(mlCard).join('') + '</div>';
-    return h;
+    return h + mlHist();
   }
   // mise à jour ciblée (pas de reconstruction de toute la page)
   function mlTop() { var t = $('mlTop'); if (!t) return; t.innerHTML = mlTopHtml(); mlBindTop(); }
@@ -2065,6 +2099,7 @@ var FLYN = window.FlynEngine;
     render();
   }
   function bindMail() {
+    bindHist();
     var ta = $('mlRaw'), dt = null;
     ta.oninput = function () { ML.raw = ta.value; clearTimeout(dt); dt = setTimeout(function () { var d = $('mlDiag'); if (d) d.textContent = mlDiag(); }, 300); };
     ta.onpaste = function () { setTimeout(function () { ML.raw = ta.value; if (String(ML.raw).trim()) mlGenerate(); }, 60); };
@@ -2079,11 +2114,111 @@ var FLYN = window.FlynEngine;
     var cards = document.querySelectorAll('#mlList [data-mi]');
     for (var c = 0; c < cards.length; c++) mlBindCard(cards[c]);
   }
+  // ===== Accueil : prochain service, compteurs du mois, outils (calendrier, appli, mode sombre) =====
+  var JN = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  function hLabel(c, k) { // horaire du code pour ce jour (« 19h à 00h · vendredi 17h à 22h » → le bon)
+    var l = c && c.label ? String(c.label) : ''; var p = l.split(/\s*·\s*/), base = [], hit = '', j = JN[fromKey(k).getDay()];
+    p.forEach(function (x) { var m = /^(dimanche|lundi|mardi|mercredi|jeudi|vendredi|samedi)\s+(.+)$/i.exec(x); if (m) { if (m[1].toLowerCase() === j) hit = m[2]; } else base.push(x); });
+    return hit || base.join(' · ');
+  }
+  function hSpan(c, k) { // { s, e } en minutes depuis minuit du jour k (e peut dépasser 24 h)
+    var m = /(\d{1,2})\s*h\s*(\d{2})?\s*(?:à|a|-)\s*(\d{1,2})\s*h\s*(\d{2})?/i.exec(hLabel(c, k)); if (!m) return null;
+    var s = +m[1] * 60 + (+m[2] || 0), e = +m[3] * 60 + (+m[4] || 0); if (e <= s) e += 1440; return { s: s, e: e };
+  }
+  function hTxt(c, k) { var l = hLabel(c, k), m = /(\d{1,2}\s*h\s*(?:\d{2})?\s*(?:à|a|-)\s*\d{1,2}\s*h\s*(?:\d{2})?)/i.exec(l); return m ? m[1] : ''; }
+  function isWork(c) { return c && (c.type === 'travail' || c.type === 'permanence'); }
+  function nextSvc() {
+    var v = S.view, now = new Date(), y = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+    for (var i = 0; i < v.days.length; i++) {
+      var d = v.days[i]; if (d.day < y || !d.code) continue; var c = codeOf(d.code); if (!isWork(c)) continue;
+      var sp = hSpan(c, d.day), b = fromKey(d.day); if (!sp) { if (d.day >= key(now)) return { d: d, c: c, st: b, en: null }; continue; }
+      var st = new Date(b.getTime() + sp.s * 60000), en = new Date(b.getTime() + sp.e * 60000);
+      if (en > now) return { d: d, c: c, st: st, en: en };
+    }
+    return null;
+  }
+  function dur(ms) { var m = Math.max(0, Math.round(ms / 60000)), d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60; return d ? d + ' j ' + h + ' h' : h ? h + ' h ' + pad(mm) : mm + ' min'; }
+  function nxText() {
+    var n = nextSvc(); if (!n) return { t: 'Aucun service planifié', s: '' };
+    var now = new Date(), tk = key(now), tm = key(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1));
+    var j = n.d.day === tk ? 'Aujourd\'hui' : n.d.day === tm ? 'Demain' : lbl(n.d.day), h = hTxt(n.c, n.d.day);
+    if (n.en && n.st <= now) return { t: 'En service · ' + n.d.code + (h ? ' · ' + h : ''), s: 'Fin dans ' + dur(n.en - now), on: 1 };
+    return { t: j + ' · ' + n.d.code + (h ? ' · ' + h : ''), s: n.en ? 'Début dans ' + dur(n.st - now) : '' };
+  }
+  function curPer() { var d = new Date(), f = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25); return { f: key(f), t: key(new Date(f.getFullYear(), f.getMonth() + 1, 25)) }; }
+  function counters() {
+    var p = curPer(), tk = today(), r = { h: 0, hd: 0, w: 0, pm: 0, rest: 0, rc: 0, cg: 0 };
+    S.view.days.forEach(function (d) {
+      if (d.day < p.f || d.day > p.t || !d.code) return; var c = codeOf(d.code); if (!c) return;
+      if (isWork(c)) { var sp = hSpan(c, d.day), hh = sp ? (sp.e - sp.s) / 60 : 0; r.h += hh; if (d.day < tk) r.hd += hh; r.w++; if (c.type === 'permanence') r.pm++; }
+      else if (c.type === 'recup') r.rc++; else if (c.type === 'conge') r.cg++; else r.rest++;
+    });
+    return r;
+  }
+  function fh(x) { var h = Math.floor(x), m = Math.round((x - h) * 60); return h + 'h' + (m ? pad(m) : ''); }
+  var PWA = { ev: null };
+  function isIOS() { return /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
+  function standalone() { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } }
+  function homeHtml() {
+    var n = nxText(), r = counters(), p = curPer();
+    var h = '<div class="card hm"><div class="nxs' + (n.on ? ' on' : '') + '"><small>' + (n.on ? 'Maintenant' : 'Mon prochain service') + '</small><b id="nxT">' + esc(n.t) + '</b><em id="nxS">' + esc(n.s) + '</em></div>';
+    h += '<div class="cnt"><div><b>' + fh(r.h) + '</b><small>heures du mois</small><i style="width:' + (r.h ? Math.round(r.hd / r.h * 100) : 0) + '%"></i><em>' + fh(r.hd) + ' faites</em></div><div><b>' + r.w + '</b><small>jours travaillés</small></div><div><b>' + r.pm + '</b><small>permanences</small></div><div><b>' + r.rest + '</b><small>repos</small></div>' + (r.rc ? '<div><b>' + r.rc + '</b><small>récup</small></div>' : '') + (r.cg ? '<div><b>' + r.cg + '</b><small>congé</small></div>' : '') + '</div>';
+    h += '<p class="hint hmp">Mois du ' + fromKey(p.f).getDate() + ' ' + MC[fromKey(p.f).getMonth()] + ' au ' + fromKey(p.t).getDate() + ' ' + MC[fromKey(p.t).getMonth()] + '</p>';
+    h += '<div class="tools"><button id="tIcs">&#128197; Ajouter à mon calendrier</button>' + (!standalone() && (PWA.ev || isIOS()) ? '<button id="tApp">&#128242; Installer l\'application</button>' : '') + '</div><div id="tHint"></div></div>';
+    return h;
+  }
+  function icsDate(d) { return d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00'; }
+  function icsExport() {
+    var v = S.view, y = today(), L = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Division Billetterie//Planning//FR', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:Planning billetterie'], n = 0, st = new Date();
+    v.days.forEach(function (d) {
+      if (d.day < y || !d.code) return; var c = codeOf(d.code); if (!isWork(c)) return;
+      var sp = hSpan(c, d.day), b = fromKey(d.day), s = sp ? new Date(b.getTime() + sp.s * 60000) : b, e = sp ? new Date(b.getTime() + sp.e * 60000) : new Date(b.getTime() + 86400000);
+      L.push('BEGIN:VEVENT', 'UID:gp-' + v.agent.id + '-' + d.day + '@billetterie', 'DTSTAMP:' + icsDate(st), sp ? 'DTSTART:' + icsDate(s) : 'DTSTART;VALUE=DATE:' + d.day.replace(/-/g, ''), sp ? 'DTEND:' + icsDate(e) : 'DTEND;VALUE=DATE:' + key(e).replace(/-/g, ''),
+        'SUMMARY:' + d.code + (sp ? ' (' + hTxt(c, d.day) + ')' : ''), 'DESCRIPTION:Planning ' + (v.agent.team || 'billetterie'), 'BEGIN:VALARM', 'TRIGGER:-PT60M', 'ACTION:DISPLAY', 'DESCRIPTION:' + d.code, 'END:VALARM', 'END:VEVENT'); n++;
+    });
+    L.push('END:VCALENDAR');
+    if (!n) { $('tHint').innerHTML = '<p class="hint">Aucun service à venir dans le planning publié.</p>'; return; }
+    var blob = new Blob([L.join('\r\n')], { type: 'text/calendar;charset=utf-8' }), a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'planning-' + (v.agent.name || 'agent').replace(/\s+/g, '-').toLowerCase() + '.ics'; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }, 2000);
+    $('tHint').innerHTML = '<p class="hint">' + n + ' service(s) ajouté(s) au fichier, avec un rappel 1 h avant. Ouvrez-le pour l\'ajouter à votre agenda. Si le planning change, refaites-le : les jours déjà ajoutés sont remplacés.</p>';
+  }
+  function bindHome() {
+    if ($('tIcs')) $('tIcs').onclick = icsExport;
+    if ($('tApp')) $('tApp').onclick = function () {
+      if (PWA.ev) { PWA.ev.prompt(); PWA.ev.userChoice.then(function () { PWA.ev = null; render(); }); return; }
+      $('tHint').innerHTML = '<p class="hint"><b>Sur iPhone (Safari)</b> : touchez le bouton Partager <b>&#11014;&#65038;</b> en bas, puis <b>« Sur l\'écran d\'accueil »</b>. L\'espace s\'ouvrira ensuite comme une application, en plein écran.</p>';
+    };
+  }
+  setInterval(function () { var t = $('nxT'); if (!t || !S.view) return; var n = nxText(); t.textContent = n.t; $('nxS').textContent = n.s; }, 30000);
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); PWA.ev = e; if (S.view && S.tab === 'plan' && !$('tApp')) render(); });
+  if ('serviceWorker' in navigator) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+  // mode sombre
+  function darkSet(on) { document.documentElement.classList.toggle('dark', !!on); var b = $('dark'); if (b) b.innerHTML = on ? '&#9728;&#65039;' : '&#127769;'; }
+  darkSet(store.get('gp_dark') === '1');
+  $('dark').onclick = function () { var on = store.get('gp_dark') !== '1'; store.set('gp_dark', on ? '1' : '0'); darkSet(on); };
+  // historique des emails envoyés (sur ce téléphone / ordinateur)
+  function mlHist() {
+    var l = []; for (var k in ML.sent) if (ML.sent.hasOwnProperty(k)) l.push({ p: k.split('|')[0], t: ML.sent[k], k: k });
+    if (!l.length) return '';
+    l.sort(function (a, b) { return b.t - a.t; });
+    var h = '<div class="card"><details' + (S.mlh ? ' open' : '') + ' id="mlHd"><summary><b>&#128338; Historique des envois (' + l.length + ')</b></summary><p class="hint">Emails marqués envoyés sur cet appareil. Un PNR déjà présent ici est signalé « Envoyé » quand vous le recollez.</p><div class="mlh">';
+    l.slice(0, 100).forEach(function (x) { var d = new Date(x.t); h += '<div><b>' + esc(x.p) + '</b><span>' + d.toLocaleDateString('fr-FR') + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + '</span></div>'; });
+    return h + '</div><button id="mlHc" style="margin-top:8px">Effacer l\'historique</button></details></div>';
+  }
+  function bindHist() {
+    var d = $('mlHd'); if (d) d.ontoggle = function () { S.mlh = this.open; };
+    if ($('mlHc')) $('mlHc').onclick = function () { if (!confirm('Effacer l\'historique des envois sur cet appareil ?')) return; ML.sent = {}; store.set('gp_mlsent', '{}'); render(); };
+  }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
   function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } S.view = v; }); }
   function login() {
     S.agent = $('ag').value; S.pin = $('pin').value.trim();
     if (!S.agent || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code PIN.'; S.cls = 'err'; render(); return; }
+    if ($('keep') && $('keep').checked) store.set('gp_keep', JSON.stringify({ a: S.agent, p: S.pin })); else store.del('gp_keep');
+    enter();
+  }
+  function enter() {
     load().then(function () { S.msg = ''; S.rp = null; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; CH.reset(); CH.start(); render(); pollNotifs(); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
   }
   function send() {
@@ -2093,10 +2228,10 @@ var FLYN = window.FlynEngine;
       .then(function () { S.msg = '✔ Demande envoyée. Elle attend la validation de votre responsable.'; S.cls = 'ok'; S.sel = null; S.motif = ''; return load(); })
       .then(render).catch(function (e) { S.msg = 'Demande refusée : ' + esc(e.message); S.cls = 'err'; render(); });
   }
-  $('out').onclick = function () { CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; PICK = null; render(); };
+  $('out').onclick = function () { store.del('gp_keep'); CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; PICK = null; render(); };
   S.agent = store.get('gp_agent') || null;
   if (!URL_ || !KEY) { render(); return; }
-  rpc('gp_list_agents').then(function (l) { S.agents = l || []; render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
+  rpc('gp_list_agents').then(function (l) { S.agents = l || []; var kp = null; try { kp = JSON.parse(store.get('gp_keep') || 'null'); } catch (e) {} if (kp && kp.a && kp.p && !S.view) { S.agent = kp.a; S.pin = kp.p; S.msg = 'Connexion…'; S.cls = 'ok'; render(); enter(); return; } render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
 })();
 </script>
 </body>
