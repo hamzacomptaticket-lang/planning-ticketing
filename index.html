@@ -2361,7 +2361,34 @@ var FLYN = window.FlynEngine;
   function vCity(c) { return VAP[c] ? VAP[c][0] : c; }
   function vDay(d, en) { if (!d) return ''; return en ? VJE[d.getDay()] + ' ' + d.getDate() + ' ' + VME[d.getMonth()] + ' ' + d.getFullYear() : VJF[d.getDay()] + ' ' + d.getDate() + ' ' + VMF[d.getMonth()] + ' ' + d.getFullYear(); }
   function vDur(m, en) { var h = Math.floor(m / 60), mm = m % 60; return h + ' h ' + (mm < 10 ? '0' : '') + mm; }
+  function vD2(d) { return d ? pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() : ''; }
+  function vBuildTkt(p, en) { // billet Amadeus : version courte, une ligne par coupon
+    var segs = p.segs.filter(function (s) { return !s.arnk; }), T = [], H = [], seen = {};
+    var px = p.pax.map(function (x) { var t = x.t ? (en ? VTE[x.t] : VTI[x.t]) || x.t : ''; return (t ? t + ' ' : '') + vCap(x.first) + ' ' + x.last; }).join(', ');
+    var iss = p.doi ? (en ? 'issued ' : 'émis le ') + vD2(p.doi) + (p.poi ? (en ? ' in ' : ' à ') + vCity(p.poi) : '') : '';
+    T.push((en ? 'E-TICKET ' : 'BILLET ') + (p.tkt || '') + (p.pnr ? ' — ' + (en ? 'Booking ' : 'Réservation ') + p.pnr : ''));
+    if (px || iss) T.push((px ? (en ? 'Passenger: ' : 'Passager : ') + px : '') + (px && iss ? ' — ' : '') + iss);
+    var th = 'padding:5px 8px;text-align:left;font-size:12px;color:#5b6576;border-bottom:1px solid #dfe5ee', td = 'padding:6px 8px;border-bottom:1px solid #eef1f5;white-space:nowrap';
+    H.push('<div style="font-family:Arial,sans-serif;font-size:14px;color:#1d2330;max-width:680px"><div style="background:#0f1d33;color:#fff;padding:9px 12px;border-radius:8px 8px 0 0;font-weight:bold">' + (en ? 'E-TICKET ' : 'BILLET ') + esc(p.tkt || '') + (p.pnr ? ' &nbsp;·&nbsp; ' + (en ? 'Booking ' : 'Réservation ') + esc(p.pnr) : '') + '</div><div style="border:1px solid #dfe5ee;border-top:0;border-radius:0 0 8px 8px;padding:10px 12px">');
+    if (px || iss) H.push('<div style="margin-bottom:8px">' + (px ? '<b>' + esc(px) + '</b>' : '') + (iss ? ' <span style="color:#5b6576">· ' + esc(iss) + '</span>' : '') + '</div>');
+    H.push('<table style="border-collapse:collapse;width:100%"><tr><th style="' + th + '">#</th><th style="' + th + '">' + (en ? 'Route' : 'Trajet') + '</th><th style="' + th + '">' + (en ? 'Flight' : 'Vol') + '</th><th style="' + th + '">' + (en ? 'Date / time' : 'Date / heure') + '</th><th style="' + th + '">' + (en ? 'Class' : 'Classe') + '</th><th style="' + th + '">' + (en ? 'Bags' : 'Bagages') + '</th><th style="' + th + '">' + (en ? 'Status' : 'Statut') + '</th></tr>');
+    segs.forEach(function (s) {
+      var c = s.cs ? vCs(s.cs, en) : null, bag = s.bag ? vBag(s.bag, en).replace(/ en soute| checked baggage| checked bag\(s\) \(piece concept\)/, '').replace('bagage(s)', 'bag.') : '';
+      var cab = (VCL[s.cl] || (en ? 'Economy' : 'Éco')) + (s.cl ? ' (' + s.cl + ')' : '');
+      if (en && VCL[s.cl]) cab = ({ 'Première': 'First', 'Affaires': 'Business', 'Premium Économie': 'Premium Eco' }[VCL[s.cl]] || cab) + ' (' + s.cl + ')';
+      var route = vCity(s.from) + ' → ' + vCity(s.to), dt = vD2(s.d) + (s.dep ? ' ' + s.dep : '');
+      T.push(s.n + '. ' + route + ' | ' + s.al + ' ' + s.fl + ' | ' + dt + ' | ' + cab + (bag ? ' | ' + bag : '') + (c ? ' | ' + c.t : ''));
+      H.push('<tr><td style="' + td + '">' + s.n + '</td><td style="' + td + '"><b>' + esc(route) + '</b></td><td style="' + td + '">' + esc(s.al + ' ' + s.fl) + '</td><td style="' + td + '">' + esc(dt) + '</td><td style="' + td + '">' + esc(cab) + '</td><td style="' + td + '">' + esc(bag) + '</td><td style="' + td + '">' + (c ? '<b style="color:' + c.col + '">' + esc(c.t) + '</b>' : '') + '</td></tr>');
+      if (c && s.cs !== 'O' && c.ex && !seen[s.cs]) seen[s.cs] = c.t + ' : ' + c.ex;
+    });
+    H.push('</table>');
+    var ex = Object.keys(seen).map(function (k) { return seen[k]; });
+    if (ex.length) { ex.forEach(function (x) { T.push('* ' + x); }); H.push('<div style="margin-top:8px;font-size:12.5px;color:#b85a00">' + ex.map(function (x) { return '&#9888; ' + esc(x); }).join('<br>') + '</div>'); }
+    H.push('</div></div>');
+    return { text: T.join('\n'), html: H.join(''), n: segs.length };
+  }
   function vBuild(p, en) { // → { text, html }
+    if (p.tkt) return vBuildTkt(p, en);
     var T = [], H = [], segs = p.segs.filter(function (s) { return !s.arnk; });
     var tt = p.tkt ? (en ? 'E-TICKET' : 'BILLET ÉLECTRONIQUE') : (en ? 'FLIGHT ITINERARY' : 'PLAN DE VOL');
     T.push(tt + (p.pnr ? ' — ' + (en ? 'Booking ref.' : 'Réservation') + ' ' + p.pnr : '') + (p.tkt ? ' — ' + (en ? 'Ticket' : 'Billet') + ' ' + p.tkt : ''));
