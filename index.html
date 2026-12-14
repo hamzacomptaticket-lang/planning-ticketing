@@ -260,6 +260,12 @@ header #dark { padding: 4px 9px; font-size: 16px; line-height: 1; }
 html.dark { filter: invert(1) hue-rotate(180deg); background: #fff; }
 html.dark img, html.dark video, html.dark canvas, html.dark [style*="background"], html.dark .av, html.dark header, html.dark .bph, html.dark .nxs { filter: invert(1) hue-rotate(180deg); }
 html.dark [style*="background"] [style*="background"], html.dark header *, html.dark .bph * { filter: none; }
+
+/* outil Vol (plan de vol clair) */
+.vlang { margin-left: auto; display: inline-flex; gap: 0; } .vlang button { margin: 0; border-radius: 0; } .vlang button:first-child { border-radius: 8px 0 0 8px; } .vlang button:last-child { border-radius: 0 8px 8px 0; } .vlang button.on { background: #0f1d33; color: #fff; border-color: #0f1d33; }
+.vprev { margin-top: 10px; overflow-x: auto; }
+.tabs button.k-vo.on > i { background: #dff1fb; }
+@media (min-width: 900px) { .tabs button.k-vo > i { background: #1d8fc4 !important; } }
 </style>
 </head>
 <body>
@@ -355,12 +361,18 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
     if (S.tab === 'plan') h += homeHtml();
-    h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>Email</button></div>';
+    h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>Email</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Vol</button></div>';
     var isR = S.tab === 'recup';
     if (S.tab === 'notif') {
       h += notifHtml();
       app.innerHTML = h + foot();
       bindTabs(); bindNotif(); bindSnd(); badge();
+      return;
+    }
+    if (S.tab === 'vol') {
+      h += volHtml();
+      app.innerHTML = h + foot();
+      bindTabs(); bindVol(); badge();
       return;
     }
     if (S.tab === 'mail') {
@@ -1644,6 +1656,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     };
     if ($('tbMsg')) $('tbMsg').onclick = function () { if (S.tab !== 'msg') { S.tab = 'msg'; S.msg = ''; render(); } };
     if ($('tbMail')) $('tbMail').onclick = function () { if (S.tab !== 'mail') { S.tab = 'mail'; S.msg = ''; render(); } };
+    if ($('tbVol')) $('tbVol').onclick = function () { if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
   }
   $('bell').onclick = function () { S.tab = 'notif'; S.conv = null; S.msg = ''; render(); pollNotifs(); window.scrollTo(0, 0); };
   function bye(ag, pin) {
@@ -2209,6 +2222,151 @@ var FLYN = window.FlynEngine;
   function bindHist() {
     var d = $('mlHd'); if (d) d.ontoggle = function () { S.mlh = this.open; };
     if ($('mlHc')) $('mlHc').onclick = function () { if (!confirm('Effacer l\'historique des envois sur cet appareil ?')) return; ML.sent = {}; store.set('gp_mlsent', '{}'); render(); };
+  }
+  // ===== Vol : traduit un affichage Amadeus (PNR / itinéraire) en plan de vol clair pour les agences =====
+  var VOL = { raw: '', lang: store.get('gp_vlang') || 'fr', res: null };
+  var VAP = { // aéroports : code → [ville, aéroport]
+    ALG: ['Alger', 'Houari Boumediene'], ORN: ['Oran', 'Ahmed Ben Bella'], CZL: ['Constantine', 'Mohamed Boudiaf'], AAE: ['Annaba', 'Rabah Bitat'], TLM: ['Tlemcen', 'Messali El Hadj'],
+    BJA: ['Béjaïa', 'Soummam - Abane Ramdane'], QSF: ['Sétif', '8 Mai 1945'], BSK: ['Biskra', 'Mohamed Khider'], GJL: ['Jijel', 'Ferhat Abbas'], TMR: ['Tamanrasset', 'Aguenar'],
+    HME: ['Hassi Messaoud', 'Oued Irara'], GHA: ['Ghardaïa', 'Noumérat'], DJG: ['Djanet', 'Tiska'], AZR: ['Adrar', 'Touat - Cheikh Sidi Mohamed Belkebir'], ELU: ['El Oued', 'Guemar'],
+    TMX: ['Timimoun', 'Timimoun'], IAM: ['In Amenas', 'Zarzaitine'], BMW: ['Bordj Badji Mokhtar', 'Bordj Badji Mokhtar'], TGR: ['Touggourt', 'Sidi Mahdi'], CBH: ['Béchar', 'Boudghene Ben Ali Lotfi'],
+    TID: ['Tiaret', 'Abdelhafid Boussouf'], BLJ: ['Batna', 'Mostepha Ben Boulaid'], TEE: ['Tébessa', 'Cheikh Larbi Tébessi'], CFK: ['Chlef', 'Aboubakr Belkaid'], MUW: ['Mascara', 'Ghriss'], LOO: ['Laghouat', 'Molay Ahmed Medeghri'], OGX: ['Ouargla', 'Ain Beida'], INZ: ['In Salah', 'In Salah'], VVZ: ['Illizi', 'Takhamalt'], EBH: ['El Bayadh', 'El Bayadh'],
+    CDG: ['Paris', 'Charles de Gaulle'], ORY: ['Paris', 'Orly'], MRS: ['Marseille', 'Provence'], LYS: ['Lyon', 'Saint-Exupéry'], NCE: ['Nice', 'Côte d\'Azur'], TLS: ['Toulouse', 'Blagnac'], BOD: ['Bordeaux', 'Mérignac'], MPL: ['Montpellier', 'Méditerranée'], NTE: ['Nantes', 'Atlantique'], LIL: ['Lille', 'Lesquin'], MLH: ['Bâle-Mulhouse', 'EuroAirport'], BSL: ['Bâle-Mulhouse', 'EuroAirport'], SXB: ['Strasbourg', 'Entzheim'], PUF: ['Pau', 'Pyrénées'], BIQ: ['Biarritz', 'Pays Basque'], FNI: ['Nîmes', 'Garons'], PGF: ['Perpignan', 'Rivesaltes'], TLN: ['Toulon', 'Hyères'], ETZ: ['Metz-Nancy', 'Lorraine'], CFE: ['Clermont-Ferrand', 'Auvergne'], RNS: ['Rennes', 'Saint-Jacques'], BVA: ['Paris', 'Beauvais'],
+    LHR: ['Londres', 'Heathrow'], LGW: ['Londres', 'Gatwick'], STN: ['Londres', 'Stansted'], MAN: ['Manchester', 'Manchester'], BRU: ['Bruxelles', 'Zaventem'], CRL: ['Bruxelles', 'Charleroi'], AMS: ['Amsterdam', 'Schiphol'], FRA: ['Francfort', 'Francfort'], MUC: ['Munich', 'Franz Josef Strauss'], DUS: ['Düsseldorf', 'Düsseldorf'], BER: ['Berlin', 'Brandebourg'], HAM: ['Hambourg', 'Hambourg'], CGN: ['Cologne', 'Cologne-Bonn'], STR: ['Stuttgart', 'Stuttgart'],
+    GVA: ['Genève', 'Cointrin'], ZRH: ['Zurich', 'Kloten'], VIE: ['Vienne', 'Schwechat'], FCO: ['Rome', 'Fiumicino'], MXP: ['Milan', 'Malpensa'], LIN: ['Milan', 'Linate'], VCE: ['Venise', 'Marco Polo'], NAP: ['Naples', 'Capodichino'], BCN: ['Barcelone', 'El Prat'], MAD: ['Madrid', 'Barajas'], ALC: ['Alicante', 'Alicante-Elche'], VLC: ['Valence', 'Valence'], AGP: ['Malaga', 'Costa del Sol'], PMI: ['Palma', 'Majorque'], LIS: ['Lisbonne', 'Humberto Delgado'], OPO: ['Porto', 'Francisco Sá Carneiro'],
+    IST: ['Istanbul', 'Istanbul'], SAW: ['Istanbul', 'Sabiha Gökçen'], ESB: ['Ankara', 'Esenboğa'], AYT: ['Antalya', 'Antalya'], ATH: ['Athènes', 'Elefthérios-Venizélos'], PRG: ['Prague', 'Václav Havel'], WAW: ['Varsovie', 'Chopin'], BUD: ['Budapest', 'Ferenc Liszt'], OTP: ['Bucarest', 'Henri Coandă'], CPH: ['Copenhague', 'Kastrup'], ARN: ['Stockholm', 'Arlanda'], OSL: ['Oslo', 'Gardermoen'], HEL: ['Helsinki', 'Vantaa'], DUB: ['Dublin', 'Dublin'], SVO: ['Moscou', 'Cheremetievo'], MLA: ['Malte', 'Luqa'],
+    TUN: ['Tunis', 'Carthage'], DJE: ['Djerba', 'Zarzis'], MIR: ['Monastir', 'Habib Bourguiba'], NBE: ['Enfidha', 'Hammamet'], SFA: ['Sfax', 'Thyna'], CMN: ['Casablanca', 'Mohammed V'], RAK: ['Marrakech', 'Ménara'], RBA: ['Rabat', 'Salé'], FEZ: ['Fès', 'Saïss'], TNG: ['Tanger', 'Ibn Battouta'], OUD: ['Oujda', 'Angads'], AGA: ['Agadir', 'Al Massira'],
+    TIP: ['Tripoli', 'Mitiga'], MJI: ['Tripoli', 'Mitiga'], BEN: ['Benghazi', 'Benina'], CAI: ['Le Caire', 'Le Caire'], HRG: ['Hurghada', 'Hurghada'], SSH: ['Charm el-Cheikh', 'Charm el-Cheikh'], NKC: ['Nouakchott', 'Oumtounsy'], BKO: ['Bamako', 'Modibo Keïta'], NIM: ['Niamey', 'Diori Hamani'], DKR: ['Dakar', 'Blaise Diagne'], DSS: ['Dakar', 'Blaise Diagne'], ABJ: ['Abidjan', 'Félix Houphouët-Boigny'], OUA: ['Ouagadougou', 'Ouagadougou'], NDJ: ['N\'Djamena', 'Hassan Djamous'], DLA: ['Douala', 'Douala'], NSI: ['Yaoundé', 'Nsimalen'], LOS: ['Lagos', 'Murtala Muhammed'], ABV: ['Abuja', 'Nnamdi Azikiwe'], ADD: ['Addis-Abeba', 'Bole'], NBO: ['Nairobi', 'Jomo Kenyatta'], JNB: ['Johannesburg', 'O. R. Tambo'], KRT: ['Khartoum', 'Khartoum'], COO: ['Cotonou', 'Cadjehoun'], LFW: ['Lomé', 'Gnassingbé Eyadéma'], ACC: ['Accra', 'Kotoka'], LBV: ['Libreville', 'Léon Mba'], BZV: ['Brazzaville', 'Maya-Maya'], FIH: ['Kinshasa', 'N\'djili'],
+    JED: ['Djeddah', 'Roi Abdelaziz'], MED: ['Médine', 'Prince Mohammed ben Abdelaziz'], RUH: ['Riyad', 'Roi Khaled'], DMM: ['Dammam', 'Roi Fahd'], TIF: ['Taëf', 'Taëf'], DXB: ['Dubaï', 'Dubaï'], DWC: ['Dubaï', 'Al Maktoum'], AUH: ['Abou Dhabi', 'Zayed'], SHJ: ['Charjah', 'Charjah'], DOH: ['Doha', 'Hamad'], BAH: ['Bahreïn', 'Bahreïn'], KWI: ['Koweït', 'Koweït'], MCT: ['Mascate', 'Mascate'], AMM: ['Amman', 'Reine Alia'], BEY: ['Beyrouth', 'Rafic Hariri'], DAM: ['Damas', 'Damas'], BGW: ['Bagdad', 'Bagdad'], THR: ['Téhéran', 'Imam Khomeini'], IKA: ['Téhéran', 'Imam Khomeini'],
+    YUL: ['Montréal', 'Pierre-Elliott-Trudeau'], YYZ: ['Toronto', 'Pearson'], YQB: ['Québec', 'Jean-Lesage'], YOW: ['Ottawa', 'Macdonald-Cartier'], JFK: ['New York', 'John F. Kennedy'], EWR: ['New York', 'Newark'], IAD: ['Washington', 'Dulles'], ORD: ['Chicago', 'O\'Hare'], LAX: ['Los Angeles', 'Los Angeles'], MIA: ['Miami', 'Miami'], ATL: ['Atlanta', 'Hartsfield-Jackson'], IAH: ['Houston', 'George Bush'],
+    PEK: ['Pékin', 'Capitale'], PKX: ['Pékin', 'Daxing'], PVG: ['Shanghai', 'Pudong'], CAN: ['Canton', 'Baiyun'], HKG: ['Hong Kong', 'Chek Lap Kok'], KUL: ['Kuala Lumpur', 'Kuala Lumpur'], SIN: ['Singapour', 'Changi'], BKK: ['Bangkok', 'Suvarnabhumi'], DEL: ['Delhi', 'Indira Gandhi'], BOM: ['Bombay', 'Chhatrapati Shivaji'], KHI: ['Karachi', 'Jinnah'], DAC: ['Dacca', 'Hazrat Shahjalal'], CGK: ['Jakarta', 'Soekarno-Hatta'], NRT: ['Tokyo', 'Narita'], HND: ['Tokyo', 'Haneda'], ICN: ['Séoul', 'Incheon']
+  };
+  var VAL = { // compagnies
+    AH: 'Air Algérie', AF: 'Air France', TO: 'Transavia France', HV: 'Transavia', TK: 'Turkish Airlines', TU: 'Tunisair', AT: 'Royal Air Maroc', EK: 'Emirates', QR: 'Qatar Airways', EY: 'Etihad Airways', SV: 'Saudia', XY: 'flynas', MS: 'EgyptAir', RJ: 'Royal Jordanian',
+    ME: 'Middle East Airlines', GF: 'Gulf Air', WY: 'Oman Air', KU: 'Kuwait Airways', LH: 'Lufthansa', LX: 'Swiss', OS: 'Austrian Airlines', SN: 'Brussels Airlines', KL: 'KLM', BA: 'British Airways', IB: 'Iberia', VY: 'Vueling', UX: 'Air Europa', TP: 'TAP Air Portugal',
+    AZ: 'ITA Airways', LO: 'LOT Polish Airlines', BJ: 'Nouvelair', '5O': 'ASL Airlines France', SS: 'Corsair', XK: 'Air Corsica', V7: 'Volotea', U2: 'easyJet', FR: 'Ryanair', W6: 'Wizz Air', PC: 'Pegasus Airlines', XQ: 'SunExpress', ET: 'Ethiopian Airlines', KQ: 'Kenya Airways',
+    HF: 'Air Côte d\'Ivoire', '2J': 'Air Burkina', KP: 'ASKY Airlines', SA: 'South African Airways', AC: 'Air Canada', TS: 'Air Transat', UA: 'United Airlines', DL: 'Delta Air Lines', AA: 'American Airlines', CA: 'Air China', MU: 'China Eastern', CZ: 'China Southern', SQ: 'Singapore Airlines',
+    MH: 'Malaysia Airlines', TG: 'Thai Airways', FZ: 'flydubai', G9: 'Air Arabia', '3O': 'Air Arabia Maroc', A3: 'Aegean Airlines', LG: 'Luxair', SK: 'SAS', AY: 'Finnair', EI: 'Aer Lingus', DY: 'Norwegian', NO: 'Neos', WB: 'RwandAir', L6: 'Mauritania Airlines', UG: 'Tunisair Express', '8U': 'Afriqiyah Airways', LN: 'Libyan Airlines', ZI: 'Aigle Azur', DZ: 'Domestic Airlines', '4Y': 'Discover Airlines'
+  };
+  var VST = { // statuts de segment
+    HK: ['Confirmé', 'Confirmed'], KK: ['Confirmé', 'Confirmed'], RR: ['Confirmé (reconfirmé)', 'Reconfirmed'], TK: ['Confirmé (horaire modifié par la compagnie)', 'Confirmed (schedule changed by airline)'],
+    KL: ['Confirmé (sorti de liste d\'attente)', 'Confirmed (from waitlist)'], HL: ['Liste d\'attente', 'Waitlisted'], HN: ['En attente de confirmation', 'Pending confirmation'], NN: ['Demandé', 'Requested'], PN: ['En attente de réponse', 'Pending reply'],
+    UN: ['ANNULÉ par la compagnie (vol supprimé)', 'CANCELLED by airline'], UC: ['Non confirmé (refusé par la compagnie)', 'Unable to confirm'], NO: ['Refusé', 'No action taken'], HX: ['Annulé', 'Cancelled'], XX: ['Annulé', 'Cancelled'],
+    TL: ['Liste d\'attente', 'Waitlisted'], WK: ['Ancien horaire (remplacé)', 'Previous schedule (replaced)'], SC: ['Horaire modifié', 'Schedule change'], GK: ['Confirmé (segment passif)', 'Confirmed (passive)'], HI: ['Confirmé', 'Confirmed'], DK: ['Demandé', 'Requested'], SS: ['Confirmé (vendu)', 'Confirmed (sold)']
+  };
+  var VCL = { F: 'Première', A: 'Première', P: 'Première', J: 'Affaires', C: 'Affaires', D: 'Affaires', I: 'Affaires', Z: 'Affaires', R: 'Affaires', W: 'Premium Économie', E: 'Premium Économie' };
+  var VTI = { MR: 'M.', MRS: 'Mme', MS: 'Mme', MISS: 'Mlle', MSTR: 'Enfant', CHD: 'Enfant', INF: 'Bébé', DR: 'Dr' }, VTE = { MR: 'Mr', MRS: 'Mrs', MS: 'Ms', MISS: 'Miss', MSTR: 'Master', CHD: 'Child', INF: 'Infant', DR: 'Dr' };
+  var VMO = { JAN: 0, FEB: 1, MAR: 2, APR: 3, MAY: 4, JUN: 5, JUL: 6, AUG: 7, SEP: 8, OCT: 9, NOV: 10, DEC: 11 };
+  var VJF = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'], VJE = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var VMF = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'], VME = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function vCap(s) { return String(s || '').toLowerCase().replace(/(^|[\s'-])([a-zàâäçéèêëîïôöùûü])/g, function (m, a, b) { return a + b.toUpperCase(); }); }
+  function vDate(dm, ref, wd) { // « 15DEC » → Date ; année = celle qui colle au jour Amadeus (1 = lundi … 7 = dimanche), sinon la plus proche
+    var m = /^(\d{1,2})([A-Z]{3})(\d{2})?$/.exec(dm); if (!m || VMO[m[2]] == null) return null;
+    if (m[3]) return new Date(2000 + +m[3], VMO[m[2]], +m[1]);
+    var r = ref || new Date(), best = null, sc = function (d) { return Math.abs(d - r - 60 * 86400000) + (wd && (d.getDay() || 7) !== +wd ? 1e13 : 0); };
+    [-1, 0, 1, 2].forEach(function (k) { var d = new Date(r.getFullYear() + k, VMO[m[2]], +m[1]); if (!best || sc(d) < sc(best)) best = d; });
+    return best;
+  }
+  function vTime(t) { t = String(t).replace(/\D/g, ''); if (t.length === 3) t = '0' + t; return t.length === 4 ? t.slice(0, 2) + ':' + t.slice(2) : t; }
+  function vMin(t) { var x = vTime(t).split(':'); return +x[0] * 60 + (+x[1] || 0); }
+  function vParse(raw) {
+    var txt = String(raw || '').replace(/\r/g, ''), out = { pnr: '', pax: [], segs: [], ref: new Date() };
+    var mh = /^\s*RP\/\S+.*?\s(\d{2}[A-Z]{3}\d{2})\/\d{3,4}Z\s+([A-Z0-9]{6})\s*$/m.exec(txt) || /^\s*RP\/\S+.*?\s([A-Z0-9]{6})\s*$/m.exec(txt);
+    if (mh) { if (mh[2]) { out.pnr = mh[2]; out.ref = vDate(mh[1]) || out.ref; } else out.pnr = mh[1]; }
+    if (!out.pnr) { var mr = /\b(?:PNR|REC(?:ORD)?\s*LOC(?:ATOR)?|REF(?:ERENCE)?)\s*[:\-]?\s*([A-Z0-9]{6})\b/i.exec(txt); if (mr) out.pnr = mr[1].toUpperCase(); }
+    var lines = txt.split('\n');
+    lines.forEach(function (l) {
+      // passagers : « 1.BENALI/MOHAMED MR  2.BENALI/SARA MRS(CHD/05JAN15) »
+      if (/^\s*\d+\.[A-Z][A-Z' -]*\/[A-Z]/.test(l)) {
+        var re = /(\d+)\.([A-Z][A-Z' -]*?)\/([A-Z][A-Z' -]*?)(?:\s+(MR|MRS|MS|MISS|MSTR|DR))?(?:\s*\((CHD|INF)[^)]*\))?(?=\s+\d+\.|\s*$)/g, m;
+        while ((m = re.exec(l))) out.pax.push({ last: m[2].trim(), first: m[3].trim(), t: m[4] || m[5] || '' });
+      }
+    });
+    var reS = /^\s*(\d{1,2})\s+([A-Z0-9]{2})\s?(\d{1,4}[A-Z]?)\s+([A-Z])\s+(\d{1,2}[A-Z]{3})\s+(\d)?\s*\*?([A-Z]{3})([A-Z]{3})\s+([A-Z]{2})(\d{1,2})?\s+(\d{3,4})\s+(\d{3,4})(\+\d|\s*-\d)?(?:\s+(\d{1,2}[A-Z]{3}))?(.*)$/;
+    lines.forEach(function (l) {
+      var m = reS.exec(l); if (!m) { if (/^\s*\d{1,2}\s+ARNK\b/.test(l)) out.segs.push({ arnk: true }); return; }
+      var d = vDate(m[5], out.ref, m[6]), dep = vMin(m[11]), arr = vMin(m[12]), plus = 0;
+      if (m[13]) plus = parseInt(m[13].replace(/\s/g, ''), 10) || 0;
+      var ad = null; if (m[14]) ad = vDate(m[14], d || out.ref);
+      if (!ad && d) ad = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (plus || (arr < dep ? 1 : 0)));
+      var rest = m[15] || '', term = /\bT(?:ERM(?:INAL)?)?\s*([0-9A-Z]{1,2})\b/.exec(rest);
+      out.segs.push({ n: +m[1], al: m[2], fl: m[3], cl: m[4], d: d, from: m[7], to: m[8], st: m[9], nb: m[10] ? +m[10] : 0, dep: vTime(m[11]), arr: vTime(m[12]), ad: ad, eticket: /\bE\b/.test(rest) });
+    });
+    return out;
+  }
+  function vApt(c, en) { var a = VAP[c]; if (!a) return c; return a[0] + ' (' + c + ')' + (a[1] && a[1] !== a[0] ? ' — ' + (en ? '' : 'aéroport ') + a[1] + (en ? ' Airport' : '') : ''); }
+  function vCity(c) { return VAP[c] ? VAP[c][0] : c; }
+  function vDay(d, en) { if (!d) return ''; return en ? VJE[d.getDay()] + ' ' + d.getDate() + ' ' + VME[d.getMonth()] + ' ' + d.getFullYear() : VJF[d.getDay()] + ' ' + d.getDate() + ' ' + VMF[d.getMonth()] + ' ' + d.getFullYear(); }
+  function vDur(m, en) { var h = Math.floor(m / 60), mm = m % 60; return h + ' h ' + (mm < 10 ? '0' : '') + mm; }
+  function vBuild(p, en) { // → { text, html }
+    var T = [], H = [], segs = p.segs.filter(function (s) { return !s.arnk; });
+    var tt = en ? 'FLIGHT ITINERARY' : 'PLAN DE VOL';
+    T.push(tt + (p.pnr ? ' — ' + (en ? 'Booking ref.' : 'Réservation') + ' ' + p.pnr : ''));
+    H.push('<div style="font-family:Arial,sans-serif;font-size:14px;color:#1d2330;max-width:640px"><div style="background:#0f1d33;color:#fff;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:bold;font-size:15px">&#9992; ' + esc(tt) + (p.pnr ? ' &nbsp;·&nbsp; ' + (en ? 'Booking ref.' : 'Réservation') + ' <span style="letter-spacing:1px">' + esc(p.pnr) + '</span>' : '') + '</div><div style="border:1px solid #dfe5ee;border-top:0;border-radius:0 0 8px 8px;padding:12px 14px">');
+    if (p.pax.length) {
+      var px = p.pax.map(function (x) { var t = x.t ? (en ? VTE[x.t] : VTI[x.t]) || x.t : ''; return (t ? t + ' ' : '') + vCap(x.first) + ' ' + x.last; });
+      T.push((en ? 'Passenger(s)' : 'Passager(s)') + ' : ' + px.join(', '));
+      H.push('<p style="margin:0 0 10px"><b>' + (en ? 'Passenger(s)' : 'Passager(s)') + ' :</b> ' + esc(px.join(', ')) + '</p>');
+    }
+    segs.forEach(function (s, i) {
+      var aln = VAL[s.al] ? VAL[s.al] + ' (' + s.al + ' ' + s.fl + ')' : s.al + ' ' + s.fl, st = VST[s.st] ? VST[s.st][en ? 1 : 0] : s.st, bad = /^(UN|UC|NO|HX|XX|WK)$/.test(s.st), cab = VCL[s.cl] || (en ? 'Economy' : 'Économie');
+      if (en && VCL[s.cl]) cab = { 'Première': 'First', 'Affaires': 'Business', 'Premium Économie': 'Premium Economy' }[VCL[s.cl]] || cab;
+      var nd = s.ad && s.d && s.ad.getTime() !== s.d.getTime();
+      T.push('');
+      T.push((en ? 'Flight ' : 'Vol ') + (i + 1) + ' : ' + vCity(s.from) + ' → ' + vCity(s.to) + ' — ' + aln);
+      T.push('  ' + (en ? 'Date' : 'Date') + ' : ' + vDay(s.d, en));
+      T.push('  ' + (en ? 'Departure' : 'Départ') + ' : ' + s.dep + ' — ' + vApt(s.from, en));
+      T.push('  ' + (en ? 'Arrival' : 'Arrivée') + ' : ' + s.arr + (nd ? ' (' + vDay(s.ad, en) + ')' : '') + ' — ' + vApt(s.to, en));
+      T.push('  ' + (en ? 'Cabin' : 'Cabine') + ' : ' + cab + ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : ''));
+      T.push('  ' + (en ? 'Status' : 'Statut') + ' : ' + st);
+      H.push('<div style="border:1px solid ' + (bad ? '#f1b8b5' : '#e3e8f0') + ';background:' + (bad ? '#fff4f3' : '#f7f9fc') + ';border-radius:8px;padding:10px 12px;margin:0 0 8px">' +
+        '<div style="font-weight:bold;font-size:15px;margin-bottom:4px">' + (en ? 'Flight ' : 'Vol ') + (i + 1) + ' · ' + esc(vCity(s.from)) + ' &#8594; ' + esc(vCity(s.to)) + '</div>' +
+        '<div style="color:#5b6576;margin-bottom:6px">' + esc(vDay(s.d, en)) + ' · ' + esc(aln) + '</div>' +
+        '<table style="border-collapse:collapse;font-size:14px"><tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Departure' : 'Départ') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.dep + '</td><td>' + esc(vApt(s.from, en)) + '</td></tr>' +
+        '<tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Arrival' : 'Arrivée') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.arr + '</td><td>' + esc(vApt(s.to, en)) + (nd ? ' <b style="color:#b85a00">(' + esc(vDay(s.ad, en)) + ')</b>' : '') + '</td></tr></table>' +
+        '<div style="margin-top:6px;font-size:13px;color:#5b6576">' + (en ? 'Cabin' : 'Cabine') + ' : ' + esc(cab) + ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : '') + ' · ' + (en ? 'Status' : 'Statut') + ' : <b style="color:' + (bad ? '#b3261e' : '#13703b') + '">' + esc(st) + '</b></div></div>');
+      var nx = segs[i + 1];
+      if (nx && nx.from === s.to && s.ad && nx.d) {
+        var lay = Math.round((nx.d.getTime() + vMin(nx.dep) * 60000 - (s.ad.getTime() + vMin(s.arr) * 60000)) / 60000);
+        if (lay > 0 && lay < 24 * 60) { var lt = (en ? 'Connection in ' : 'Correspondance à ') + vCity(s.to) + ' : ' + vDur(lay, en) + (en ? ' wait' : ' d\'attente'); T.push('  ⏱ ' + lt); H.push('<div style="text-align:center;color:#5b6576;font-size:13px;margin:-2px 0 8px">&#9201; ' + esc(lt) + '</div>'); }
+      }
+    });
+    var nt = en ? 'Times are local times at each airport.' : 'Les horaires sont en heure locale de chaque aéroport.';
+    T.push(''); T.push(nt);
+    H.push('<p style="margin:8px 0 0;font-size:12px;color:#5b6576">' + esc(nt) + '</p></div></div>');
+    return { text: T.join('\n'), html: H.join(''), n: segs.length };
+  }
+  function volHtml() {
+    var r = VOL.res, h = '<div class="card"><h2>&#9992;&#65039; Plan de vol clair (Amadeus)</h2><p class="hint">Collez l\'affichage Amadeus (PNR avec l\'en-tête RP/…, ou seulement les lignes de vol). L\'outil le traduit en itinéraire lisible pour l\'agence : villes, aéroports, compagnie, dates complètes, horaires, correspondances, statut.</p>' +
+      '<textarea id="vRaw" class="mlraw" rows="7" spellcheck="false" placeholder="Collez ici (Ctrl+V)…">' + esc(VOL.raw) + '</textarea>' +
+      '<div class="mlbar"><button class="pri" id="vGo">&#9992;&#65039; Traduire</button><button id="vClr">Effacer</button><span class="vlang"><button id="vFr"' + (VOL.lang === 'fr' ? ' class="on"' : '') + '>Français</button><button id="vEn"' + (VOL.lang === 'en' ? ' class="on"' : '') + '>English</button></span></div></div>';
+    if (r) {
+      if (!r.n) h += '<div class="card"><p class="bad">Aucune ligne de vol reconnue. Vérifiez que le texte contient les segments (ex. « 2 AH1006 Y 15DEC 2 ALGCDG HK1 0930 1215 »).</p></div>';
+      else h += '<div class="card"><div class="mlbar" style="margin-top:0"><button class="pri" id="vCp">&#128203; Copier (mise en forme)</button><button id="vCt">&#128196; Copier en texte simple</button></div><div id="vMsg" class="hint"></div><div class="vprev">' + r.html + '</div></div>';
+    }
+    return h;
+  }
+  function volGo() { var p = vParse(VOL.raw); VOL.res = String(VOL.raw).trim() ? vBuild(p, VOL.lang === 'en') : null; render(); }
+  function volCopy(rich) {
+    var r = VOL.res, ok = function (m) { var e = $('vMsg'); if (e) e.innerHTML = m; };
+    var sel = function () { try { var d = document.createElement('div'); d.innerHTML = rich ? r.html : '<pre>' + esc(r.text) + '</pre>'; d.style.cssText = 'position:fixed;left:-9999px;top:0'; document.body.appendChild(d); var g = document.createRange(); g.selectNodeContents(d); var s = getSelection(); s.removeAllRanges(); s.addRange(g); var x = document.execCommand('copy'); s.removeAllRanges(); d.parentNode.removeChild(d); return x; } catch (e) { return false; } };
+    var done = function (x) { ok(x ? '&#10004; Copié : collez-le (Ctrl+V) dans le support ou l\'email à l\'agence.' : 'Copie impossible : sélectionnez le plan ci-dessous et copiez-le.'); };
+    try {
+      if (rich && window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) { navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([r.html], { type: 'text/html' }), 'text/plain': new Blob([r.text], { type: 'text/plain' }) })]).then(function () { done(true); }, function () { done(sel()); }); return; }
+      if (!rich && navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(r.text).then(function () { done(true); }, function () { done(sel()); }); return; }
+    } catch (e) {}
+    done(sel());
+  }
+  function bindVol() {
+    var ta = $('vRaw');
+    ta.oninput = function () { VOL.raw = ta.value; };
+    ta.onpaste = function () { setTimeout(function () { VOL.raw = ta.value; volGo(); }, 60); };
+    $('vGo').onclick = function () { VOL.raw = ta.value; volGo(); };
+    $('vClr').onclick = function () { VOL.raw = ''; VOL.res = null; render(); };
+    $('vFr').onclick = function () { VOL.lang = 'fr'; store.set('gp_vlang', 'fr'); if (VOL.res) volGo(); else render(); };
+    $('vEn').onclick = function () { VOL.lang = 'en'; store.set('gp_vlang', 'en'); if (VOL.res) volGo(); else render(); };
+    if ($('vCp')) $('vCp').onclick = function () { volCopy(true); };
+    if ($('vCt')) $('vCt').onclick = function () { volCopy(false); };
   }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
   function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } S.view = v; }); }
