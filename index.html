@@ -2307,7 +2307,26 @@ var FLYN = window.FlynEngine;
     if (!out.segs.length) vTkt(txt, lines, out);
     return out;
   }
-  var VCS = { O: ['Valide (non utilisé)', 'Open (not used yet)'], F: ['Utilisé (vol effectué)', 'Flown (used)'], V: ['Annulé', 'Void'], R: ['Remboursé', 'Refunded'], E: ['Échangé', 'Exchanged'], A: ['En contrôle aéroport', 'Airport control'], C: ['Enregistré', 'Checked in'], L: ['Embarqué', 'Boarded'], S: ['Suspendu', 'Suspended'], P: ['Imprimé', 'Printed'], X: ['Imprimé', 'Printed'], I: ['Irrégularité', 'Irregular operation'], Z: ['Statut inconnu', 'Unknown'] };
+  var VCS = { // statut du coupon (billet électronique Amadeus) : [libellé FR, libellé EN, couleur, explication FR, explication EN]
+    O: ['OPEN', 'OPEN', '#13703b', 'billet valide, coupon non utilisé : le passager peut voyager sur ce vol', 'valid ticket, coupon not used yet: the passenger can travel on this flight'],
+    A: ['AIRPORT CONTROL', 'AIRPORT CONTROL', '#b85a00', 'coupon sous contrôle de la compagnie (aéroport) : le billet ne peut pas être modifié ni remboursé tant que la compagnie ne l\'a pas rendu', 'coupon under airline (airport) control: the ticket cannot be changed or refunded until the airline releases it'],
+    C: ['ENREGISTRÉ', 'CHECKED IN', '#1b4fa6', 'le passager est enregistré sur ce vol', 'the passenger is checked in on this flight'],
+    L: ['EMBARQUÉ', 'BOARDED', '#1b4fa6', 'le passager a embarqué (coupon levé)', 'the passenger has boarded (coupon lifted)'],
+    B: ['EMBARQUÉ', 'BOARDED', '#1b4fa6', 'le passager a embarqué', 'the passenger has boarded'],
+    F: ['UTILISÉ', 'FLOWN', '#5b6576', 'vol effectué, coupon consommé', 'flight flown, coupon used'],
+    R: ['REMBOURSÉ', 'REFUNDED', '#b3261e', 'coupon remboursé : il n\'est plus valable pour voyager', 'coupon refunded: no longer valid for travel'],
+    E: ['ÉCHANGÉ', 'EXCHANGED', '#b3261e', 'coupon échangé (billet réémis) : utiliser le nouveau billet', 'coupon exchanged (ticket reissued): use the new ticket'],
+    V: ['ANNULÉ (VOID)', 'VOID', '#b3261e', 'billet annulé : il n\'est pas valable pour voyager', 'ticket voided: not valid for travel'],
+    S: ['SUSPENDU', 'SUSPENDED', '#b3261e', 'coupon bloqué par la compagnie : contacter la compagnie avant tout voyage ou modification', 'coupon blocked by the airline: contact the airline before travel or any change'],
+    I: ['IRRÉGULARITÉ', 'IRREGULAR OPERATION', '#b85a00', 'vol perturbé (annulation, retard, déroutement) : coupon repris par la compagnie', 'disrupted flight (cancellation, delay, diversion): coupon taken over by the airline'],
+    P: ['IMPRIMÉ', 'PRINTED', '#5b6576', 'coupon converti en billet papier', 'coupon converted to a paper ticket'],
+    X: ['IMPRIMÉ / ÉCHANGÉ', 'PRINT EXCHANGE', '#5b6576', 'coupon imprimé pour échange', 'coupon printed for exchange'],
+    G: ['ÉCHANGÉ (FIM)', 'EXCHANGED (FIM)', '#b85a00', 'coupon échangé contre un FIM (vol pris sur une autre compagnie)', 'coupon exchanged for a FIM (flight interruption manifest)'],
+    N: ['NOTIFICATION', 'NOTIFICATION', '#5b6576', 'coupon en notification', 'coupon notification'],
+    U: ['INDISPONIBLE', 'UNAVAILABLE', '#b3261e', 'coupon non utilisable', 'coupon unavailable'],
+    Z: ['CLÔTURÉ', 'CLOSED', '#5b6576', 'coupon clôturé', 'coupon closed']
+  };
+  function vCs(c, en) { var x = VCS[c]; return x ? { t: x[en ? 1 : 0], col: x[2], ex: x[en ? 4 : 3] } : { t: c, col: '#5b6576', ex: '' }; }
   function vTkt(txt, lines, out) {
     var mt = /\bTKT-?\s*(\d{3})-?(\d{10})\b/.exec(txt); if (mt) out.tkt = mt[1] + '-' + mt[2];
     var ml = /\bLOC-\s*([A-Z0-9]{6})\b/.exec(txt); if (ml && !out.pnr) out.pnr = ml[1];
@@ -2324,7 +2343,7 @@ var FLYN = window.FlynEngine;
         if ((x = /^(\d{2}[A-Z]{3})(\d{4})?$/.exec(tk[k] || ''))) { c.dm = x[1]; c.tm = x[2] || ''; k++; }
         if (/^[A-Z]{2}$/.test(tk[k] || '')) c.st = tk[k++];
         for (; k < tk.length; k++) {
-          if (/^[OFVREACLSPXIZ]$/.test(tk[k]) && !c.cs) c.cs = tk[k];
+          if (/^[A-Z]$/.test(tk[k]) && !c.cs) c.cs = tk[k];
           else if (/^(\d{1,2}(PC|P|K|KG)|NIL|\d{1,3}L?B)$/.test(tk[k])) c.bag = tk[k];
         }
         cps.push(c); return;
@@ -2352,8 +2371,14 @@ var FLYN = window.FlynEngine;
       T.push((en ? 'Passenger(s)' : 'Passager(s)') + ' : ' + px.join(', '));
       H.push('<p style="margin:0 0 10px"><b>' + (en ? 'Passenger(s)' : 'Passager(s)') + ' :</b> ' + esc(px.join(', ')) + '</p>');
     }
+    var csl = segs.filter(function (s) { return s.cs; });
+    if (csl.length) {
+      var sm = csl.map(function (s) { return (en ? 'Coupon ' : 'Coupon ') + s.n + ' ' + s.from + '-' + s.to + ' : ' + vCs(s.cs, en).t; });
+      T.push((en ? 'Ticket status' : 'Statut du billet') + ' : ' + sm.join(' / '));
+      H.push('<p style="margin:0 0 10px"><b>' + (en ? 'Ticket status' : 'Statut du billet') + ' :</b> ' + csl.map(function (s) { var c = vCs(s.cs, en); return 'coupon ' + s.n + ' <b style="color:' + c.col + '">' + esc(c.t) + '</b>'; }).join(' &nbsp;·&nbsp; ') + '</p>');
+    }
     segs.forEach(function (s, i) {
-      var aln = VAL[s.al] ? VAL[s.al] + ' (' + s.al + ' ' + s.fl + ')' : s.al + ' ' + s.fl, st = VST[s.st] ? VST[s.st][en ? 1 : 0] : s.st, bad = /^(UN|UC|NO|HX|XX|WK)$/.test(s.st), cab = VCL[s.cl] || (en ? 'Economy' : 'Économie');
+      var aln = VAL[s.al] ? VAL[s.al] + ' (' + s.al + ' ' + s.fl + ')' : s.al + ' ' + s.fl, st = VST[s.st] ? VST[s.st][en ? 1 : 0] : s.st, bad = /^(UN|UC|NO|HX|XX|WK)$/.test(s.st) || /^[RVSEU]$/.test(s.cs || ''), cab = VCL[s.cl] || (en ? 'Economy' : 'Économie');
       if (en && VCL[s.cl]) cab = { 'Première': 'First', 'Affaires': 'Business', 'Premium Économie': 'Premium Economy' }[VCL[s.cl]] || cab;
       var nd = s.ad && s.d && s.ad.getTime() !== s.d.getTime();
       var tdx = s.td ? ' — Terminal ' + s.td : '', tax = s.ta ? ' — Terminal ' + s.ta : '', who = s.op ? vCap(s.op) : '', nts = [];
@@ -2368,17 +2393,18 @@ var FLYN = window.FlynEngine;
       T.push('  ' + (en ? 'Departure' : 'Départ') + ' : ' + s.dep + ' — ' + vApt(s.from, en) + tdx);
       T.push('  ' + (en ? 'Arrival' : 'Arrivée') + ' : ' + (s.arr ? s.arr + (nd ? ' (' + vDay(s.ad, en) + ')' : '') + ' — ' : '') + vApt(s.to, en) + tax);
       var inf = []; if (s.bag) inf.push((en ? 'Baggage: ' : 'Bagages : ') + vBag(s.bag, en));
-      if (s.cs && VCS[s.cs]) inf.push((en ? 'Ticket coupon: ' : 'Coupon du billet : ') + VCS[s.cs][en ? 1 : 0]);
+      var csx = s.cs ? vCs(s.cs, en) : null;
+      if (csx) T.push('  ' + (en ? 'TICKET STATUS' : 'STATUT DU BILLET') + ' : ' + csx.t + ' (' + s.cs + ')' + (csx.ex ? ' — ' + csx.ex : ''));
       inf.forEach(function (x) { T.push('  • ' + x); });
       nts.forEach(function (x) { T.push('  ⚠ ' + x); });
       T.push('  ' + (en ? 'Cabin' : 'Cabine') + ' : ' + cab + ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : ''));
-      T.push('  ' + (en ? 'Status' : 'Statut') + ' : ' + st);
+      T.push('  ' + (s.tkt ? (en ? 'Reservation' : 'Réservation') : (en ? 'Status' : 'Statut')) + ' : ' + (s.tkt && s.st === 'HK' ? (en ? 'Confirmed (OK)' : 'Confirmée (OK)') : st));
       H.push('<div style="border:1px solid ' + (bad ? '#f1b8b5' : '#e3e8f0') + ';background:' + (bad ? '#fff4f3' : '#f7f9fc') + ';border-radius:8px;padding:10px 12px;margin:0 0 8px">' +
         '<div style="font-weight:bold;font-size:15px;margin-bottom:4px">' + kind + (i + 1) + ' · ' + esc(vCity(s.from)) + ' &#8594; ' + esc(vCity(s.to)) + '</div>' +
         '<div style="color:#5b6576;margin-bottom:6px">' + esc(vDay(s.d, en)) + ' · ' + esc(aln) + '</div>' +
         '<table style="border-collapse:collapse;font-size:14px"><tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Departure' : 'Départ') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + s.dep + '</td><td>' + esc(vApt(s.from, en) + tdx) + '</td></tr>' +
         '<tr><td style="padding:2px 10px 2px 0;color:#5b6576">' + (en ? 'Arrival' : 'Arrivée') + '</td><td style="padding:2px 10px 2px 0;font-weight:bold;font-size:16px">' + (s.arr || '') + '</td><td>' + esc(vApt(s.to, en) + tax) + (nd ? ' <b style="color:#b85a00">(' + esc(vDay(s.ad, en)) + ')</b>' : '') + '</td></tr></table>' +
-        '<div style="margin-top:6px;font-size:13px;color:#5b6576">' + (en ? 'Cabin' : 'Cabine') + ' : ' + esc(cab) + (s.cl ? ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' : '') + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : '') + ' · ' + (en ? 'Status' : 'Statut') + ' : <b style="color:' + (bad ? '#b3261e' : '#13703b') + '">' + esc(st) + '</b></div>' + inf.map(function (x) { return '<div style="margin-top:4px;font-size:13px;color:#1d2330">&#8226; ' + esc(x) + '</div>'; }).join('') + nts.map(function (x) { return '<div style="margin-top:5px;font-size:13px;color:#b85a00;font-weight:bold">&#9888; ' + esc(x) + '</div>'; }).join('') + '</div>');
+        '<div style="margin-top:6px;font-size:13px;color:#5b6576">' + (en ? 'Cabin' : 'Cabine') + ' : ' + esc(cab) + (s.cl ? ' (' + (en ? 'class' : 'classe') + ' ' + s.cl + ')' : '') + (s.nb ? ' · ' + s.nb + ' ' + (en ? 'seat(s)' : 'place(s)') : '') + ' · ' + (en ? 'Status' : 'Statut') + ' : <b style="color:' + (bad ? '#b3261e' : '#13703b') + '">' + esc(st) + '</b></div>' + (s.cs ? (function () { var c = vCs(s.cs, en); return '<div style="margin-top:6px;padding:6px 9px;border-radius:6px;background:' + c.col + '14;border-left:4px solid ' + c.col + ';font-size:13px"><b style="color:' + c.col + '">' + (en ? 'Ticket status' : 'Statut du billet') + ' : ' + esc(c.t) + ' (' + esc(s.cs) + ')</b>' + (c.ex ? '<br><span style="color:#1d2330">' + esc(c.ex) + '</span>' : '') + '</div>'; })() : '') + inf.map(function (x) { return '<div style="margin-top:4px;font-size:13px;color:#1d2330">&#8226; ' + esc(x) + '</div>'; }).join('') + nts.map(function (x) { return '<div style="margin-top:5px;font-size:13px;color:#b85a00;font-weight:bold">&#9888; ' + esc(x) + '</div>'; }).join('') + '</div>');
       var nx = segs[i + 1];
       if (nx && nx.from === s.to && s.ad && nx.d) {
         var lay = Math.round((nx.d.getTime() + vMin(nx.dep) * 60000 - (s.ad.getTime() + vMin(s.arr) * 60000)) / 60000);
