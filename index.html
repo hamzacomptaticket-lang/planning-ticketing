@@ -2330,7 +2330,7 @@ var FLYN = window.FlynEngine;
   function vTkt(txt, lines, out) {
     var mt = /\bTKT-?\s*(\d{3})-?(\d{10})\b/.exec(txt); if (mt) out.tkt = mt[1] + '-' + mt[2];
     var ml = /\bLOC-\s*([A-Z0-9]{6})\b/.exec(txt); if (ml && !out.pnr) out.pnr = ml[1];
-    var mi = /\bDOI-\s*(\d{2}[A-Z]{3}\d{2})\b/.exec(txt); if (mi) out.ref = vDate(mi[1]) || out.ref;
+    var mi = /\bDOI-\s*(\d{2}[A-Z]{3}\d{2})\b/.exec(txt); if (mi) { out.ref = vDate(mi[1]) || out.ref; out.doi = vDate(mi[1]); } var mp = /\bPOI-\s*([A-Z]{3})\b/.exec(txt); if (mp) out.poi = mp[1];
     if (!out.pax.length) lines.forEach(function (l) { var m = /^\s*\d+\.([A-Z][A-Z' -]*?)\/([A-Z][A-Z' -]*?)(?:\s+(MR|MRS|MS|MISS|MSTR|DR))?(?:\s{2,}(CHD|INF|ADT|CNN|YTH)\b|\s*$|\s{2,})/.exec(l); if (m) out.pax.push({ last: m[1].trim(), first: m[2].trim(), t: m[3] || (m[4] && m[4] !== 'ADT' ? (m[4] === 'CNN' ? 'CHD' : m[4]) : '') }); });
     var cps = [], dest = '';
     lines.forEach(function (l) {
@@ -2363,7 +2363,7 @@ var FLYN = window.FlynEngine;
   function vDur(m, en) { var h = Math.floor(m / 60), mm = m % 60; return h + ' h ' + (mm < 10 ? '0' : '') + mm; }
   function vBuild(p, en) { // → { text, html }
     var T = [], H = [], segs = p.segs.filter(function (s) { return !s.arnk; });
-    var tt = en ? 'FLIGHT ITINERARY' : 'PLAN DE VOL';
+    var tt = p.tkt ? (en ? 'E-TICKET' : 'BILLET ÉLECTRONIQUE') : (en ? 'FLIGHT ITINERARY' : 'PLAN DE VOL');
     T.push(tt + (p.pnr ? ' — ' + (en ? 'Booking ref.' : 'Réservation') + ' ' + p.pnr : '') + (p.tkt ? ' — ' + (en ? 'Ticket' : 'Billet') + ' ' + p.tkt : ''));
     H.push('<div style="font-family:Arial,sans-serif;font-size:14px;color:#1d2330;max-width:640px"><div style="background:#0f1d33;color:#fff;padding:10px 14px;border-radius:8px 8px 0 0;font-weight:bold;font-size:15px">&#9992; ' + esc(tt) + (p.pnr ? ' &nbsp;·&nbsp; ' + (en ? 'Booking ref.' : 'Réservation') + ' <span style="letter-spacing:1px">' + esc(p.pnr) + '</span>' : '') + (p.tkt ? ' &nbsp;·&nbsp; ' + (en ? 'Ticket' : 'Billet') + ' ' + esc(p.tkt) : '') + '</div><div style="border:1px solid #dfe5ee;border-top:0;border-radius:0 0 8px 8px;padding:12px 14px">');
     if (p.pax.length) {
@@ -2371,6 +2371,7 @@ var FLYN = window.FlynEngine;
       T.push((en ? 'Passenger(s)' : 'Passager(s)') + ' : ' + px.join(', '));
       H.push('<p style="margin:0 0 10px"><b>' + (en ? 'Passenger(s)' : 'Passager(s)') + ' :</b> ' + esc(px.join(', ')) + '</p>');
     }
+    if (p.tkt && (p.doi || p.poi)) { var iss = (en ? 'Issued' : 'Émis') + (p.doi ? (en ? ' on ' : ' le ') + vDay(p.doi, en) : '') + (p.poi ? (en ? ' in ' : ' à ') + vCity(p.poi) + ' (' + p.poi + ')' : ''); T.push(iss); H.push('<p style="margin:0 0 10px"><b>' + (en ? 'Issue' : 'Émission') + ' :</b> ' + esc(iss) + '</p>'); }
     var csl = segs.filter(function (s) { return s.cs; });
     if (csl.length) {
       var sm = csl.map(function (s) { return (en ? 'Coupon ' : 'Coupon ') + s.n + ' ' + s.from + '-' + s.to + ' : ' + vCs(s.cs, en).t; });
@@ -2386,7 +2387,7 @@ var FLYN = window.FlynEngine;
       else if (s.bus) nts.push(en ? 'Bus transfer' + (who ? ' operated by ' + who : '') : 'Trajet en BUS' + (who ? ' opéré par ' + who : ''));
       else if (who) nts.push((en ? 'Operated by ' : 'Opéré par ') + who);
       if (s.online) nts.push(en ? 'No check-in at the station: online check-in only' : 'Pas d\'enregistrement sur place : enregistrement EN LIGNE uniquement');
-      var kind = s.train ? 'Train ' : s.bus ? 'Bus ' : (en ? 'Flight ' : 'Vol ');
+      var kind = s.tkt ? 'Coupon ' : s.train ? 'Train ' : s.bus ? 'Bus ' : (en ? 'Flight ' : 'Vol ');
       T.push('');
       T.push(kind + (i + 1) + ' : ' + vCity(s.from) + ' → ' + vCity(s.to) + ' — ' + aln);
       T.push('  ' + (en ? 'Date' : 'Date') + ' : ' + vDay(s.d, en));
@@ -2417,7 +2418,7 @@ var FLYN = window.FlynEngine;
     return { text: T.join('\n'), html: H.join(''), n: segs.length };
   }
   function volHtml() {
-    var r = VOL.res, h = '<div class="card"><h2>&#9992;&#65039; Traduire un plan de vol Amadeus</h2><p class="hint">Collez l\'affichage Amadeus : le PNR (en-tête RP/…), seulement les lignes de vol, ou l\'affichage du billet (TKT-…). L\'outil le traduit en itinéraire lisible pour l\'agence : villes, aéroports, compagnie, dates complètes, horaires, correspondances, statut.</p>' +
+    var r = VOL.res, h = '<div class="card"><h2>&#9992;&#65039; Traduire un plan de vol ou un billet Amadeus</h2><p class="hint">Collez l\'affichage Amadeus : le PNR (en-tête RP/…), seulement les lignes de vol, ou l\'affichage du billet (TKT-…). L\'outil le traduit en itinéraire lisible pour l\'agence : villes, aéroports, compagnie, dates complètes, horaires, correspondances, statut.</p>' +
       '<textarea id="vRaw" class="mlraw" rows="7" spellcheck="false" placeholder="Collez ici (Ctrl+V)…">' + esc(VOL.raw) + '</textarea>' +
       '<div class="mlbar"><button class="pri" id="vGo">&#9992;&#65039; Traduire</button><button id="vClr">Effacer</button><span class="vlang"><button id="vFr"' + (VOL.lang === 'fr' ? ' class="on"' : '') + '>Français</button><button id="vEn"' + (VOL.lang === 'en' ? ' class="on"' : '') + '>English</button></span></div></div>';
     if (r) {
