@@ -203,6 +203,13 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
 .au-act .sp { flex: 1; }
 .au-dirty { color: #9a5b00; font-weight: 600; font-size: 13px; }
 .au-go { background: #2f9e5b; border-color: #2f9e5b; color: #fff; font-weight: 700; padding: 10px 18px; border-radius: 22px; }
+
+.qzc { border: 1px solid rgba(127,127,127,.25); border-radius: 12px; padding: 10px 12px; margin: 10px 0; } .qzch { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin-bottom: 6px; }
+.qzt { overflow-x: auto; } .qzt table { width: 100%; border-collapse: collapse; font-size: 13px; } .qzt th, .qzt td { text-align: left; padding: 6px 8px; border-bottom: 1px solid rgba(127,127,127,.18); white-space: nowrap; } .qzt th { font-size: 12px; opacity: .7; font-weight: 600; }
+.qzp { display: inline-block; font-size: 11px; padding: 1px 7px; margin: 1px 3px 1px 0; border-radius: 9px; background: rgba(127,127,127,.14); }
+.qzf { display: flex; gap: 10px; flex-wrap: wrap; } .qzf label, .qfw { display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1; min-width: 160px; margin: 6px 0; } .qfw textarea { width: 100%; box-sizing: border-box; }
+.qfa { display: flex; gap: 8px; align-items: center; margin: 5px 0; } .qfa input[type=radio] { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; } .qfa input[type=text] { flex: 1; }
+#qfS { margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -292,12 +299,12 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
     if (v.waiting) h += '<div class="msg info">' + v.waiting + ' changement(s) en ligne pas encore récupéré(s) par l\'application principale (elle les prend automatiquement dès qu\'elle est ouverte).</div>';
     var tbn = function (t, k, ic, lb, ex) { return '<button data-t="' + t + '" class="' + k + (S.tab === t ? ' on' : '') + '"><i>' + ic + '</i>' + lb + (ex || '') + '</button>'; };
     h += '<div class="tabs">' + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length ? '<span class="n">' + pend.length + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
-      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
-    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else h += hisHtml();
+      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
+    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else h += hisHtml();
     app.innerHTML = h + (S.tab === 'msg' ? '' : foot());
     var tb = app.querySelectorAll('[data-t]'); for (var i = 0; i < tb.length; i++) tb[i].onclick = function () { if (nCh() && this.getAttribute('data-t') !== 'plan' && !confirm('Des cases modifiées ne sont pas enregistrées. Continuer quand même ?')) return; S.tab = this.getAttribute('data-t'); S.msg = ''; render(); };
     $('rf').onclick = function () { if (nCh() && !confirm('Abandonner les cases non enregistrées ?')) return; S.ch = {}; S.msg = ''; load(); };
-    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') bindReq(); else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage();
+    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') bindReq(); else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm();
     kbBadge();
     updSave();
   }
@@ -560,6 +567,74 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
   }
   function keepScroll(fn) { var g = $('gw'), l = g ? g.scrollLeft : 0, t = g ? g.scrollTop : 0, y = window.scrollY; fn(); g = $('gw'); if (g) { g.scrollLeft = l; g.scrollTop = t; } window.scrollTo(0, y); }
   function flash(t) { S.msg = esc(t); S.cls = 'info'; keepScroll(render); setTimeout(function () { if (S.msg === esc(t)) { S.msg = ''; keepScroll(render); } }, 2500); }
+
+  // ---------- Tests de niveau (responsables) ----------
+  var QZTH = { amadeus: 'Amadeus', tarifs: 'Billetterie / tarifs', client: 'Service client', procedures: 'Procédures internes' };
+  var QZST = { a_faire: ['À faire', '#a86a00'], reussi: ['Réussi', '#13703b'], bloque: ['Bloqué', '#c62828'], annule: ['Annulé', '#777'] };
+  function qzmLoad() {
+    S.qzBusy = true;
+    return rpc('gp_mgr_quiz', { p_mgr: S.mgr, p_pin: S.pin }).then(function (r) { if (r && r.error) throw new Error(r.error); S.qzm = r; S.qzBusy = false; if (S.tab === 'qz') keepScroll(render); })
+      .catch(function (e) { S.qzBusy = false; S.qzm = { err: e.message }; if (S.tab === 'qz') render(); });
+  }
+  function qzmHtml() {
+    var d = S.qzm, h = '';
+    if (!d) { if (!S.qzBusy) qzmLoad(); return '<div class="card"><p class="hint">Chargement des tests…</p></div>'; }
+    if (d.err) return '<div class="card"><div class="msg err">' + esc(d.err) + '</div><button id="qzmRe">Réessayer</button></div>';
+    var camps = {}; d.camps.forEach(function (c) { camps[c.id] = c; });
+    var by = {}; d.asg.forEach(function (a) { (by[a.camp] = by[a.camp] || []).push(a); });
+    var ids = Object.keys(by).sort(function (a, b) { return b - a; });
+    h += '<div class="card"><h2>&#128221; Tests de niveau — mon équipe</h2><p class="hint">Les tests sont lancés depuis l\'application du PC. Un agent qui n\'a pas réussi son test n\'a accès qu\'au test et à son planning. Après ' + '3 échecs il est bloqué : vous pouvez le débloquer ici (il repart avec de nouveaux essais).</p>';
+    if (!ids.length) h += '<p class="hint"><i>Aucun test pour votre équipe pour le moment.</i></p>';
+    ids.forEach(function (id) {
+      var c = camps[id] || { title: 'Test', themes: [] }, L = by[id], ok = L.filter(function (a) { return a.status === 'reussi'; }).length;
+      h += '<div class="qzc"><div class="qzch"><b>' + esc(c.title) + '</b><span class="hint">' + (c.kind === 'periodique' ? 'Périodique' + (c.repeat ? ' · tous les ' + c.repeat + ' mois' : '') : 'Niveau') + ' · ' + (c.at ? new Date(c.at).toLocaleDateString('fr-FR') : '') + ' · seuil ' + c.pass + ' % · ' + ok + '/' + L.length + ' réussi(s)' + (c.active ? '' : ' · terminé') + '</span></div>';
+      h += '<div class="qzt"><table><tr><th>Agent</th><th>Statut</th><th>Essais</th><th>Meilleur</th><th>Dernier</th><th>Par thème (dernier essai)</th><th></th></tr>';
+      L.forEach(function (a) {
+        var s = QZST[a.status] || [a.status, '#777'], th = '';
+        Object.keys(a.themes || {}).forEach(function (k) { var g = a.themes[k]; th += '<span class="qzp">' + esc(QZTH[k] || k) + ' ' + g[0] + '/' + g[1] + '</span>'; });
+        h += '<tr><td>' + esc(a.name || a.agent) + '</td><td><b style="color:' + s[1] + '">' + s[0] + '</b></td><td>' + a.tries + '/' + c.max_try + '</td><td>' + (a.best == null ? '—' : a.best + ' %') + '</td><td>' + (a.last == null ? '—' : a.last + ' %') + '</td><td>' + (th || '—') + '</td><td>' +
+          (a.status === 'bloque' ? '<button class="pri" data-qzu="' + a.id + '">Débloquer</button>' : (a.unlocked_by ? '<small class="hint">débloqué par ' + esc(a.unlocked_by) + '</small>' : '')) + '</td></tr>';
+      });
+      h += '</table></div></div>';
+    });
+    h += '</div>';
+    var cnt = {}; d.questions.forEach(function (q) { if (q.active) cnt[q.theme] = (cnt[q.theme] || 0) + 1; });
+    var f = S.qzf || (S.qzf = { theme: 'amadeus', level: 'debutant', q: '', a: ['', '', '', ''], ok: 0 });
+    h += '<div class="card"><h2>&#10133; Proposer une question</h2><p class="hint">Banque actuelle : ' + Object.keys(QZTH).map(function (k) { return esc(QZTH[k]) + ' <b>' + (cnt[k] || 0) + '</b>'; }).join(' · ') + '. Les nouvelles questions sont utilisées dans les prochains essais.</p>' +
+      '<div class="qzf"><label>Thème<select id="qfT">' + Object.keys(QZTH).map(function (k) { return '<option value="' + k + '"' + (f.theme === k ? ' selected' : '') + '>' + esc(QZTH[k]) + '</option>'; }).join('') + '</select></label>' +
+      '<label>Niveau<select id="qfL">' + [['debutant', 'Débutant'], ['intermediaire', 'Intermédiaire'], ['avance', 'Avancé']].map(function (x) { return '<option value="' + x[0] + '"' + (f.level === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select></label></div>' +
+      '<label class="qfw">Question<textarea id="qfQ" rows="2">' + esc(f.q) + '</textarea></label><p class="hint">Réponses — cochez la bonne :</p>';
+    f.a.forEach(function (x, i) { h += '<div class="qfa"><input type="radio" name="qfOk" value="' + i + '"' + (f.ok === i ? ' checked' : '') + '><input type="text" data-qa="' + i + '" value="' + esc(x) + '" placeholder="Réponse ' + (i + 1) + '"></div>'; });
+    h += '<button class="pri" id="qfS">Ajouter la question</button></div>';
+    return h;
+  }
+  function bindQzm() {
+    if ($('qzmRe')) $('qzmRe').onclick = function () { S.qzm = null; render(); };
+    var u = document.querySelectorAll('[data-qzu]');
+    for (var i = 0; i < u.length; i++) u[i].onclick = function () {
+      var id = +this.getAttribute('data-qzu'), b = this; b.disabled = true; b.textContent = '…';
+      rpc('gp_mgr_quiz_asg', { p_mgr: S.mgr, p_pin: S.pin, p_id: id, p_action: 'debloquer' }).then(function (r) { if (r && r.error) throw new Error(r.error); flash('Agent débloqué : il peut repasser le test.'); return qzmLoad(); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Débloquer'; flash('Erreur : ' + e.message); });
+    };
+    if (!$('qfS')) return;
+    var f = S.qzf, keep = function () {
+      f.theme = $('qfT').value; f.level = $('qfL').value; f.q = $('qfQ').value;
+      var ins = document.querySelectorAll('[data-qa]'); for (var j = 0; j < ins.length; j++) f.a[+ins[j].getAttribute('data-qa')] = ins[j].value;
+      var r = document.querySelector('input[name="qfOk"]:checked'); f.ok = r ? +r.value : 0;
+    };
+    ['qfT', 'qfL', 'qfQ'].forEach(function (k) { $(k).oninput = keep; $(k).onchange = keep; });
+    var ins = document.querySelectorAll('.qfa input'); for (var j = 0; j < ins.length; j++) { ins[j].oninput = keep; ins[j].onchange = keep; }
+    $('qfS').onclick = function () {
+      keep();
+      var a = f.a.map(function (x) { return x.trim(); });
+      if (!f.q.trim() || a.some(function (x) { return !x; })) { flash('Écrivez la question et les 4 réponses.'); return; }
+      var b = this; b.disabled = true;
+      rpc('gp_mgr_quiz_q', { p_mgr: S.mgr, p_pin: S.pin, p: { theme: f.theme, level: f.level, q: f.q.trim(), a: a, ok: f.ok } }).then(function (r) {
+        if (r && r.error) throw new Error(r.error);
+        S.qzf = { theme: f.theme, level: f.level, q: '', a: ['', '', '', ''], ok: 0 }; flash('Question ajoutée à la banque.'); return qzmLoad();
+      }).catch(function (e) { b.disabled = false; flash('Erreur : ' + e.message); });
+    };
+  }
   function updSave() { var n = nCh(); $('sv').className = n && S.v ? 'on' : ''; $('svT').textContent = n + ' case(s) modifiée(s) — pas encore enregistrée(s)'; }
   $('svNo').onclick = function () { S.ch = {}; keepScroll(render); };
   $('svGo').onclick = function () {
