@@ -306,10 +306,10 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
   function requested(k) { return S.view.requests.some(function (r) { return (r.status === 'attente' || r.status === 'acceptee') && r.days.indexOf(k) >= 0; }); }
   function isS3(c) { return /^\s*shift\s*3\s*$/i.test(String(c || '')); }
   function possible(d) {
-    if (!d || S.view.norecup || d.day < today() || d.locked || !d.code) return false;
+    if (!d || d.day < today() || d.locked || !d.code) return false;
     var c = codeOf(d.code); if (!c || c.type !== 'travail') return false;
     if (isS3(d.code)) return false;
-    return d.n > S.view.threshold && !requested(d.day);
+    return (S.view.norecup || d.n > S.view.threshold) && !requested(d.day);
   }
   function plan() {
     var v = S.view, out = { days: [], bad: [], reprise: '' }, i = 0;
@@ -393,7 +393,7 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
       bindTabs(); CH.mount($('gcHost')); badge();
       return;
     }
-    h += '<div class="card"><h2>' + (isR ? 'Demander une récupération' : 'Mon planning') + '</h2><p class="hint">' + (isR ? (v.norecup ? 'Les demandes de récupération ne se font pas en ligne pour votre équipe.' : 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération (plus de ' + v.threshold + ' personnes en Shift 1 / Shift 3 ce jour-là). Pas de récupération les jours où vous êtes en Shift 3.') : 'Votre planning du mois. Une erreur ou un souhait ? Utilisez les boutons <b>Signaler une anomalie</b> ou <b>Proposer un changement</b> (ou touchez un jour). Pour une récupération, ouvrez l\'onglet <b>Récup</b>.') + '</p>';
+    h += '<div class="card"><h2>' + (isR ? 'Demander une récupération' : 'Mon planning') + '</h2><p class="hint">' + (isR ? (v.norecup ? 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération. Votre responsable accepte ou refuse la demande.' : 'Touchez un jour en <b style="color:#13703b">vert</b> pour demander une récupération (plus de ' + v.threshold + ' personnes en Shift 1 / Shift 3 ce jour-là). Pas de récupération les jours où vous êtes en Shift 3.') : 'Votre planning du mois. Une erreur ou un souhait ? Utilisez les boutons <b>Signaler une anomalie</b> ou <b>Proposer un changement</b> (ou touchez un jour). Pour une récupération, ouvrez l\'onglet <b>Récup</b>.') + '</p>';
     if (!isR) h += '<div class="rpk rptop"><button type="button" id="rpGenA">&#9888;&#65039; Signaler une anomalie</button><button type="button" id="rpGenC">&#128257; Proposer un changement</button></div>';
     if (v.days.length) {
       // mois du 25 au 25 (comme dans l'application)
@@ -407,7 +407,7 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
       var first = pf; for (var e = 0; e < first.getDay(); e++) h += '<div class="d emp"></div>';
       pd.forEach(function (d, di) {
         var c = d.code ? codeOf(d.code) : null, ok = isR && possible(d), pend = S.view.requests.some(function (r) { return r.status === 'attente' && r.days.indexOf(d.day) >= 0; });
-        var cls = 'd' + (d.day === tk ? ' td' : '') + (ok ? ' ok' : '') + (pend ? ' pend' : '') + (!isR ? ' rp' : '') + (S.sel === d.day || (!isR && S.rp && S.rp.day === d.day) ? ' sel' : ''), st = ok ? '\u2714 Libre' : pend ? 'Attente' : (isR && !v.norecup && c && c.type === 'travail' && d.day >= today() && !d.locked ? (isS3(d.code) ? 'Shift 3' : d.n <= v.threshold ? 'Complet' : '') : '');
+        var cls = 'd' + (d.day === tk ? ' td' : '') + (ok ? ' ok' : '') + (pend ? ' pend' : '') + (!isR ? ' rp' : '') + (S.sel === d.day || (!isR && S.rp && S.rp.day === d.day) ? ' sel' : ''), st = ok ? '\u2714 Libre' : pend ? 'Attente' : (isR && c && c.type === 'travail' && d.day >= today() && !d.locked ? (isS3(d.code) ? 'Shift 3' : !v.norecup && d.n <= v.threshold ? 'Complet' : '') : '');
         h += '<div class="' + cls + '"' + (ok ? ' data-k="' + d.day + '"' : '') + (!isR ? ' data-rp="' + d.day + '"' : '') + '><span class="n">' + fromKey(d.day).getDate() + (di === 0 || fromKey(d.day).getDate() === 1 ? ' <b>' + MC[fromKey(d.day).getMonth()] + '</b>' : '') + '</span>' +
           (d.code ? '<span class="c" style="background:' + (c ? c.color : '#ddd') + ';color:' + txt(c ? c.color : '#dddddd') + '">' + esc(d.code.replace(/^Permanence /, 'P. ').replace(/^Weekend$/, 'Repos')) + '</span>' : '') +
           (st ? '<span class="t">' + st + '</span>' : '') + '</div>';
