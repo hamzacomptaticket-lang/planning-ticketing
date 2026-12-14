@@ -2389,6 +2389,42 @@ var FLYN = window.FlynEngine;
   }
   function vBuild(p, en) { // → { text, html }
     if (p.tkt) return vBuildTkt(p, en);
+    return vBuildShort(p, en);
+  }
+  function vBuildShort(p, en) { // plan de vol (PNR) : version courte, une ligne par vol
+    var segs = p.segs.filter(function (s) { return !s.arnk; }), T = [], H = [], notes = [], addN = function (x) { if (notes.indexOf(x) < 0) notes.push(x); };
+    var px = p.pax.map(function (x) { var t = x.t ? (en ? VTE[x.t] : VTI[x.t]) || x.t : ''; return (t ? t + ' ' : '') + vCap(x.first) + ' ' + x.last; }).join(', ');
+    var tt = en ? 'FLIGHT ITINERARY' : 'PLAN DE VOL';
+    T.push(tt + (p.pnr ? ' — ' + (en ? 'Booking ' : 'Réservation ') + p.pnr : '')); if (px) T.push((en ? 'Passenger(s): ' : 'Passager(s) : ') + px);
+    var th = 'padding:5px 8px;text-align:left;font-size:12px;color:#5b6576;border-bottom:1px solid #dfe5ee', td = 'padding:6px 8px;border-bottom:1px solid #eef1f5;white-space:nowrap';
+    H.push('<div style="font-family:Arial,sans-serif;font-size:14px;color:#1d2330;max-width:720px"><div style="background:#0f1d33;color:#fff;padding:9px 12px;border-radius:8px 8px 0 0;font-weight:bold">&#9992; ' + tt + (p.pnr ? ' &nbsp;·&nbsp; ' + (en ? 'Booking ' : 'Réservation ') + esc(p.pnr) : '') + '</div><div style="border:1px solid #dfe5ee;border-top:0;border-radius:0 0 8px 8px;padding:10px 12px">');
+    if (px) H.push('<div style="margin-bottom:8px"><b>' + esc(px) + '</b></div>');
+    H.push('<table style="border-collapse:collapse;width:100%"><tr><th style="' + th + '">#</th><th style="' + th + '">' + (en ? 'Route' : 'Trajet') + '</th><th style="' + th + '">' + (en ? 'Flight' : 'Vol') + '</th><th style="' + th + '">Date</th><th style="' + th + '">' + (en ? 'Dep.' : 'Départ') + '</th><th style="' + th + '">' + (en ? 'Arr.' : 'Arrivée') + '</th><th style="' + th + '">' + (en ? 'Class' : 'Classe') + '</th><th style="' + th + '">' + (en ? 'Status' : 'Statut') + '</th></tr>');
+    segs.forEach(function (s, i) {
+      var st = VST[s.st] ? VST[s.st][en ? 1 : 0].replace(/ \(.*\)$/, '') : s.st, bad = /^(UN|UC|NO|HX|XX|WK)$/.test(s.st);
+      if (s.st === 'TK') addN(en ? 'TK: schedule changed by the airline (confirmed)' : 'TK : horaire modifié par la compagnie (confirmé)');
+      if (s.st === 'UN') addN(en ? 'UN: flight cancelled by the airline' : 'UN : vol annulé par la compagnie');
+      var who = s.op ? vCap(s.op) : '';
+      if (s.train) addN((en ? 'Train journey' : 'Trajet en train') + (who ? (en ? ' operated by ' : ' opéré par ') + who : '')); else if (s.bus) addN((en ? 'Bus' : 'Trajet en bus') + (who ? (en ? ' operated by ' : ' opéré par ') + who : '')); else if (who) addN((en ? 'Operated by ' : 'Opéré par ') + who);
+      if (s.online) addN(en ? 'Train: online check-in only' : 'Train : enregistrement en ligne uniquement');
+      var nd = s.ad && s.d && s.ad.getTime() !== s.d.getTime(), dep = s.dep + (s.td ? ' T' + s.td : ''), arr = (s.arr || '') + (nd ? ' +1' : '') + (s.ta ? ' T' + s.ta : '');
+      var cab = (VCL[s.cl] || (en ? 'Eco' : 'Éco')); if (en && VCL[s.cl]) cab = { 'Première': 'First', 'Affaires': 'Business', 'Premium Économie': 'Premium' }[VCL[s.cl]] || cab; cab = cab.replace('Premium Économie', 'Premium') + ' (' + s.cl + ')';
+      var route = (s.train ? '🚆 ' : s.bus ? '🚌 ' : '') + vCity(s.from) + ' → ' + vCity(s.to), dt = s.d ? vD2(s.d) : '';
+      T.push((i + 1) + '. ' + route + ' | ' + s.al + ' ' + s.fl + ' | ' + dt + ' | ' + dep + ' → ' + arr + ' | ' + cab + ' | ' + st);
+      H.push('<tr' + (bad ? ' style="background:#fff4f3"' : '') + '><td style="' + td + '">' + (i + 1) + '</td><td style="' + td + '"><b>' + esc(route) + '</b></td><td style="' + td + '">' + esc(s.al + ' ' + s.fl) + '</td><td style="' + td + '">' + esc(dt) + '</td><td style="' + td + '"><b>' + esc(dep) + '</b></td><td style="' + td + '"><b>' + esc(arr) + '</b></td><td style="' + td + '">' + esc(cab) + '</td><td style="' + td + ';color:' + (bad ? '#b3261e' : '#13703b') + ';font-weight:bold">' + esc(st) + '</td></tr>');
+      var nx = segs[i + 1];
+      if (nx && nx.from === s.to && s.ad && nx.d && s.arr && nx.dep) {
+        var lay = Math.round((nx.d.getTime() + vMin(nx.dep) * 60000 - (s.ad.getTime() + vMin(s.arr) * 60000)) / 60000);
+        if (lay > 0 && lay < 24 * 60) { var lt = (en ? 'Connection in ' : 'Correspondance à ') + vCity(s.to) + ' : ' + vDur(lay, en); T.push('   ⏱ ' + lt); H.push('<tr><td></td><td colspan="7" style="padding:3px 8px;font-size:12.5px;color:#5b6576;border-bottom:1px solid #eef1f5">&#9201; ' + esc(lt) + '</td></tr>'); }
+      }
+    });
+    H.push('</table>');
+    notes.push(en ? 'Local times; +1 = arrival next day; T = terminal.' : 'Heures locales ; +1 = arrivée le lendemain ; T = terminal.');
+    notes.forEach(function (x) { T.push('* ' + x); });
+    H.push('<div style="margin-top:8px;font-size:12.5px;color:#5b6576">' + notes.map(esc).join('<br>') + '</div></div></div>');
+    return { text: T.join('\n'), html: H.join(''), n: segs.length };
+  }
+  function vBuildOld(p, en) {
     var T = [], H = [], segs = p.segs.filter(function (s) { return !s.arnk; });
     var tt = p.tkt ? (en ? 'E-TICKET' : 'BILLET ÉLECTRONIQUE') : (en ? 'FLIGHT ITINERARY' : 'PLAN DE VOL');
     T.push(tt + (p.pnr ? ' — ' + (en ? 'Booking ref.' : 'Réservation') + ' ' + p.pnr : '') + (p.tkt ? ' — ' + (en ? 'Ticket' : 'Billet') + ' ' + p.tkt : ''));
