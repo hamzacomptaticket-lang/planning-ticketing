@@ -389,7 +389,7 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
       return;
     }
     if (S.tab === 'vol') {
-      h += volSwitch() + (vMode() === 'fmt' ? '<div class="card" id="amzSlot"></div>' : volHtml());
+      h += volSwitch() + (vMode() === 'fmt' ? '<div class="card" id="amzSlot"></div>' + amzFav() : volHtml());
       app.innerHTML = h + foot();
       bindTabs(); bindVolSw(); if (VOL.mode === 'fmt') amzMount(); else bindVol(); badge();
       return;
@@ -2646,7 +2646,22 @@ var FLYN = window.FlynEngine;
       document.head.appendChild(s);
     });
   }
+  var AMZ_BM = "javascript:(function(){if(window.__amzWeb){__amzWeb.toast('Formatter deja actif');return}var B='https://hamzacomptaticket-lang.github.io/planning-ticketing/amadeus/',f=['web.js','core.js','ui.js','content-web.js'],i=0,v=Date.now();(function n(){if(i<f.length){var s=document.createElement('script');s.src=B+f[i++]+'?v='+v;s.onload=n;s.onerror=function(){alert('Formatter Amadeus : chargement bloque sur cette page.')};(document.head||document.documentElement).appendChild(s)}})()})()";
+  function amzFav() {
+    return '<div class="card" style="margin-top:10px"><b>⚡ Directement dans Amadeus (comme l\'extension)</b>' +
+      '<p class="hint" style="line-height:1.8">1. Affichez la barre de favoris de Chrome (Ctrl + Maj + B).<br>' +
+      '2. Glissez ce bouton dans la barre de favoris : <a id="amzFav" href="#" style="display:inline-block;background:#1a56db;color:#fff;padding:5px 12px;border-radius:6px;font-weight:600;text-decoration:none;cursor:grab">📌 Formatter Amadeus</a><br>' +
+      '3. Dans Amadeus, cliquez une fois sur ce favori : le message « Formatter actif » apparaît.<br>' +
+      '4. Sélectionnez le texte à l\'écran (TWD, TRF, tarif…) : le résultat s\'affiche à droite, avec le bouton du formulaire de remboursement.</p>' +
+      '<p class="hint" id="amzFavMsg" style="color:#b45309" hidden>Ne cliquez pas ici : glissez le bouton dans la barre de favoris, puis cliquez dessus dans Amadeus.</p></div>';
+  }
+  function amzFavBind() {
+    var fv = $('amzFav'); if (!fv) return;
+    fv.href = AMZ_BM;
+    fv.onclick = function (e) { e.preventDefault(); var m = $('amzFavMsg'); if (m) m.hidden = false; };
+  }
   function amzMount() {
+    amzFavBind();
     var slot = $('amzSlot'); if (!slot) return;
     if (AMZ.host) { slot.appendChild(AMZ.host); return; }
     slot.innerHTML = '<p class="hint" style="padding:14px">Chargement du formatter…</p>';
