@@ -2709,29 +2709,40 @@ var FLYN = window.FlynEngine;
   }
   var AMZ_BM = "javascript:(function(){if(window.__amzWeb){__amzWeb.toast('Formatter deja actif');return}var B='https://hamzacomptaticket-lang.github.io/planning-ticketing/amadeus/',f=['web.js','core.js','ui.js','content-web.js'],i=0,v=Date.now();(function n(){if(i<f.length){var s=document.createElement('script');s.src=B+f[i++]+'?v='+v;s.onload=n;s.onerror=function(){alert('Formatter Amadeus : chargement bloque sur cette page.')};(document.head||document.documentElement).appendChild(s)}})()})()";
   function amzFav() {
-    return '<div class="card" style="margin-top:10px"><b>⚡ Directement dans Amadeus (comme dans la vidéo)</b>' +
-      '<p class="hint" style="line-height:1.8">À faire une seule fois sur chaque poste :<br>' +
-      '1. Téléchargez l\'extension : <a id="amzExt" href="' + AMZ_BASE + 'amadeus-formatter.zip" download style="display:inline-block;background:#1a56db;color:#fff;padding:5px 12px;border-radius:6px;font-weight:600;text-decoration:none">⬇ Télécharger l\'extension</a><br>' +
-      '2. Ouvrez le fichier téléchargé et faites « Extraire tout » (un dossier <b>amadeus-formatter</b> apparaît).<br>' +
-      '3. Dans Chrome, tapez <b>chrome://extensions</b> dans la barre d\'adresse et activez <b>Mode développeur</b> (en haut à droite).<br>' +
-      '4. Cliquez sur <b>Charger l\'extension non empaquetée</b> et choisissez le dossier <b>amadeus-formatter</b>.<br>' +
-      '5. Rechargez la page Amadeus (F5). Ensuite, sélectionnez un texte (TWD, TRF, tarif…) : le volet s\'ouvre directement sur Amadeus.</p></div>';
+    return '<div class="card" style="margin-top:10px"><b>⚡ Lecture depuis Amadeus</b>' +
+      '<p class="hint" style="line-height:1.8">1. Dans Amadeus, sélectionnez le texte (TWD, TRF, tarif…) et faites <b>Ctrl + C</b>.<br>' +
+      '2. Revenez sur cet onglet : le texte est lu tout seul et le résultat s\'affiche, avec le bouton du formulaire de remboursement.<br>' +
+      'La première fois, Chrome demande l\'autorisation de lire le presse-papiers : cliquez sur <b>Autoriser</b>.</p>' +
+      '<button id="amzRead" class="btn" style="font-weight:600">📋 Lire le texte copié depuis Amadeus</button></div>';
   }
+  function amzClip(force) {
+    if (S.tab !== 'vol' || VOL.mode !== 'fmt' || !AMZ.api || !navigator.clipboard || !navigator.clipboard.readText) return;
+    navigator.clipboard.readText().then(function (t) {
+      t = String(t || '');
+      if (t.length < 12 || (t === AMZ.last && !force)) return;
+      var k = window.AmadeusCore && window.AmadeusCore.kind(t);
+      if (!k || k === 'pnr') return;
+      AMZ.last = t; AMZ.api.setSource(t, {});
+    }, function () {});
+  }
+  window.addEventListener('focus', function () { amzClip(); });
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) amzClip(); });
   function amzFavBind() {
     var fv = $('amzFav'); if (!fv) return;
     fv.href = AMZ_BM;
     fv.onclick = function (e) { e.preventDefault(); var m = $('amzFavMsg'); if (m) m.hidden = false; };
   }
   function amzMount() {
+    if ($('amzRead')) $('amzRead').onclick = function () { amzClip(true); };
     var slot = $('amzSlot'); if (!slot) return;
-    if (AMZ.host) { slot.appendChild(AMZ.host); return; }
+    if (AMZ.host) { slot.appendChild(AMZ.host); amzClip(); return; }
     slot.innerHTML = '<p class="hint" style="padding:14px">Chargement du formatter…</p>';
     if (AMZ.loading) return; AMZ.loading = true;
     (window.AmadeusUI ? Promise.resolve() : amzLoad('web.js').then(function () { return amzLoad('core.js'); }).then(function () { return amzLoad('ui.js'); }))
       .then(function () {
         var host = document.createElement('div'); host.className = 'amzhost';
         AMZ.api = window.AmadeusUI.mount(host.attachShadow({ mode: 'open' }), {});
-        AMZ.host = host; AMZ.loading = false;
+        AMZ.host = host; AMZ.loading = false; setTimeout(amzClip, 50);
         var s2 = $('amzSlot'); if (s2) { s2.innerHTML = ''; s2.appendChild(host); }
       })
       .catch(function (e) {
