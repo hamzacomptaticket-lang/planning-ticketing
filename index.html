@@ -274,6 +274,9 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
 .vprev { margin-top: 10px; overflow-x: auto; }
 .tabs button.k-vo.on > i { background: #dff1fb; }
 @media (min-width: 900px) { .tabs button.k-vo > i { background: #1d8fc4 !important; } }
+.vmode { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; } .vmode button { flex: 1; min-width: 150px; font-weight: 600; } .vmode button.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+.amzhost { display: block; height: 720px; max-height: 88vh; }
+#amzSlot { padding: 0; overflow: hidden; }
 </style>
 </head>
 <body>
@@ -386,9 +389,9 @@ html.dark [style*="background"] [style*="background"], html.dark header *, html.
       return;
     }
     if (S.tab === 'vol') {
-      h += volHtml();
+      h += volSwitch() + (vMode() === 'fmt' ? '<div class="card" id="amzSlot"></div>' : volHtml());
       app.innerHTML = h + foot();
-      bindTabs(); bindVol(); badge();
+      bindTabs(); bindVolSw(); if (VOL.mode === 'fmt') amzMount(); else bindVol(); badge();
       return;
     }
     if (S.tab === 'mail') {
@@ -2627,6 +2630,42 @@ var FLYN = window.FlynEngine;
       if (l <= 0) qzSend(true);
     };
     qzTimer = setInterval(tick, 1000); tick();
+  }
+
+  // ---------- Amadeus Formatter (extension intégrée : tarifs, ACD, remboursement, TQT…) ----------
+  var AMZ = { host: null, api: null, loading: false }, AMZ_BASE = 'https://hamzacomptaticket-lang.github.io/planning-ticketing/amadeus/';
+  function vMode() { if (!VOL.mode) VOL.mode = store.get('gp_vmode') === 'fmt' ? 'fmt' : 'vol'; return VOL.mode; }
+  function volSwitch() {
+    var m = vMode();
+    return '<div class="vmode"><button id="vmVol"' + (m === 'vol' ? ' class="on"' : '') + '>&#9992;&#65039; Plan de vol / billet</button><button id="vmFmt"' + (m === 'fmt' ? ' class="on"' : '') + '>&#128182; Tarifs, ACD, remboursement…</button></div>';
+  }
+  function amzLoad(f) {
+    return new Promise(function (ok, ko) {
+      var s = document.createElement('script'); s.src = AMZ_BASE + f + '?v=12.4';
+      s.onload = function () { ok(); }; s.onerror = function () { ko(new Error(f)); };
+      document.head.appendChild(s);
+    });
+  }
+  function amzMount() {
+    var slot = $('amzSlot'); if (!slot) return;
+    if (AMZ.host) { slot.appendChild(AMZ.host); return; }
+    slot.innerHTML = '<p class="hint" style="padding:14px">Chargement du formatter…</p>';
+    if (AMZ.loading) return; AMZ.loading = true;
+    (window.AmadeusUI ? Promise.resolve() : amzLoad('web.js').then(function () { return amzLoad('core.js'); }).then(function () { return amzLoad('ui.js'); }))
+      .then(function () {
+        var host = document.createElement('div'); host.className = 'amzhost';
+        AMZ.api = window.AmadeusUI.mount(host.attachShadow({ mode: 'open' }), {});
+        AMZ.host = host; AMZ.loading = false;
+        var s2 = $('amzSlot'); if (s2) { s2.innerHTML = ''; s2.appendChild(host); }
+      })
+      .catch(function (e) {
+        AMZ.loading = false; var s2 = $('amzSlot');
+        if (s2) s2.innerHTML = '<p class="bad" style="padding:14px">Chargement impossible (' + esc(e.message) + '). Vérifiez la connexion puis rouvrez l\'onglet.</p>';
+      });
+  }
+  function bindVolSw() {
+    $('vmVol').onclick = function () { if (VOL.mode !== 'vol') { VOL.mode = 'vol'; store.set('gp_vmode', 'vol'); render(); } };
+    $('vmFmt').onclick = function () { if (VOL.mode !== 'fmt') { VOL.mode = 'fmt'; store.set('gp_vmode', 'fmt'); render(); } };
   }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
   function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } S.view = v; return qzLoad(); }); }
