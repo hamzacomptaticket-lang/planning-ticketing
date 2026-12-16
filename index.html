@@ -1676,7 +1676,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if ($('tbMsg')) $('tbMsg').onclick = function () { if (S.tab !== 'msg') { S.tab = 'msg'; S.msg = ''; render(); } };
     if ($('tbMail')) $('tbMail').onclick = function () { if (S.tab !== 'mail') { S.tab = 'mail'; S.msg = ''; render(); } };
     if ($('tbTest')) $('tbTest').onclick = function () { if (S.tab !== 'test') { S.tab = 'test'; S.msg = ''; render(); } };
-    if ($('tbVol')) $('tbVol').onclick = function () { if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
+    if ($('tbVol')) $('tbVol').onclick = function () { amzFloat(); if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
   }
   $('bell').onclick = function () { S.tab = 'notif'; S.conv = null; S.msg = ''; render(); pollNotifs(); window.scrollTo(0, 0); };
   function bye(ag, pin) {
@@ -2637,7 +2637,7 @@ var FLYN = window.FlynEngine;
   function vMode() { if (!VOL.mode) VOL.mode = store.get('gp_vmode') === 'fmt' ? 'fmt' : 'vol'; return VOL.mode; }
   function volSwitch() {
     var m = vMode();
-    return '<div class="vmode"><button id="vmVol"' + (m === 'vol' ? ' class="on"' : '') + '>&#9992;&#65039; Plan de vol / billet</button><button id="vmFmt"' + (m === 'fmt' ? ' class="on"' : '') + '>&#128182; Tarifs, ACD, remboursement…</button></div>';
+    return '<div class="vmode"><button id="vmVol"' + (m === 'vol' ? ' class="on"' : '') + '>&#9992;&#65039; Plan de vol / billet</button><button id="vmFmt"' + (m === 'fmt' ? ' class="on"' : '') + '>&#128182; Tarifs, ACD, remboursement…</button><button id="vmPip">&#128471; Petite fenêtre au-dessus d\'Amadeus</button></div>' + (PIP.win && !PIP.win.closed ? '<p class="hint" style="margin:-4px 0 10px">&#9989; Le traducteur est ouvert dans une petite fenêtre au-dessus d\'Amadeus. Dans Amadeus : sélectionnez le texte, faites Ctrl + C, puis cliquez dans la petite fenêtre.</p>' : '');
   }
   function amzLoad(f) {
     return new Promise(function (ok, ko) {
@@ -2645,6 +2645,67 @@ var FLYN = window.FlynEngine;
       s.onload = function () { ok(); }; s.onerror = function () { ko(new Error(f)); };
       document.head.appendChild(s);
     });
+  }
+  var PIP = { win: null };
+  function amzFloat() {
+    if (PIP.win && !PIP.win.closed) { try { PIP.win.focus(); } catch (e) {} return; }
+    var W = 450, H = Math.min(780, (screen.availHeight || 820) - 40);
+    function ready(w) {
+      if (!w) return;
+      PIP.win = w; amzFloatFill(w);
+      w.addEventListener('pagehide', function () { PIP.win = null; if (S.tab === 'vol') render(); });
+      if (S.tab === 'vol') render();
+    }
+    if (window.documentPictureInPicture && documentPictureInPicture.requestWindow) {
+      documentPictureInPicture.requestWindow({ width: W, height: H }).then(ready, function () {
+        ready(window.open('', 'amzFloat', 'popup=yes,width=' + W + ',height=' + H + ',left=' + Math.max(0, (screen.availWidth || 1200) - W - 10) + ',top=0'));
+      });
+    } else {
+      ready(window.open('', 'amzFloat', 'popup=yes,width=' + W + ',height=' + H + ',left=' + Math.max(0, (screen.availWidth || 1200) - W - 10) + ',top=0'));
+    }
+  }
+  function amzFloatFill(w) {
+    var d = w.document;
+    if (w.__amzReady) return;
+    w.__amzReady = true;
+    d.title = 'Traducteur Amadeus';
+    if (!d.head) d.documentElement.appendChild(d.createElement('head'));
+    if (!d.body) d.documentElement.appendChild(d.createElement('body'));
+    d.body.innerHTML = '';
+    d.body.style.cssText = 'margin:0;height:100vh;overflow:hidden;background:#fff;font:13px system-ui,Arial,sans-serif';
+    var host = d.createElement('div'); host.style.cssText = 'display:block;height:100vh';
+    var wait = d.createElement('p'); wait.textContent = 'Chargement du traducteur…'; wait.style.cssText = 'padding:14px;color:#555';
+    d.body.appendChild(wait);
+    var files = ['web.js', 'core.js', 'ui.js'], i = 0;
+    function next() {
+      if (i >= files.length) return start();
+      var s = d.createElement('script'); s.src = AMZ_BASE + files[i++] + '?v=12.4';
+      s.onload = next; s.onerror = function () { wait.textContent = 'Chargement impossible. Vérifiez la connexion puis rouvrez la fenêtre.'; };
+      d.head.appendChild(s);
+    }
+    function start() {
+      if (!w.AmadeusUI) { setTimeout(start, 100); return; }
+      wait.remove(); d.body.appendChild(host);
+      var api = w.AmadeusUI.mount(host.attachShadow({ mode: 'open' }), {});
+      var last = '';
+      function grab() {
+        try {
+          if (!w.navigator.clipboard || !w.navigator.clipboard.readText) return;
+          w.navigator.clipboard.readText().then(function (t) {
+            t = String(t || '');
+            if (t.length < 12 || t === last) return;
+            var k = w.AmadeusCore.kind(t);
+            if (!k || k === 'pnr') return;
+            last = t; api.setSource(t, {});
+          }, function () {});
+        } catch (e) {}
+      }
+      w.addEventListener('focus', grab);
+      d.addEventListener('pointerdown', grab, true);
+      d.addEventListener('visibilitychange', function () { if (!d.hidden) grab(); });
+      grab();
+    }
+    next();
   }
   var AMZ_BM = "javascript:(function(){if(window.__amzWeb){__amzWeb.toast('Formatter deja actif');return}var B='https://hamzacomptaticket-lang.github.io/planning-ticketing/amadeus/',f=['web.js','core.js','ui.js','content-web.js'],i=0,v=Date.now();(function n(){if(i<f.length){var s=document.createElement('script');s.src=B+f[i++]+'?v='+v;s.onload=n;s.onerror=function(){alert('Formatter Amadeus : chargement bloque sur cette page.')};(document.head||document.documentElement).appendChild(s)}})()})()";
   function amzFav() {
@@ -2679,6 +2740,7 @@ var FLYN = window.FlynEngine;
       });
   }
   function bindVolSw() {
+    if ($('vmPip')) $('vmPip').onclick = function () { amzFloat(); };
     $('vmVol').onclick = function () { if (VOL.mode !== 'vol') { VOL.mode = 'vol'; store.set('gp_vmode', 'vol'); render(); } };
     $('vmFmt').onclick = function () { if (VOL.mode !== 'fmt') { VOL.mode = 'fmt'; store.set('gp_vmode', 'fmt'); render(); } };
   }
