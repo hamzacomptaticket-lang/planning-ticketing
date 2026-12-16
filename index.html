@@ -1676,7 +1676,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if ($('tbMsg')) $('tbMsg').onclick = function () { if (S.tab !== 'msg') { S.tab = 'msg'; S.msg = ''; render(); } };
     if ($('tbMail')) $('tbMail').onclick = function () { if (S.tab !== 'mail') { S.tab = 'mail'; S.msg = ''; render(); } };
     if ($('tbTest')) $('tbTest').onclick = function () { if (S.tab !== 'test') { S.tab = 'test'; S.msg = ''; render(); } };
-    if ($('tbVol')) $('tbVol').onclick = function () { amzFloat(); if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
+    if ($('tbVol')) $('tbVol').onclick = function () { if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
   }
   $('bell').onclick = function () { S.tab = 'notif'; S.conv = null; S.msg = ''; render(); pollNotifs(); window.scrollTo(0, 0); };
   function bye(ag, pin) {
@@ -2637,7 +2637,7 @@ var FLYN = window.FlynEngine;
   function vMode() { if (!VOL.mode) VOL.mode = store.get('gp_vmode') === 'fmt' ? 'fmt' : 'vol'; return VOL.mode; }
   function volSwitch() {
     var m = vMode();
-    return '<div class="vmode"><button id="vmVol"' + (m === 'vol' ? ' class="on"' : '') + '>&#9992;&#65039; Plan de vol / billet</button><button id="vmFmt"' + (m === 'fmt' ? ' class="on"' : '') + '>&#128182; Tarifs, ACD, remboursement…</button><button id="vmPip">&#128471; Petite fenêtre au-dessus d\'Amadeus</button></div>' + (PIP.win && !PIP.win.closed ? '<p class="hint" style="margin:-4px 0 10px">&#9989; Le traducteur est ouvert dans une petite fenêtre au-dessus d\'Amadeus. Dans Amadeus : sélectionnez le texte, faites Ctrl + C, puis cliquez dans la petite fenêtre.</p>' : '');
+    return '<div class="vmode"><button id="vmVol"' + (m === 'vol' ? ' class="on"' : '') + '>&#9992;&#65039; Plan de vol / billet</button><button id="vmFmt"' + (m === 'fmt' ? ' class="on"' : '') + '>&#128182; Tarifs, ACD, remboursement…</button></div>';
   }
   function amzLoad(f) {
     return new Promise(function (ok, ko) {
@@ -2709,12 +2709,13 @@ var FLYN = window.FlynEngine;
   }
   var AMZ_BM = "javascript:(function(){if(window.__amzWeb){__amzWeb.toast('Formatter deja actif');return}var B='https://hamzacomptaticket-lang.github.io/planning-ticketing/amadeus/',f=['web.js','core.js','ui.js','content-web.js'],i=0,v=Date.now();(function n(){if(i<f.length){var s=document.createElement('script');s.src=B+f[i++]+'?v='+v;s.onload=n;s.onerror=function(){alert('Formatter Amadeus : chargement bloque sur cette page.')};(document.head||document.documentElement).appendChild(s)}})()})()";
   function amzFav() {
-    return '<div class="card" style="margin-top:10px"><b>⚡ Directement dans Amadeus (comme l\'extension)</b>' +
-      '<p class="hint" style="line-height:1.8">1. Affichez la barre de favoris de Chrome (Ctrl + Maj + B).<br>' +
-      '2. Glissez ce bouton dans la barre de favoris : <a id="amzFav" href="#" style="display:inline-block;background:#1a56db;color:#fff;padding:5px 12px;border-radius:6px;font-weight:600;text-decoration:none;cursor:grab">📌 Formatter Amadeus</a><br>' +
-      '3. Dans Amadeus, cliquez une fois sur ce favori : le message « Formatter actif » apparaît.<br>' +
-      '4. Sélectionnez le texte à l\'écran (TWD, TRF, tarif…) : le résultat s\'affiche à droite, avec le bouton du formulaire de remboursement.</p>' +
-      '<p class="hint" id="amzFavMsg" style="color:#b45309" hidden>Ne cliquez pas ici : glissez le bouton dans la barre de favoris, puis cliquez dessus dans Amadeus.</p></div>';
+    return '<div class="card" style="margin-top:10px"><b>⚡ Directement dans Amadeus (comme dans la vidéo)</b>' +
+      '<p class="hint" style="line-height:1.8">À faire une seule fois sur chaque poste :<br>' +
+      '1. Téléchargez l\'extension : <a id="amzExt" href="' + AMZ_BASE + 'amadeus-formatter.zip" download style="display:inline-block;background:#1a56db;color:#fff;padding:5px 12px;border-radius:6px;font-weight:600;text-decoration:none">⬇ Télécharger l\'extension</a><br>' +
+      '2. Ouvrez le fichier téléchargé et faites « Extraire tout » (un dossier <b>amadeus-formatter</b> apparaît).<br>' +
+      '3. Dans Chrome, tapez <b>chrome://extensions</b> dans la barre d\'adresse et activez <b>Mode développeur</b> (en haut à droite).<br>' +
+      '4. Cliquez sur <b>Charger l\'extension non empaquetée</b> et choisissez le dossier <b>amadeus-formatter</b>.<br>' +
+      '5. Rechargez la page Amadeus (F5). Ensuite, sélectionnez un texte (TWD, TRF, tarif…) : le volet s\'ouvre directement sur Amadeus.</p></div>';
   }
   function amzFavBind() {
     var fv = $('amzFav'); if (!fv) return;
@@ -2722,7 +2723,6 @@ var FLYN = window.FlynEngine;
     fv.onclick = function (e) { e.preventDefault(); var m = $('amzFavMsg'); if (m) m.hidden = false; };
   }
   function amzMount() {
-    amzFavBind();
     var slot = $('amzSlot'); if (!slot) return;
     if (AMZ.host) { slot.appendChild(AMZ.host); return; }
     slot.innerHTML = '<p class="hint" style="padding:14px">Chargement du formatter…</p>';
@@ -2740,7 +2740,6 @@ var FLYN = window.FlynEngine;
       });
   }
   function bindVolSw() {
-    if ($('vmPip')) $('vmPip').onclick = function () { amzFloat(); };
     $('vmVol').onclick = function () { if (VOL.mode !== 'vol') { VOL.mode = 'vol'; store.set('gp_vmode', 'vol'); render(); } };
     $('vmFmt').onclick = function () { if (VOL.mode !== 'fmt') { VOL.mode = 'fmt'; store.set('gp_vmode', 'fmt'); render(); } };
   }
