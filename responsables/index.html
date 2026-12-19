@@ -225,6 +225,10 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
 .adteam { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--mut); margin: 16px 0 2px; }
 #adQ { margin-top: 4px; width: 100%; }
 .admg { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 12px; margin-bottom: 10px; } .admg .adl { border: 0; }
+.crc label { margin-top: 6px; } .crsw { width: 22px; height: 22px; border-radius: 6px; border: 1px solid var(--line); flex: none; }
+.crg { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .crg input[type=color] { width: 100%; height: 40px; padding: 2px; }
+.crdays { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 8px; } .crdays label.keep { display: flex; align-items: center; gap: 6px; font-size: 14px; color: var(--ink); margin: 0; } .crdays input { width: auto; margin: 0; }
+.crtab > div { display: grid; grid-template-columns: 92px 84px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; } .crtab .crh span { font-size: 12px; color: var(--muted, #667); } .crtab input { margin: 0; width: 100%; }
 .adck { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 6px; } .adck label.keep { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); text-transform: none; letter-spacing: 0; margin: 4px 0; font-weight: 400; } .adck input { width: 18px; height: 18px; margin: 0; flex: none; }
 .adgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } @media (max-width: 520px) { .adgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } button.danger:hover { background: #fdecec; }
@@ -687,9 +691,9 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       return '<div class="card"><p class="hint">Chargement de l\'administration…</p></div>';
     }
     var h = '<div class="card"><h2>&#128737; Administration</h2><p class="hint">Réservé à l\'administrateur. Un nouveau code s\'affiche une seule fois : notez-le avant de continuer.</p><div class="adseg">' +
-      [['ar', 'Agents et réglages'], ['pa', 'Planning automatique'], ['ag', 'Codes des agents'], ['mg', 'Responsables'], ['qz', 'Tests de niveau']].map(function (x) { return '<button data-ads="' + x[0] + '"' + (ADM.sub === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>';
+      [['ar', 'Agents et réglages'], ['pa', 'Planning automatique'], ['cr', 'Codes et règles'], ['ag', 'Codes des agents'], ['mg', 'Responsables'], ['qz', 'Tests de niveau']].map(function (x) { return '<button data-ads="' + x[0] + '"' + (ADM.sub === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>';
     if (ADM.code) h += '<div class="card adcode"><small>' + esc(ADM.code.who) + '</small><b>' + esc(ADM.code.code) + '</b><p class="hint">' + esc(ADM.code.note) + '</p><div class="adrow"><button id="adCopy">Copier</button><button class="pri" id="adCodeOk">J\'ai noté le code</button></div></div>';
-    if (ADM.sub === 'pa') h += admPA(); else if (ADM.sub === 'ar') h += admAR(); else if (ADM.sub === 'ag') h += admAgents(); else if (ADM.sub === 'mg') h += admMgrs(); else h += admTests();
+    if (ADM.sub === 'cr') h += admCR(); else if (ADM.sub === 'pa') h += admPA(); else if (ADM.sub === 'ar') h += admAR(); else if (ADM.sub === 'ag') h += admAgents(); else if (ADM.sub === 'mg') h += admMgrs(); else h += admTests();
     return h;
   }
   function admAgents() {
@@ -762,7 +766,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     });
     return h + '</div>';
   }
-  var ADOP = { level: 'Niveau changé', agent_add: 'Agent ajouté', agent_edit: 'Agent modifié', agent_del: 'Agent supprimé', lock: 'Verrou du planning', recup: 'Réglages des récupérations' };
+  var ADOP = { level: 'Niveau changé', agent_add: 'Agent ajouté', agent_edit: 'Agent modifié', agent_del: 'Agent supprimé', codes: 'Légende des codes', rules: 'Règles du planning', lock: 'Verrou du planning', recup: 'Réglages des récupérations' };
   function admAR() {
     var P = ADM.P, St = ADM.S || {}, teams = Object.keys(admTeams()).sort(), lv = admLevels(), h;
     var tOpt = function (sel) { return teams.map(function (t) { return '<option' + (t === sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '<option value="__new">+ Nouvelle équipe…</option>'; };
@@ -795,6 +799,97 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       h += '</div>';
     }
     return h;
+  }
+  /* ===== Administration : légende des codes et règles du planning ===== */
+  var CRTY = [['travail', 'Travail'], ['repos', 'Repos'], ['conge', 'Congé'], ['permanence', 'Permanence'], ['recup', 'Récupération']];
+  var CRJ = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
+  function admEff(st) {
+    // copie de travail + changements enregistrés ici mais pas encore repris par le PC
+    if (!st) return st;
+    var L = ADM.crLoc, at = ADM.ST && ADM.ST.at ? new Date(ADM.ST.at).getTime() : 0;
+    if (!L || L.t <= at) return st;
+    var D = JSON.parse(JSON.stringify(st)); D.settings = D.settings || {};
+    if (L.codes) {
+      var ren = {}; L.codes.forEach(function (x) { if (x.old && x.old !== x.code) ren[x.old] = x.code; });
+      D.codes = L.codes.map(function (x) { var o = {}; (st.codes || []).forEach(function (c) { if (c.code === (x.old || x.code)) for (var p in c) o[p] = c[p]; }); o.code = x.code; o.label = x.label; o.type = x.type; o.color = x.color; return o; });
+      for (var a in D.days || {}) for (var k in D.days[a]) if (ren[D.days[a][k]]) D.days[a][k] = ren[D.days[a][k]];
+      if (ren[D.settings.restCode]) D.settings.restCode = ren[D.settings.restCode];
+      (D.settings.required || []).forEach(function (g) { g.codes = g.codes.map(function (c) { return ren[c] || c; }); });
+    }
+    if (L.rules) for (var r in L.rules) D.settings[r] = L.rules[r];
+    return D;
+  }
+  function admCR() {
+    var st0 = ADM.ST && ADM.ST.state;
+    if (!st0) return '<div class="card"><h2>Codes et règles</h2><p class="hint">La copie de travail du PC n\'est pas encore en ligne : ouvrez l\'application du PC une fois (elle publie automatiquement), puis revenez ici.</p></div>';
+    var st = admEff(st0), cs = st.codes || [], s = st.settings || {}, h;
+    if (!ADM.crEd) ADM.crEd = cs.map(function (c) { return { old: c.code, code: c.code, label: c.label || '', type: c.type, color: c.color }; });
+    h = '<div class="card"><h2>Légende des codes</h2><p class="hint">Même légende que sur le PC. Si vous renommez un code, les cases du planning qui l\'utilisent sont renommées aussi.</p>';
+    ADM.crEd.forEach(function (c, i) {
+      h += '<div class="admg crc"><div class="adrow" style="justify-content:space-between;align-items:center"><span class="crsw" style="background:' + esc(c.color) + '"></span><b style="flex:1">' + esc(c.code || '(nouveau code)') + '</b><button class="danger" data-crdel="' + i + '">Supprimer</button></div>' +
+        '<label>Code</label><input data-crf="code" data-i="' + i + '" value="' + esc(c.code) + '">' +
+        '<label>Signification / horaires</label><input data-crf="label" data-i="' + i + '" value="' + esc(c.label) + '">' +
+        '<div class="crg"><div><label>Type</label><select data-crf="type" data-i="' + i + '">' + CRTY.map(function (t) { return '<option value="' + t[0] + '"' + (c.type === t[0] ? ' selected' : '') + '>' + t[1] + '</option>'; }).join('') + '</select></div>' +
+        '<div><label>Couleur</label><input type="color" data-crf="color" data-i="' + i + '" value="' + esc(/^#[0-9a-fA-F]{6}$/.test(c.color) ? c.color : '#888888') + '"></div></div></div>';
+    });
+    h += '<div class="adrow"><button id="crAdd">+ Ajouter un code</button><button id="crRst">Annuler mes modifications</button><button class="pri" id="crSave">Enregistrer la légende</button></div></div>';
+    var codeOpt = function (sel) { return cs.map(function (c) { return '<option' + (c.code === sel ? ' selected' : '') + '>' + esc(c.code) + '</option>'; }).join(''); };
+    var teams = {}; (st.agents || []).forEach(function (a) { if (a.team) teams[a.team] = 1; }); (s.teams || []).forEach(function (t) { teams[t] = 1; });
+    var ms = s.minStaff || {}, mc = s.minCode || {};
+    h += '<div class="card"><h2>Règles du planning</h2><p class="hint">Les mêmes règles que « Codes et règles » sur le PC : elles servent aux alertes et au planning automatique.</p>' +
+      '<label>Code du repos</label><select id="crRest">' + codeOpt(s.restCode) + '</select>' +
+      '<div class="crg"><div><label>Repos par semaine : minimum</label><input id="crMin" type="number" min="0" max="7" value="' + esc(s.minRest == null ? 0 : s.minRest) + '"></div><div><label>maximum</label><input id="crMax" type="number" min="0" max="7" value="' + esc(s.maxRest == null ? 7 : s.maxRest) + '"></div></div>' +
+      '<label>Codes obligatoires chaque jour</label><input id="crReq" value="' + esc((s.required || []).map(function (g) { return g.codes.join(' / '); }).join(' ; ')) + '"><p class="hint">Séparez les groupes par « ; » et les codes équivalents par « / ». Codes : ' + esc(cs.map(function (c) { return c.code; }).join(', ')) + '</p>' +
+      '<label>Jours sans contrôle</label><div class="crdays">' + CRJ.map(function (j, d) { return '<label class="keep"><input type="checkbox" data-crsk="' + d + '"' + ((s.skipDays || []).indexOf(d) >= 0 ? ' checked' : '') + '> ' + j.slice(0, 3) + '</label>'; }).join('') + '</div>' +
+      '<label>Effectif minimum par jour</label><div class="crtab"><div class="crh"><span>Jour</span><span>Personnes</span><span>Minimum par code (ex. Shift 1=6)</span></div>';
+    for (var d = 1; d <= 7; d++) {
+      var k = String(d % 7), m = mc[k] || {}, txt = Object.keys(m).map(function (c) { return c + '=' + m[c]; }).join(', ');
+      h += '<div><span>' + CRJ[d % 7] + '</span><input type="number" min="0" max="99" data-crms="' + k + '" value="' + esc(ms[k] || '') + '" placeholder="—"><input data-crmc="' + k + '" value="' + esc(txt) + '" placeholder="—"></div>';
+    }
+    h += '</div><label>Équipes séparées (pas de récupération, planning à part)</label><div class="crdays">' + Object.keys(teams).sort().map(function (t) { return '<label class="keep"><input type="checkbox" data-crsep="' + esc(t) + '"' + ((s.sepTeams || []).indexOf(t) >= 0 ? ' checked' : '') + '> ' + esc(t) + '</label>'; }).join('') + '</div>' +
+      '<button class="pri" id="crRules">Enregistrer les règles</button></div>';
+    if (ADM.crLoc && ADM.crLoc.t > (ADM.ST.at ? new Date(ADM.ST.at).getTime() : 0)) h += '<div class="card"><p class="hint">Vos derniers changements sont déjà en ligne ; l\'application du PC les reprendra à sa prochaine ouverture (« Annuler » sur le PC permet de revenir en arrière).</p></div>';
+    return h;
+  }
+  function bindCR() {
+    var app = $('app'), each = function (sel, fn) { var l = app.querySelectorAll(sel); for (var i = 0; i < l.length; i++) fn(l[i]); };
+    each('[data-crf]', function (e) { e.oninput = e.onchange = function () { var c = ADM.crEd[+e.getAttribute('data-i')]; c[e.getAttribute('data-crf')] = e.value; if (e.type === 'color') { var sw = e.closest('.crc').querySelector('.crsw'); if (sw) sw.style.background = e.value; } }; });
+    each('[data-crdel]', function (b) { b.onclick = function () { var c = ADM.crEd[+b.getAttribute('data-crdel')]; if (!confirm('Supprimer le code « ' + (c.code || '') + ' » de la légende ?\nLes cases déjà remplies avec ce code restent dans le planning.')) return; ADM.crEd.splice(+b.getAttribute('data-crdel'), 1); keepScroll(render); }; });
+    if ($('crAdd')) $('crAdd').onclick = function () { ADM.crEd.push({ old: '', code: '', label: '', type: 'travail', color: '#4f86f7' }); keepScroll(render); };
+    if ($('crRst')) $('crRst').onclick = function () { ADM.crEd = null; keepScroll(render); };
+    if ($('crSave')) $('crSave').onclick = function () {
+      var L = ADM.crEd.map(function (c) { return { old: c.old || '', code: String(c.code || '').trim(), label: String(c.label || '').trim(), type: c.type, color: c.color }; }), seen = {};
+      for (var i = 0; i < L.length; i++) { if (!L[i].code) { alert('Chaque code doit avoir un nom.'); return; } if (seen[L[i].code]) { alert('Deux codes s\'appellent « ' + L[i].code + ' ».'); return; } seen[L[i].code] = 1; }
+      if (!L.length) { alert('La légende ne peut pas être vide.'); return; }
+      var rn = L.filter(function (c) { return c.old && c.old !== c.code; });
+      if (rn.length && !confirm('Renommer ' + rn.map(function (c) { return '« ' + c.old + ' » en « ' + c.code + ' »'; }).join(', ') + ' ?\nToutes les cases du planning seront renommées.')) return;
+      var b = this; b.disabled = true;
+      admRpc('gp_adm_op', { p: { op: 'codes', list: L } }).then(function (r) {
+        if (r && r.error) { b.disabled = false; admErr(new Error(r.error)); return; }
+        ADM.crLoc = ADM.crLoc || {}; ADM.crLoc.codes = L.map(function (c) { return { old: c.old, code: c.code, label: c.label, type: c.type, color: c.color }; }); ADM.crLoc.t = Date.now();
+        ADM.crEd = null; flash('Légende enregistrée'); admLoad();
+      }, function (e) { b.disabled = false; admErr(e); });
+    };
+    if ($('crRules')) $('crRules').onclick = function () {
+      var p = { op: 'rules', restCode: $('crRest').value, minRest: +$('crMin').value || 0, maxRest: $('crMax').value === '' ? 7 : +$('crMax').value, required: [], skipDays: [], minStaff: {}, minCode: {}, sepTeams: [] }, bad = '';
+      if (p.minRest > p.maxRest) { alert('Le minimum de repos dépasse le maximum.'); return; }
+      $('crReq').value.split(';').forEach(function (g) { var c = g.split('/').map(function (x) { return x.trim(); }).filter(function (x) { return x; }); if (c.length) p.required.push({ codes: c, label: c.join(' / ') }); });
+      each('[data-crsk]', function (e) { if (e.checked) p.skipDays.push(+e.getAttribute('data-crsk')); });
+      each('[data-crms]', function (e) { if (e.value !== '' && +e.value > 0) p.minStaff[e.getAttribute('data-crms')] = +e.value; });
+      each('[data-crmc]', function (e) {
+        var o = {}, n = 0; e.value.split(',').forEach(function (x) { x = x.trim(); if (!x) return; var m = x.match(/^(.+?)\s*[=:]\s*(\d+)$/); if (!m) { bad = x; return; } o[m[1].trim()] = +m[2]; n++; });
+        if (n) p.minCode[e.getAttribute('data-crmc')] = o;
+      });
+      if (bad) { alert('Je ne comprends pas « ' + bad + ' ». Écrivez par exemple : Shift 1=6, Shift 3=2'); return; }
+      each('[data-crsep]', function (e) { if (e.checked) p.sepTeams.push(e.getAttribute('data-crsep')); });
+      var b = this; b.disabled = true;
+      admRpc('gp_adm_op', { p: p }).then(function (r) {
+        if (r && r.error) { b.disabled = false; admErr(new Error(r.error)); return; }
+        var R = {}; for (var k in p) if (k !== 'op') R[k] = p[k];
+        ADM.crLoc = ADM.crLoc || {}; ADM.crLoc.rules = R; ADM.crLoc.t = Date.now();
+        flash('Règles enregistrées'); admLoad();
+      }, function (e) { b.disabled = false; admErr(e); });
+    };
   }
   function admOp(p, msg) { return admRpc('gp_adm_op', { p: p }).then(function (r) { ADM.edit = null; flash(msg); admLoad(); return r; }, admErr); }
   function bindAR() {
@@ -847,7 +942,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
   }
   function paData() {
     var st = ADM.ST && ADM.ST.state; if (!st) return null;
-    var D = JSON.parse(JSON.stringify(st)), lv = admLevels(), v = S.v, online = {}, inWin = {};
+    var D = JSON.parse(JSON.stringify(admEff(st))), lv = admLevels(), v = S.v, online = {}, inWin = {};
     (v.stats || []).forEach(function (x) { inWin[String(x.d).slice(0, 10)] = 1; });
     (v.days || []).forEach(function (x) { (online[x.a] = online[x.a] || {})[String(x.d).slice(0, 10)] = x.c; });
     var known = {}; D.agents.forEach(function (a) { known[a.id] = a; });
@@ -923,6 +1018,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     if (!ADM.P || !ADM.Q) return;
     if (ADM.sub === 'ar') bindAR();
     if (ADM.sub === 'pa') bindPA();
+    if (ADM.sub === 'cr') bindCR();
     each('[data-ads]', function (b) { b.onclick = function () { ADM.sub = b.getAttribute('data-ads'); S.msg = ''; render(); }; });
     if ($('adCopy')) $('adCopy').onclick = function () { try { navigator.clipboard.writeText(ADM.code.code); this.textContent = 'Copié ✓'; } catch (e) {} };
     if ($('adCodeOk')) $('adCodeOk').onclick = function () { ADM.code = null; keepScroll(render); };
