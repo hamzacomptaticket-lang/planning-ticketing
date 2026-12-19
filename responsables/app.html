@@ -24,7 +24,7 @@ button { margin-top: 14px; width: 100%; font-size: 16px; padding: 12px; backgrou
 // ===== Version téléphone de l'application : mêmes écrans, mêmes données que le PC =====
 (function () {
   var LS = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
-  var W = { by: Math.random().toString(36).slice(2, 10), ver: 0, sent: '', soon: null, busy: false, url: LS('gp_u'), key: LS('gp_k'), mgr: LS('gp_mgr') || 'admin', pin: LS('gp_mpin') };
+  var W = { by: Math.random().toString(36).slice(2, 10), ver: 0, sent: '', soon: null, busy: false, url: LS('gp_u') || "https://qgkkvvburjxaetgeoujj.supabase.co", key: LS('gp_k') || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFna2t2dmJ1cmp4YWV0Z2VvdWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwNzgxNjgsImV4cCI6MjEwOTY1NDE2OH0.cz0i4c1DnZ9EaMa9MDBXGTKAOJi6pW6ndZKfxAU6vmM", mgr: LS('gp_mgr') || 'admin', pin: LS('gp_mpin') };
   var init0 = window.onload;
   function rpc(n, b) {
     return fetch(String(W.url).replace(/\/+$/, '') + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: W.key, Authorization: 'Bearer ' + W.key, 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
@@ -102,7 +102,8 @@ button { margin-top: 14px; width: 100%; font-size: 16px; padding: 12px; backgrou
 <script>
 (function () {
   var LS = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
-  var url = LS('gp_u'), key = LS('gp_k'), mgr = LS('gp_mgr') || 'admin', box = document.getElementById('box');
+  try { if (!localStorage.getItem('gp_u')) localStorage.setItem('gp_u', "https://qgkkvvburjxaetgeoujj.supabase.co"); if (!localStorage.getItem('gp_k')) localStorage.setItem('gp_k', "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFna2t2dmJ1cmp4YWV0Z2VvdWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwNzgxNjgsImV4cCI6MjEwOTY1NDE2OH0.cz0i4c1DnZ9EaMa9MDBXGTKAOJi6pW6ndZKfxAU6vmM"); } catch (e0) {}
+  var url = LS('gp_u') || "https://qgkkvvburjxaetgeoujj.supabase.co", key = LS('gp_k') || "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InFna2t2dmJ1cmp4YWV0Z2VvdWpqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQwNzgxNjgsImV4cCI6MjEwOTY1NDE2OH0.cz0i4c1DnZ9EaMa9MDBXGTKAOJi6pW6ndZKfxAU6vmM", mgr = LS('gp_mgr') || 'admin', box = document.getElementById('box');
   var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var head = '<h1>Espace billettiste</h1><div class="sub">Application complète — administrateur</div>';
   function rpc(n, b) {
