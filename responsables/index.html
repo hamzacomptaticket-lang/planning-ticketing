@@ -3,6 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f3a68">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Admin billettiste">
 <meta name="robots" content="noindex">
 <title>Espace billettiste — Responsables</title>
 <style>
@@ -210,6 +216,23 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
 .qzf { display: flex; gap: 10px; flex-wrap: wrap; } .qzf label, .qfw { display: flex; flex-direction: column; gap: 4px; font-size: 13px; flex: 1; min-width: 160px; margin: 6px 0; } .qfw textarea { width: 100%; box-sizing: border-box; }
 .qfa { display: flex; gap: 8px; align-items: center; margin: 5px 0; } .qfa input[type=radio] { width: 18px; height: 18px; flex: 0 0 18px; margin: 0; } .qfa input[type=text] { flex: 1; }
 #qfS { margin-top: 10px; }
+/* Administration */
+.adseg { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; } .adseg button { flex: 1 1 140px; font-weight: 600; } .adseg button.on { background: var(--pri2); border-color: var(--pri2); color: #fff; }
+.adcode { border: 2px solid #13703b; background: #f2fbf5; text-align: center; } .adcode small { display: block; font-size: 13px; color: var(--mut); } .adcode b { display: block; font: 700 34px/1.2 Consolas, "Courier New", monospace; letter-spacing: 4px; margin: 6px 0; color: #0b3d24; }
+.adrow { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; } .adrow button { margin: 0; } .adcode .adrow { justify-content: center; }
+.adl { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 2px; border-bottom: 1px solid var(--line); } .adl > span:first-child { min-width: 0; } .adl b { display: block; } .adl small { display: inline-block; font-size: 12px; color: var(--mut); margin-right: 6px; }
+.adl small.ok { color: #13703b; font-weight: 600; } .adl small.ko { color: #b3261e; font-weight: 600; } .adl button { white-space: nowrap; padding: 7px 12px; font-size: 13.5px; }
+.adteam { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--mut); margin: 16px 0 2px; }
+#adQ { margin-top: 4px; width: 100%; }
+.admg { border: 1px solid var(--line); border-radius: 10px; padding: 6px 12px 12px; margin-bottom: 10px; } .admg .adl { border: 0; }
+.adck { display: flex; flex-direction: column; gap: 2px; margin: 4px 0 6px; } .adck label.keep { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); text-transform: none; letter-spacing: 0; margin: 4px 0; font-weight: 400; } .adck input { width: 18px; height: 18px; margin: 0; flex: none; }
+.adgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; } @media (max-width: 520px) { .adgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } button.danger:hover { background: #fdecec; }
+.adcamp { border: 1px solid var(--line); border-radius: 10px; padding: 2px 12px 10px; margin-bottom: 10px; } .adhd { cursor: pointer; border: 0 !important; } .adhd i { font-style: normal; color: var(--mut); font-size: 12px; }
+.addet { background: #f7f9fc; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0 10px; } .adtry { font-weight: 700; margin: 8px 0 4px; }
+.adq { border-left: 3px solid #13703b; padding: 4px 8px; margin: 6px 0; background: #fff; border-radius: 4px; } .adq.ko { border-left-color: #b3261e; } .adq p { margin: 0 0 2px; font-size: 13.5px; } .adq small { font-size: 12.5px; color: var(--mut); }
+.tabs button.k-ad.on > i { background: #fde7e3; }
+#adQ, #adTt, #adNm, #adNt, #adR, #adS, .adgrid input, [data-adtm] { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #b9c2cf; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
 </style>
 </head>
 <body>
@@ -285,6 +308,7 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
     if (!URL_ || !KEY) { app.innerHTML = '<div class="card narrow"><h2>Lien incomplet</h2><p class="hint">' + (BADLINK ? 'Le lien utilisé est coupé ou incomplet. ' : '') + 'Ouvrez la page avec le lien complet envoyé par le responsable principal.</p></div>'; return; }
     var m = S.msg ? '<div class="msg ' + S.cls + '">' + S.msg + '</div>' : '';
     if (!S.v) {
+      S.adm = undefined; ADM.P = ADM.Q = null; ADM.code = null; ADM.det = null; if (S.tab === 'adm') S.tab = 'plan';
       var o = '<option value="">— choisir —</option>';
       S.list.forEach(function (x) { o += '<option value="' + esc(x.id) + '"' + (S.mgr === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>'; });
       app.innerHTML = '<div class="card narrow">' + m + '<h2>Espace responsables</h2><label>Responsable</label><select id="mg">' + o + '</select>' +
@@ -294,17 +318,18 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
       $('go').onclick = login; $('pc').onkeydown = function (e) { if (e.key === 'Enter') login(); };
       return;
     }
+    admCheck();
     var v = S.v, pend = v.pending.filter(function (r) { return !r.decision; });
     h += m;
     if (v.waiting) h += '<div class="msg info">' + v.waiting + ' changement(s) en ligne pas encore récupéré(s) par l\'application principale (elle les prend automatiquement dès qu\'elle est ouverte).</div>';
     var tbn = function (t, k, ic, lb, ex) { return '<button data-t="' + t + '" class="' + k + (S.tab === t ? ' on' : '') + '"><i>' + ic + '</i>' + lb + (ex || '') + '</button>'; };
     h += '<div class="tabs">' + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length ? '<span class="n">' + pend.length + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
-      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
-    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else h += hisHtml();
+      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
+    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
     app.innerHTML = h + (S.tab === 'msg' ? '' : foot());
     var tb = app.querySelectorAll('[data-t]'); for (var i = 0; i < tb.length; i++) tb[i].onclick = function () { if (nCh() && this.getAttribute('data-t') !== 'plan' && !confirm('Des cases modifiées ne sont pas enregistrées. Continuer quand même ?')) return; S.tab = this.getAttribute('data-t'); S.msg = ''; render(); };
     $('rf').onclick = function () { if (nCh() && !confirm('Abandonner les cases non enregistrées ?')) return; S.ch = {}; S.msg = ''; load(); };
-    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') bindReq(); else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm();
+    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') bindReq(); else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'adm') bindAdm();
     kbBadge();
     updSave();
   }
@@ -635,7 +660,183 @@ table.au-t select { font-size: 12px; padding: 3px; width: auto; }
       }).catch(function (e) { b.disabled = false; flash('Erreur : ' + e.message); });
     };
   }
-  function updSave() { var n = nCh(); $('sv').className = n && S.v ? 'on' : ''; $('svT').textContent = n + ' case(s) modifiée(s) — pas encore enregistrée(s)'; }
+    /* ===== Administration (compte administrateur) ===== */
+  var ADM = { sub: 'ag', P: null, Q: null, busy: false, err: '', code: null, det: null, open: null };
+  var ADLV = { debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé' };
+  function admCheck() {
+    if (S.adm !== undefined || !S.v) return;
+    S.adm = false;
+    rpc('gp_adm_check', { p_mgr: S.mgr, p_pin: S.pin }).then(function (r) { if (r && r.admin) { S.adm = true; keepScroll(render); } }, function () {});
+  }
+  function admRpc(n, b) { b = b || {}; b.p_mgr = S.mgr; b.p_pin = S.pin; return rpc(n, b); }
+  function admLoad() {
+    if (ADM.busy) return; ADM.busy = true;
+    Promise.all([admRpc('gp_adm_people'), admRpc('gp_adm_quiz')]).then(function (r) {
+      ADM.P = r[0]; ADM.Q = r[1]; ADM.busy = false; ADM.err = ''; if (S.tab === 'adm') keepScroll(render);
+    }, function (e) { ADM.busy = false; ADM.err = e.message; if (S.tab === 'adm') keepScroll(render); });
+  }
+  function admFmt(c) { c = String(c || ''); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; }
+  function admHtml() {
+    if (!ADM.P || !ADM.Q) {
+      if (ADM.err) return '<div class="card"><div class="msg err">' + esc(ADM.err) + '</div><button id="admRe">Réessayer</button></div>';
+      if (!ADM.busy) admLoad();
+      return '<div class="card"><p class="hint">Chargement de l\'administration…</p></div>';
+    }
+    var h = '<div class="card"><h2>&#128737; Administration</h2><p class="hint">Réservé à l\'administrateur. Un nouveau code s\'affiche une seule fois : notez-le avant de continuer.</p><div class="adseg">' +
+      [['ag', 'Codes des agents'], ['mg', 'Responsables'], ['qz', 'Tests de niveau']].map(function (x) { return '<button data-ads="' + x[0] + '"' + (ADM.sub === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>';
+    if (ADM.code) h += '<div class="card adcode"><small>' + esc(ADM.code.who) + '</small><b>' + esc(ADM.code.code) + '</b><p class="hint">' + esc(ADM.code.note) + '</p><div class="adrow"><button id="adCopy">Copier</button><button class="pri" id="adCodeOk">J\'ai noté le code</button></div></div>';
+    if (ADM.sub === 'ag') h += admAgents(); else if (ADM.sub === 'mg') h += admMgrs(); else h += admTests();
+    return h;
+  }
+  function admAgents() {
+    var by = {}, h = '<div class="card"><h2>Codes des agents</h2><input id="adQ" placeholder="Rechercher un agent…">';
+    ADM.P.agents.forEach(function (a) { var t = a.team || 'Sans équipe'; (by[t] = by[t] || []).push(a); });
+    Object.keys(by).forEach(function (t) {
+      h += '<div class="adteam" data-adt>' + esc(t) + '</div>';
+      by[t].forEach(function (a) {
+        h += '<div class="adl" data-adn="' + esc(String(a.name || '').toLowerCase()) + '"><span><b>' + esc(a.name) + '</b><small class="' + (a.code ? 'ok' : 'ko') + '">' + (a.code ? 'Code actif' : 'Pas de code') + '</small></span><button data-adag="' + esc(a.id) + '">Nouveau code</button></div>';
+      });
+    });
+    if (!ADM.P.agents.length) h += '<p class="hint">Aucun agent.</p>';
+    return h + '</div>';
+  }
+  function admTeams() { var t = {}; ADM.P.agents.forEach(function (a) { if (a.team) t[a.team] = (t[a.team] || 0) + 1; }); return t; }
+  function admMgrs() {
+    var teams = Object.keys(admTeams()).sort();
+    var tOpt = function (sel) { return '<option value="">Toutes les équipes</option>' + teams.map(function (t) { return '<option' + (t === sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join(''); };
+    var h = '<div class="card"><h2>Responsables</h2>';
+    ADM.P.managers.forEach(function (m) {
+      h += '<div class="admg"><div class="adl"><span><b>' + esc(m.name) + '</b>' + (m.admin ? '<small class="ok">Administrateur</small>' : '') + (m.locked ? '<small class="ko">Bloqué 15 min (codes faux)</small>' : '') + (!m.code ? '<small class="ko">Pas de code</small>' : '') + '</span></div>' +
+        '<label>Équipe</label><select data-adtm="' + esc(m.id) + '">' + tOpt(m.team) + '</select>' +
+        '<div class="adck"><label class="keep"><input type="checkbox" data-adpast="' + esc(m.id) + '"' + (m.past ? ' checked' : '') + '> Peut modifier les jours passés</label><label class="keep"><input type="checkbox" data-adauto="' + esc(m.id) + '"' + (m.auto ? ' checked' : '') + '> Planning automatique</label></div>' +
+        '<div class="adrow"><button data-adnc="' + esc(m.id) + '">Nouveau code</button>' + (m.admin || m.id === S.mgr ? '' : '<button class="danger" data-addel="' + esc(m.id) + '">Supprimer</button>') + '</div></div>';
+    });
+    h += '<h2 style="margin-top:20px">Ajouter un responsable</h2><label>Nom</label><input id="adNm" placeholder="Nom du responsable"><label>Équipe</label><select id="adNt">' + tOpt('') + '</select><button class="pri" id="adAdd">Créer et afficher son code</button>';
+    return h + '<p class="hint" style="margin-top:10px">Un responsable créé ici se connecte tout de suite sur la page responsables. Il n\'apparaît pas dans la liste de l\'application du PC.</p></div>';
+  }
+  function admTests() {
+    var d = ADM.Q, th = {}, teams = admTeams(), h;
+    d.questions.forEach(function (q) { if (q.active !== false) th[q.theme] = (th[q.theme] || 0) + 1; });
+    h = '<div class="card"><h2>Lancer un test</h2><label>Titre</label><input id="adTt" value="Test de niveau">';
+    h += '<label>Thèmes</label><div class="adck">' + Object.keys(th).sort().map(function (k) { return '<label class="keep"><input type="checkbox" data-adth="' + esc(k) + '" checked> ' + esc(QZTH[k] || k) + ' (' + th[k] + ' questions)</label>'; }).join('') + '</div>';
+    h += '<label>Niveaux</label><div class="adck">' + Object.keys(ADLV).map(function (k) { return '<label class="keep"><input type="checkbox" data-adlv="' + k + '"> ' + ADLV[k] + '</label>'; }).join('') + '</div><p class="hint">Aucun niveau coché = tous les niveaux.</p>';
+    h += '<label>Équipes qui reçoivent le test</label><div class="adck">' + Object.keys(teams).sort().map(function (t) { return '<label class="keep"><input type="checkbox" data-adtq="' + esc(t) + '"> ' + esc(t) + ' (' + teams[t] + ' agents)</label>'; }).join('') + '</div>';
+    h += '<div class="adgrid"><div><label>Questions</label><input id="adN" type="number" min="5" max="60" value="20"></div><div><label>Seuil %</label><input id="adP" type="number" min="10" max="100" value="80"></div><div><label>Essais</label><input id="adE" type="number" min="1" max="10" value="3"></div><div><label>Minutes</label><input id="adM" type="number" min="1" max="120" value="15"></div></div>';
+    h += '<label>Répéter tous les … mois (vide = une seule fois)</label><input id="adR" type="number" min="1" max="24">';
+    h += '<label>Quand l\'agent reçoit le test (vide = tout de suite)</label><input id="adS" type="datetime-local">';
+    h += '<button class="pri" id="adGo">Lancer le test</button></div>';
+    var by = {}; d.asg.forEach(function (a) { (by[a.camp] = by[a.camp] || []).push(a); });
+    h += '<div class="card"><h2>Tests lancés</h2>';
+    if (!d.camps.length) h += '<p class="hint">Aucun test pour le moment.</p>';
+    d.camps.forEach(function (c) {
+      var L = by[c.id] || [], ok = L.filter(function (a) { return a.status === 'reussi'; }).length, open = ADM.open === c.id, fut = c.start_at && new Date(c.start_at) > new Date();
+      h += '<div class="adcamp"><div class="adl adhd" data-adop="' + c.id + '"><span><b>' + esc(c.title) + '</b><small>' + (c.at ? new Date(c.at).toLocaleDateString('fr-FR') : '') + (fut ? ' · reçu le ' + new Date(c.start_at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') + ' · ' + ok + '/' + L.length + ' réussi(s)' + (c.active ? '' : ' · terminé') + '</small></span><i>' + (open ? '&#9650;' : '&#9660;') + '</i></div>';
+      if (open) {
+        L.forEach(function (a) {
+          var s = QZST[a.status] || [a.status, '#777'];
+          h += '<div class="adl"><span><b>' + esc(a.name || a.agent) + '</b><small style="color:' + s[1] + '">' + s[0] + ' · ' + a.tries + '/' + c.max_try + ' essai(s)' + (a.best == null ? '' : ' · meilleur ' + a.best + ' %') + '</small></span><span class="adrow">' + (a.tries ? '<button data-addt="' + a.id + '">' + (ADM.det && ADM.det.id === a.id ? 'Masquer' : 'Détail') + '</button>' : '') + (a.status === 'bloque' ? '<button class="pri" data-adub="' + a.id + '">Débloquer</button>' : '') + '</span></div>';
+          if (ADM.det && ADM.det.id === a.id) h += admDetail();
+        });
+        if (!L.length) h += '<p class="hint">Aucun agent.</p>';
+        if (c.active) h += '<button class="danger" data-adstop="' + c.id + '" style="margin-top:8px">Arrêter ce test</button>';
+      }
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+  function admDetail() {
+    var D = ADM.det.data;
+    if (!D) return '<p class="hint">Chargement du détail…</p>';
+    if (!D.length) return '<p class="hint">Aucun essai.</p>';
+    var h = '<div class="addet">';
+    D.forEach(function (t) {
+      h += '<div class="adtry">Essai ' + t.n + ' — ' + (t.score == null ? 'non terminé' : t.score + ' %') + '</div>';
+      (t.questions || []).forEach(function (q, i) {
+        var good = q.given === q.ok, A = q.a || [];
+        h += '<div class="adq ' + (good ? 'ok' : 'ko') + '"><p>' + (i + 1) + '. ' + esc(q.q) + '</p><small>Réponse : ' + (q.given == null ? '—' : esc(A[q.given])) + (good ? '' : ' · Bonne réponse : ' + esc(A[q.ok])) + '</small></div>';
+      });
+    });
+    return h + '</div>';
+  }
+  function admErr(e) { S.msg = esc(e.message || e); S.cls = 'err'; keepScroll(render); }
+  function admMgrSet(p, ok) { admRpc('gp_adm_mgr', { p: p }).then(function (r) { ok && ok(r); admLoad(); }, admErr); }
+  function bindAdm() {
+    var app = $('app'), each = function (sel, fn) { var l = app.querySelectorAll(sel); for (var i = 0; i < l.length; i++) fn(l[i]); };
+    if ($('admRe')) $('admRe').onclick = function () { ADM.err = ''; keepScroll(render); };
+    if (!ADM.P || !ADM.Q) return;
+    each('[data-ads]', function (b) { b.onclick = function () { ADM.sub = b.getAttribute('data-ads'); S.msg = ''; render(); }; });
+    if ($('adCopy')) $('adCopy').onclick = function () { try { navigator.clipboard.writeText(ADM.code.code); this.textContent = 'Copié ✓'; } catch (e) {} };
+    if ($('adCodeOk')) $('adCodeOk').onclick = function () { ADM.code = null; keepScroll(render); };
+    if ($('adQ')) $('adQ').oninput = function () {
+      var q = this.value.trim().toLowerCase();
+      each('[data-adn]', function (r) { r.style.display = !q || r.getAttribute('data-adn').indexOf(q) >= 0 ? '' : 'none'; });
+    };
+    each('[data-adag]', function (b) { b.onclick = function () {
+      var id = b.getAttribute('data-adag'), a = ADM.P.agents.filter(function (x) { return x.id === id; })[0] || { name: id };
+      if (!confirm('Donner un nouveau code à ' + a.name + ' ?\nSon ancien code ne marchera plus.')) return;
+      b.disabled = true;
+      admRpc('gp_adm_agent_code', { p_agent: id }).then(function (r) {
+        ADM.code = { who: 'Nouveau code de ' + a.name, code: r.code, note: 'Code agent à 6 chiffres. Donnez-le à l\'agent : il ne sera plus jamais affiché.' };
+        window.scrollTo(0, 0); admLoad(); render();
+      }, admErr);
+    }; });
+    each('[data-adtm]', function (s) { s.onchange = function () { admMgrSet({ id: s.getAttribute('data-adtm'), team: s.value }, function () { flash('Équipe enregistrée'); }); }; });
+    each('[data-adpast]', function (c) { c.onchange = function () { admMgrSet({ id: c.getAttribute('data-adpast'), past: c.checked }, function () { flash('Droit enregistré'); }); }; });
+    each('[data-adauto]', function (c) { c.onchange = function () { admMgrSet({ id: c.getAttribute('data-adauto'), auto: c.checked }, function () { flash('Droit enregistré'); }); }; });
+    each('[data-adnc]', function (b) { b.onclick = function () {
+      var id = b.getAttribute('data-adnc'), m = ADM.P.managers.filter(function (x) { return x.id === id; })[0] || { name: id };
+      if (!confirm('Donner un nouveau code à ' + m.name + ' ?\nSon ancien code ne marchera plus.' + (id === S.mgr ? '\n\nC\'est votre propre compte : vous serez déconnecté et devrez utiliser le nouveau code.' : ''))) return;
+      admMgrSet({ id: id, newcode: true }, function (r) {
+        ADM.code = { who: 'Nouveau code de ' + m.name, code: admFmt(r.code), note: 'Code responsable. Il ne sera plus jamais affiché.' };
+        if (id === S.mgr) { S.pin = String(r.code); if (store.get('gp_mpin')) store.set('gp_mpin', S.pin); }
+        window.scrollTo(0, 0); render();
+      });
+    }; });
+    each('[data-addel]', function (b) { b.onclick = function () {
+      var id = b.getAttribute('data-addel'), m = ADM.P.managers.filter(function (x) { return x.id === id; })[0] || { name: id };
+      if (!confirm('Supprimer le responsable ' + m.name + ' ?\nIl ne pourra plus se connecter.')) return;
+      admMgrSet({ id: id, del: true }, function () { flash('Responsable supprimé'); });
+    }; });
+    if ($('adAdd')) $('adAdd').onclick = function () {
+      var nm = $('adNm').value.trim(); if (!nm) { alert('Entrez le nom du responsable.'); return; }
+      this.disabled = true;
+      admMgrSet({ name: nm, team: $('adNt').value }, function (r) {
+        ADM.code = { who: 'Code de ' + nm, code: admFmt(r.code), note: 'Code responsable. Donnez-le à ' + nm + ' : il ne sera plus jamais affiché.' };
+        window.scrollTo(0, 0); render();
+      });
+    };
+    each('[data-adop]', function (r) { r.onclick = function () { var id = +r.getAttribute('data-adop'); ADM.open = ADM.open === id ? null : id; ADM.det = null; keepScroll(render); }; });
+    each('[data-addt]', function (b) { b.onclick = function () {
+      var id = +b.getAttribute('data-addt');
+      if (ADM.det && ADM.det.id === id) { ADM.det = null; keepScroll(render); return; }
+      ADM.det = { id: id, data: null }; keepScroll(render);
+      admRpc('gp_adm_quiz_do', { p: { action: 'detail', asg: id } }).then(function (d) { if (ADM.det && ADM.det.id === id) { ADM.det.data = d || []; keepScroll(render); } }, admErr);
+    }; });
+    each('[data-adub]', function (b) { b.onclick = function () {
+      b.disabled = true;
+      admRpc('gp_adm_quiz_do', { p: { action: 'debloquer', asg: +b.getAttribute('data-adub') } }).then(function () { flash('Agent débloqué'); admLoad(); }, admErr);
+    }; });
+    each('[data-adstop]', function (b) { b.onclick = function () {
+      if (!confirm('Arrêter ce test ?\nLes agents qui ne l\'ont pas encore réussi ne le recevront plus.')) return;
+      admRpc('gp_adm_quiz_do', { p: { action: 'stop', camp: +b.getAttribute('data-adstop') } }).then(function () { flash('Test arrêté'); admLoad(); }, admErr);
+    }; });
+    if ($('adGo')) $('adGo').onclick = function () {
+      var pick = function (a) { var o = []; each('[' + a + ']', function (c) { if (c.checked) o.push(c.getAttribute(a)); }); return o; };
+      var themes = pick('data-adth'), levels = pick('data-adlv'), tms = pick('data-adtq');
+      if (!themes.length) { alert('Cochez au moins un thème.'); return; }
+      if (!tms.length) { alert('Cochez au moins une équipe.'); return; }
+      var agents = ADM.P.agents.filter(function (a) { return tms.indexOf(a.team) >= 0; }).map(function (a) { return a.id; });
+      var rep = $('adR').value.trim(), st = $('adS').value, when = st ? new Date(st) : null;
+      if (when && isNaN(when)) { alert('Date invalide.'); return; }
+      if (!confirm('Lancer « ' + ($('adTt').value.trim() || 'Test de niveau') + ' » pour ' + agents.length + ' agent(s) ?' + (when ? '\nIls le recevront le ' + when.toLocaleString('fr-FR') + '.' : ''))) return;
+      this.disabled = true;
+      admRpc('gp_adm_quiz_do', { p: { action: 'launch', title: $('adTt').value.trim(), kind: rep ? 'periodique' : 'niveau', themes: themes, levels: levels, agents: agents,
+        n: +$('adN').value || 20, pass: +$('adP').value || 80, max_try: +$('adE').value || 3, minutes: +$('adM').value || 15, repeat: rep, start_at: when ? when.toISOString() : '' } })
+        .then(function () { flash('Test lancé'); admLoad(); }, admErr);
+    };
+  }
+  if ('serviceWorker' in navigator && /github\.io$/.test(location.hostname)) { try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {} }
+function updSave() { var n = nCh(); $('sv').className = n && S.v ? 'on' : ''; $('svT').textContent = n + ' case(s) modifiée(s) — pas encore enregistrée(s)'; }
   $('svNo').onclick = function () { S.ch = {}; keepScroll(render); };
   $('svGo').onclick = function () {
     var ed = Object.keys(S.ch).map(function (k) { var p = k.split('|'); return { a: p[0], d: p[1], c: S.ch[k] }; });
