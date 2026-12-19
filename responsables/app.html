@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1f3a68">
+<link rel="apple-touch-icon" href="../icon-192.png">
+<title>Espace billettiste — Application complète</title>
+<style>
+body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #eef1f5; font-family: "Segoe UI", Roboto, Arial, sans-serif; color: #1d2330; padding: 20px; box-sizing: border-box; }
+.box { background: #fff; border: 1px solid #d5dbe4; border-radius: 14px; padding: 26px; max-width: 420px; width: 100%; box-shadow: 0 8px 30px rgba(20,30,50,.08); }
+h1 { font-size: 21px; margin: 0 0 4px; } .sub { color: #5b6577; margin-bottom: 18px; font-size: 14px; }
+label { display: block; font-size: 13px; color: #5b6577; margin-bottom: 6px; }
+input { width: 100%; box-sizing: border-box; font-size: 20px; letter-spacing: 2px; padding: 10px 12px; border: 1px solid #b9c2cf; border-radius: 8px; text-transform: uppercase; }
+button { margin-top: 14px; width: 100%; font-size: 16px; padding: 12px; background: #1f3a68; color: #fff; border: 0; border-radius: 8px; }
+.err { background: #fdecec; color: #a32020; padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; font-size: 14px; }
+.hint { color: #5b6577; font-size: 13px; margin-top: 14px; line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="box" id="box"><h1>Espace billettiste</h1><div class="sub">Application complète — administrateur</div><p>Chargement…</p></div>
+<script type="text/plain" id="gpwBoot">
+// ===== Version téléphone de l'application : mêmes écrans, mêmes données que le PC =====
+(function () {
+  var LS = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var W = { by: Math.random().toString(36).slice(2, 10), ver: 0, sent: '', soon: null, busy: false, url: LS('gp_u'), key: LS('gp_k'), mgr: LS('gp_mgr') || 'admin', pin: LS('gp_mpin') };
+  var init0 = window.onload;
+  function rpc(n, b) {
+    return fetch(String(W.url).replace(/\/+$/, '') + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: W.key, Authorization: 'Bearer ' + W.key, 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('Erreur ' + r.status)); if (j && j.error) throw new Error(j.error); return j; }); });
+  }
+  function clean(d) { var o = {}; for (var k in d) if (d.hasOwnProperty(k) && k !== 'view' && k !== 'lastFile' && k !== '_fullVer') o[k] = d[k]; return o; }
+  function hm() { var t = new Date(); return ('0' + t.getHours()).slice(-2) + ':' + ('0' + t.getMinutes()).slice(-2); }
+  function st(msg) { try { setStatus(msg); } catch (e) {} }
+  function cover(html) {
+    var c = document.getElementById('gpwCover');
+    if (!c) { c = document.createElement('div'); c.id = 'gpwCover'; c.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#eef1f5;display:flex;align-items:center;justify-content:center;font-family:Segoe UI,Arial,sans-serif;padding:20px'; document.body.appendChild(c); }
+    c.innerHTML = '<div style="background:#fff;border:1px solid #d5dbe4;border-radius:12px;padding:26px;max-width:420px;width:100%;box-shadow:0 8px 30px rgba(20,30,50,.08);font-size:15px;color:#1d2330">' + html + '</div>';
+    return c;
+  }
+  function uncover() { var c = document.getElementById('gpwCover'); if (c) c.parentNode.removeChild(c); }
+  function login(err) { try { localStorage.removeItem('gp_mpin'); } catch (x) {} if (err) { try { sessionStorage.setItem('gpwErr', err); } catch (x) {} } location.reload(); }
+  function start() {
+    cover('Chargement des données…');
+    rpc('gp_adm_full_get', { p_mgr: W.mgr, p_pin: W.pin, p_since: -1 }).then(function (r) {
+      if (!r || !r.data) { cover('<b>Les données ne sont pas encore en ligne.</b><p>Ouvrez une fois l\'application sur le PC (connecté à internet) : elle envoie automatiquement les données. Puis rouvrez cette page.</p>'); return; }
+      try { localStorage.setItem('gp', JSON.stringify(r.data)); } catch (e) {}
+      W.ver = r.ver; W.sent = JSON.stringify(clean(r.data));
+      uncover();
+      init0 && init0();
+      var sn = window.saveNow;
+      window.saveNow = function () { sn.apply(this, arguments); soon(); };
+      st('Données en ligne (version ' + W.ver + ')');
+      setInterval(poll, 20000);
+      document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+      soon();
+    }).catch(function (e) {
+      if (/code|inconnu|essais|administrateur/i.test(e.message)) { try { localStorage.removeItem('gp_mpin'); } catch (x) {} login(e.message); }
+      else cover('<b>Connexion impossible</b><p>' + esc(e.message) + '</p><button onclick="location.reload()">Réessayer</button>');
+    });
+  }
+  function soon() { if (W.soon) clearTimeout(W.soon); W.soon = setTimeout(function () { W.soon = null; push(); }, 1500); st('Enregistrement…'); }
+  function push() {
+    if (W.busy) { soon(); return; }
+    var txt = JSON.stringify(clean(data));
+    if (txt === W.sent) { st('Enregistré en ligne à ' + hm()); return; }
+    W.busy = true;
+    rpc('gp_adm_full_put', { p_mgr: W.mgr, p_pin: W.pin, p: JSON.parse(txt), p_base: W.ver, p_by: W.by }).then(function (r) {
+      W.busy = false;
+      if (r && r.ok) { W.ver = r.ver; W.sent = txt; st('Enregistré en ligne à ' + hm() + ' — le PC le reprendra automatiquement'); return; }
+      if (r && r.conflict) {
+        rpc('gp_adm_full_get', { p_mgr: W.mgr, p_pin: W.pin, p_since: -1 }).then(function (r2) {
+          adopt(r2, 'Le PC venait d\'envoyer une version plus récente : elle est chargée. Refaites votre dernière modification si elle n\'apparaît pas.', true);
+        });
+      }
+    }).catch(function (e) { W.busy = false; st('⚠ Pas encore enregistré en ligne (' + e.message + ') — nouvel essai…'); setTimeout(soon, 8000); });
+  }
+  function poll() {
+    if (W.busy || W.soon || document.hidden) return;
+    rpc('gp_adm_full_get', { p_mgr: W.mgr, p_pin: W.pin, p_since: W.ver }).then(function (r) {
+      if (r && r.ver > W.ver && r.data && !W.soon && !W.busy) adopt(r, 'Le planning a été mis à jour depuis le PC.');
+    }).catch(function () {});
+  }
+  function adopt(r, msg, alertIt) {
+    if (!r || !r.data) return;
+    try { pushUndo(); } catch (e) {}
+    var nd = r.data; if (data && data.view) nd.view = data.view;
+    data = nd; W.ver = r.ver; W.sent = JSON.stringify(clean(nd));
+    try { localStorage.setItem('gp', JSON.stringify(nd)); } catch (e) {}
+    try { renderBrush(); renderGridHeaderWarn(); refreshSide(); updUndo(); } catch (e) {}
+    if (alertIt) alert(msg); else toast(msg);
+    st('À jour (version ' + W.ver + ')');
+  }
+  var gone = false;
+  var go = function () { if (gone) return; gone = true; if (!W.pin) login(); else start(); };
+  window.onload = go; window.addEventListener('load', go);
+  (function wait() { if (document.readyState === 'complete') setTimeout(go, 50); else setTimeout(wait, 100); })();
+})();
+
+</script>
+<script>
+(function () {
+  var LS = function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  var url = LS('gp_u'), key = LS('gp_k'), mgr = LS('gp_mgr') || 'admin', box = document.getElementById('box');
+  var esc = function (s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
+  var head = '<h1>Espace billettiste</h1><div class="sub">Application complète — administrateur</div>';
+  function rpc(n, b) {
+    return fetch(String(url).replace(/\/+$/, '') + '/rest/v1/rpc/' + n, { method: 'POST', headers: { apikey: key, Authorization: 'Bearer ' + key, 'Content-Type': 'application/json' }, body: JSON.stringify(b) })
+      .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('Erreur ' + r.status)); if (j && j.error) throw new Error(j.error); return j; }); });
+  }
+  function form(err) {
+    box.innerHTML = head + (err ? '<div class="err">' + esc(err) + '</div>' : '') + '<label>Votre code administrateur</label><input id="pin" autocomplete="off" autocapitalize="characters"><button id="go">Ouvrir l\'application</button>' +
+      '<p class="hint">C\'est la même application que sur le PC, avec les mêmes données. Ce que vous changez ici est repris automatiquement par le PC (et l\'inverse).</p>';
+    var go = function () {
+      var p = String(document.getElementById('pin').value || '').replace(/[^A-Za-z0-9]/g, '').toUpperCase(); if (!p) return;
+      box.innerHTML = head + '<p>Vérification du code…</p>';
+      rpc('gp_adm_check', { p_mgr: mgr, p_pin: p }).then(function (r) {
+        if (!r || !r.admin) throw new Error('Ce code n\'est pas celui de l\'administrateur.');
+        try { localStorage.setItem('gp_mpin', p); localStorage.setItem('gp_mgr', mgr); } catch (e) {}
+        load(p);
+      }).catch(function (e) { form(e.message); });
+    };
+    document.getElementById('go').onclick = go;
+    document.getElementById('pin').onkeydown = function (e) { if (e.keyCode === 13) go(); };
+    document.getElementById('pin').focus();
+  }
+  function load(pin) {
+    box.innerHTML = head + '<p>Ouverture de l\'application…</p>';
+    rpc('gp_adm_src_get', { p_mgr: mgr, p_pin: pin }).then(function (r) {
+      if (!r || !r.txt) { box.innerHTML = head + '<p><b>L\'application n\'est pas encore en ligne.</b></p><p class="hint">Ouvrez une fois l\'application sur le PC (connecté à internet), attendez une minute, puis rouvrez cette page.</p><button onclick="location.reload()">Réessayer</button>'; return; }
+      var h = String(r.txt).replace(/^\uFEFF/, '').replace(/<HTA:APPLICATION[^>]*>/i, '');
+      h = h.replace(/<meta charset="utf-8">/i, '<meta charset="utf-8">\n<meta name="viewport" content="width=1280">\n<meta name="robots" content="noindex">');
+      h = h.replace(/<title>[^<]*<\/title>/i, '<title>Espace billettiste — Application complète</title>');
+      var boot = '<scr' + 'ipt>' + document.getElementById('gpwBoot').textContent + '</scr' + 'ipt>';
+      var k = h.toLowerCase().lastIndexOf('</body>');
+      h = k >= 0 ? h.slice(0, k) + boot + h.slice(k) : h + boot;
+      document.open(); document.write(h); document.close();
+    }).catch(function (e) {
+      if (/code|inconnu|essais|administrateur/i.test(e.message)) { try { localStorage.removeItem('gp_mpin'); } catch (x) {} form(e.message); }
+      else box.innerHTML = head + '<div class="err">' + esc(e.message) + '</div><button onclick="location.reload()">Réessayer</button>';
+    });
+  }
+  if (!url || !key) { box.innerHTML = head + '<p><b>Lien incomplet.</b></p><p class="hint">Ouvrez d\'abord l\'espace responsables avec votre lien habituel sur ce téléphone, puis revenez ici.</p>'; return; }
+  var e0 = ''; try { e0 = sessionStorage.getItem('gpwErr') || ''; sessionStorage.removeItem('gpwErr'); } catch (x) {}
+  var p0 = LS('gp_mpin');
+  if (p0 && !e0) load(p0); else form(e0);
+})();
+</script>
+</body>
+</html>
