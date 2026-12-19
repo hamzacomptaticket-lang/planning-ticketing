@@ -233,6 +233,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
 .adq { border-left: 3px solid #13703b; padding: 4px 8px; margin: 6px 0; background: #fff; border-radius: 4px; } .adq.ko { border-left-color: #b3261e; } .adq p { margin: 0 0 2px; font-size: 13.5px; } .adq small { font-size: 12.5px; color: var(--mut); }
 .tabs button.k-ad.on > i { background: #fde7e3; }
 #adQ, #adTt, #adNm, #adNt, #adR, #adS, .adgrid input, [data-adtm] { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #b9c2cf; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+#aeN, #aeT, #aeTn, #anN, #anT, #anTn, #lkD, #rcN, #rcA { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #b9c2cf; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
 </style>
 </head>
 <body>
@@ -661,7 +662,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     };
   }
     /* ===== Administration (compte administrateur) ===== */
-  var ADM = { sub: 'ag', P: null, Q: null, busy: false, err: '', code: null, det: null, open: null };
+  var ADM = { sub: 'ar', S: null, edit: null, P: null, Q: null, busy: false, err: '', code: null, det: null, open: null };
   var ADLV = { debutant: 'Débutant', intermediaire: 'Intermédiaire', avance: 'Avancé' };
   function admCheck() {
     if (S.adm !== undefined || !S.v) return;
@@ -671,8 +672,8 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
   function admRpc(n, b) { b = b || {}; b.p_mgr = S.mgr; b.p_pin = S.pin; return rpc(n, b); }
   function admLoad() {
     if (ADM.busy) return; ADM.busy = true;
-    Promise.all([admRpc('gp_adm_people'), admRpc('gp_adm_quiz')]).then(function (r) {
-      ADM.P = r[0]; ADM.Q = r[1]; ADM.busy = false; ADM.err = ''; if (S.tab === 'adm') keepScroll(render);
+    Promise.all([admRpc('gp_adm_people'), admRpc('gp_adm_quiz'), admRpc('gp_adm_settings').catch(function () { return null; })]).then(function (r) {
+      ADM.P = r[0]; ADM.Q = r[1]; ADM.S = r[2]; ADM.busy = false; ADM.err = ''; if (S.tab === 'adm') keepScroll(render);
     }, function (e) { ADM.busy = false; ADM.err = e.message; if (S.tab === 'adm') keepScroll(render); });
   }
   function admFmt(c) { c = String(c || ''); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; }
@@ -683,9 +684,9 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       return '<div class="card"><p class="hint">Chargement de l\'administration…</p></div>';
     }
     var h = '<div class="card"><h2>&#128737; Administration</h2><p class="hint">Réservé à l\'administrateur. Un nouveau code s\'affiche une seule fois : notez-le avant de continuer.</p><div class="adseg">' +
-      [['ag', 'Codes des agents'], ['mg', 'Responsables'], ['qz', 'Tests de niveau']].map(function (x) { return '<button data-ads="' + x[0] + '"' + (ADM.sub === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>';
+      [['ar', 'Agents et réglages'], ['ag', 'Codes des agents'], ['mg', 'Responsables'], ['qz', 'Tests de niveau']].map(function (x) { return '<button data-ads="' + x[0] + '"' + (ADM.sub === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; }).join('') + '</div></div>';
     if (ADM.code) h += '<div class="card adcode"><small>' + esc(ADM.code.who) + '</small><b>' + esc(ADM.code.code) + '</b><p class="hint">' + esc(ADM.code.note) + '</p><div class="adrow"><button id="adCopy">Copier</button><button class="pri" id="adCodeOk">J\'ai noté le code</button></div></div>';
-    if (ADM.sub === 'ag') h += admAgents(); else if (ADM.sub === 'mg') h += admMgrs(); else h += admTests();
+    if (ADM.sub === 'ar') h += admAR(); else if (ADM.sub === 'ag') h += admAgents(); else if (ADM.sub === 'mg') h += admMgrs(); else h += admTests();
     return h;
   }
   function admAgents() {
@@ -758,12 +759,72 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     });
     return h + '</div>';
   }
+  var ADOP = { agent_add: 'Agent ajouté', agent_edit: 'Agent modifié', agent_del: 'Agent supprimé', lock: 'Verrou du planning', recup: 'Réglages des récupérations' };
+  function admAR() {
+    var P = ADM.P, St = ADM.S || {}, teams = Object.keys(admTeams()).sort(), h;
+    var tOpt = function (sel) { return teams.map(function (t) { return '<option' + (t === sel ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '<option value="__new">+ Nouvelle équipe…</option>'; };
+    h = '<div class="card"><h2>Agents</h2>';
+    if (St.waiting) h += '<div class="msg info">' + St.waiting + ' changement(s) déjà appliqué(s) en ligne, en attente de l\'application du PC (elle les reprend dès qu\'elle est ouverte).</div>';
+    var by = {}; P.agents.forEach(function (a) { var t = a.team || 'Sans équipe'; (by[t] = by[t] || []).push(a); });
+    Object.keys(by).forEach(function (t) {
+      h += '<div class="adteam">' + esc(t) + '</div>';
+      by[t].forEach(function (a) {
+        if (ADM.edit === a.id) {
+          h += '<div class="admg"><label>Nom</label><input id="aeN" value="' + esc(a.name) + '"><label>Équipe</label><select id="aeT">' + tOpt(a.team) + '</select><input id="aeTn" placeholder="Nom de la nouvelle équipe" style="display:none;margin-top:6px">' +
+            '<div class="adrow" style="margin-top:10px"><button id="aeX">Annuler</button><button class="pri" id="aeOk" data-id="' + esc(a.id) + '">Enregistrer</button></div></div>';
+        } else {
+          h += '<div class="adl"><span><b>' + esc(a.name) + '</b></span><span class="adrow"><button data-aded="' + esc(a.id) + '">Modifier</button><button class="danger" data-adrm="' + esc(a.id) + '">Supprimer</button></span></div>';
+        }
+      });
+    });
+    h += '<h2 style="margin-top:20px">Ajouter un agent</h2><label>Nom et prénom</label><input id="anN" placeholder="NOM Prénom"><label>Équipe</label><select id="anT">' + tOpt(teams[0]) + '</select><input id="anTn" placeholder="Nom de la nouvelle équipe" style="display:none;margin-top:6px">' +
+      '<button class="pri" id="anOk">Ajouter l\'agent</button><p class="hint" style="margin-top:8px">Ensuite, donnez-lui un code dans « Codes des agents ». Son niveau (R / C / F) se règle uniquement sur l\'application du PC.</p></div>';
+    h += '<div class="card"><h2>Verrou du planning</h2><p class="hint">Les jours jusqu\'à cette date ne peuvent plus être modifiés (ni par les responsables, ni par les récupérations). Actuellement : <b>' + (St.lock ? new Date(St.lock + 'T12:00:00').toLocaleDateString('fr-FR') : 'aucun verrou') + '</b>.</p>' +
+      '<label>Verrouiller jusqu\'au</label><input id="lkD" type="date" value="' + esc(St.lock || '') + '"><div class="adrow" style="margin-top:10px"><button id="lkNo">Retirer le verrou</button><button class="pri" id="lkOk">Enregistrer le verrou</button></div></div>';
+    h += '<div class="card"><h2>Récupérations</h2><label>Récupération possible seulement s\'il y a plus de … personnes en service ce jour-là</label><input id="rcN" type="number" min="0" max="99" value="' + esc(St.threshold == null ? '' : St.threshold) + '">' +
+      '<label>Acceptation automatique des demandes</label><select id="rcA"><option value="">Ne pas changer</option><option value="1">Oui, accepter automatiquement</option><option value="0">Non, décision d\'un responsable</option></select><button class="pri" id="rcOk">Enregistrer</button></div>';
+    if ((St.ops || []).length) {
+      h += '<div class="card"><h2>Derniers changements faits en ligne</h2>';
+      St.ops.forEach(function (o) {
+        var f = o.f || {}, d = f.name || (o.op === 'lock' ? (f.until ? 'jusqu\'au ' + new Date(f.until + 'T12:00:00').toLocaleDateString('fr-FR') : 'retiré') : o.op === 'recup' ? 'seuil ' + f.min : '');
+        h += '<div class="adl"><span><b>' + esc(ADOP[o.op] || o.op) + (d ? ' · ' + esc(d) : '') + '</b><small>' + esc(o.by || '') + ' · ' + new Date(o.at).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</small><small class="' + (o.ok ? 'ok' : 'ko') + '">' + (o.ok ? 'Repris par le PC' : 'En attente du PC') + '</small></span></div>';
+      });
+      h += '</div>';
+    }
+    return h;
+  }
+  function admOp(p, msg) { return admRpc('gp_adm_op', { p: p }).then(function (r) { ADM.edit = null; flash(msg); admLoad(); return r; }, admErr); }
+  function bindAR() {
+    var app = $('app'), each = function (sel, fn) { var l = app.querySelectorAll(sel); for (var i = 0; i < l.length; i++) fn(l[i]); };
+    var newTeam = function (sel, inp) { if (!$(sel)) return; $(sel).onchange = function () { $(inp).style.display = this.value === '__new' ? '' : 'none'; if (this.value === '__new') $(inp).focus(); }; };
+    var team = function (sel, inp) { var v = $(sel).value; return v === '__new' ? $(inp).value.trim() : v; };
+    newTeam('aeT', 'aeTn'); newTeam('anT', 'anTn');
+    each('[data-aded]', function (b) { b.onclick = function () { ADM.edit = b.getAttribute('data-aded'); keepScroll(render); }; });
+    if ($('aeX')) $('aeX').onclick = function () { ADM.edit = null; keepScroll(render); };
+    if ($('aeOk')) $('aeOk').onclick = function () {
+      var n = $('aeN').value.trim(), t = team('aeT', 'aeTn'); if (!n || !t) { alert('Nom et équipe obligatoires.'); return; }
+      this.disabled = true; admOp({ op: 'agent_edit', id: this.getAttribute('data-id'), name: n, team: t }, 'Agent modifié');
+    };
+    each('[data-adrm]', function (b) { b.onclick = function () {
+      var id = b.getAttribute('data-adrm'), a = ADM.P.agents.filter(function (x) { return x.id === id; })[0] || { name: id };
+      if (!confirm('Supprimer ' + a.name + ' ?\nSon planning sera aussi supprimé (sur le PC, « Annuler » permet de revenir en arrière).')) return;
+      b.disabled = true; admOp({ op: 'agent_del', id: id }, 'Agent supprimé');
+    }; });
+    if ($('anOk')) $('anOk').onclick = function () {
+      var n = $('anN').value.trim(), t = team('anT', 'anTn'); if (!n) { alert('Entrez le nom de l\'agent.'); return; } if (!t) { alert('Choisissez ou tapez une équipe.'); return; }
+      this.disabled = true; admOp({ op: 'agent_add', name: n, team: t }, 'Agent ajouté');
+    };
+    if ($('lkOk')) $('lkOk').onclick = function () { var d = $('lkD').value; if (!d) { alert('Choisissez une date.'); return; } if (!confirm('Verrouiller le planning jusqu\'au ' + new Date(d + 'T12:00:00').toLocaleDateString('fr-FR') + ' ?')) return; admOp({ op: 'lock', until: d }, 'Planning verrouillé'); };
+    if ($('lkNo')) $('lkNo').onclick = function () { if (!confirm('Retirer le verrou du planning ?')) return; admOp({ op: 'lock', until: '' }, 'Verrou retiré'); };
+    if ($('rcOk')) $('rcOk').onclick = function () { var a = $('rcA').value; admOp({ op: 'recup', min: $('rcN').value, auto: a === '' ? null : a === '1' }, 'Réglages enregistrés'); };
+  }
   function admErr(e) { S.msg = esc(e.message || e); S.cls = 'err'; keepScroll(render); }
   function admMgrSet(p, ok) { admRpc('gp_adm_mgr', { p: p }).then(function (r) { ok && ok(r); admLoad(); }, admErr); }
   function bindAdm() {
     var app = $('app'), each = function (sel, fn) { var l = app.querySelectorAll(sel); for (var i = 0; i < l.length; i++) fn(l[i]); };
     if ($('admRe')) $('admRe').onclick = function () { ADM.err = ''; keepScroll(render); };
     if (!ADM.P || !ADM.Q) return;
+    if (ADM.sub === 'ar') bindAR();
     each('[data-ads]', function (b) { b.onclick = function () { ADM.sub = b.getAttribute('data-ads'); S.msg = ''; render(); }; });
     if ($('adCopy')) $('adCopy').onclick = function () { try { navigator.clipboard.writeText(ADM.code.code); this.textContent = 'Copié ✓'; } catch (e) {} };
     if ($('adCodeOk')) $('adCodeOk').onclick = function () { ADM.code = null; keepScroll(render); };
