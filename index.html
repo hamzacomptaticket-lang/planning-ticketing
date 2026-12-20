@@ -241,6 +241,16 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
 .mlq button { margin: 0; } .mlq .hint { flex: 1 1 220px; margin: 0; }
 .mlm.e { color: #b00020; }
 .tabs button.k-em.on > i { background: #fde7e3; }
+/* suggestions & idées */
+.tabs button.k-id.on > i { background: #fff3c4; }
+.idk { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 2px; } .idk button { margin: 0; padding: 6px 10px; font-size: 13px; border-radius: 999px; } .idk button.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+.idit { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: #fff; }
+.idit.new { box-shadow: 0 0 0 2px #f2b705; }
+.idit b { display: block; font-size: 15px; } .idit small { color: var(--mut); font-size: 12px; } .idit p { margin: 6px 0 0; font-size: 14px; white-space: pre-wrap; }
+.idrep { background: #f1f7ff; border-left: 3px solid #2a6ad8; border-radius: 6px; padding: 7px 10px; margin-top: 8px; font-size: 14px; white-space: pre-wrap; }
+.idst { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 4px; }
+.idst.nouvelle { background: #e8eefb; color: #2a4f9a; } .idst.etude { background: #fff1d6; color: #9a5b00; } .idst.retenue { background: #dff3e6; color: #13703b; } .idst.faite { background: #13703b; color: #fff; } .idst.non_retenue { background: #eceff3; color: #5b6475; }
+.idanon { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; } .idanon input { width: auto; margin: 0; }
 @media (min-width: 900px) { .tabs button.k-em > i { background: #d9534f !important; } }
 
 /* accueil agent */
@@ -364,6 +374,7 @@ footer { color: #98a2b3; } footer::before { display: none; }
 .tabs button.k-em > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-10 6L2 7'/%3E%3C/svg%3E"); }
 .tabs button.k-vo > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E"); }
 .tabs button.k-qz > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11l3 3L22 4'/%3E%3Cpath d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'/%3E%3C/svg%3E"); }
+.tabs button.k-id > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3Cpath d='M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0 1.3.4 2.6 1.5 3.5.8.8 1.3 1.5 1.4 2.5'/%3E%3C/svg%3E"); }
 
 /* menu mobile (barre du bas) */
 .tabs { background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -2px 10px rgba(16,24,40,.05); }
@@ -485,7 +496,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
     if (S.tab === 'plan') h += homeHtml();
-    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button></div>';
+    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button><button id="tbIdea" class="k-id' + (S.tab === 'idea' ? ' on' : '') + '"><i>&#128161;</i>Idées<span id="idBadge">' + idBadge() + '</span></button></div>';
     if (S.tab === 'test') {
       h += S.qz || S.qr ? qzHtml() : '<div class="card"><p class="hint">Aucun test à passer.</p></div>';
       app.innerHTML = h + foot();
@@ -509,6 +520,12 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
       h += mailHtml();
       app.innerHTML = h + foot();
       bindTabs(); bindMail(); badge();
+      return;
+    }
+    if (S.tab === 'idea') {
+      h += idHtml();
+      app.innerHTML = h + foot();
+      bindTabs(); bindIdea(); badge();
       return;
     }
     if (S.tab === 'kb') {
@@ -1788,7 +1805,67 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if ($('tbMail')) $('tbMail').onclick = function () { if (S.tab !== 'mail') { S.tab = 'mail'; S.msg = ''; render(); } };
     if ($('tbTest')) $('tbTest').onclick = function () { if (S.tab !== 'test') { S.tab = 'test'; S.msg = ''; render(); } };
     if ($('tbVol')) $('tbVol').onclick = function () { if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
+    if ($('tbIdea')) $('tbIdea').onclick = function () { if (S.tab !== 'idea') { S.tab = 'idea'; S.msg = ''; S.idf = null; render(); idLoad(true); } };
   }
+  // ===== Suggestions & idées (l'agent propose, le responsable de son équipe répond) =====
+  var IDCAT = [['organisation', '🏢 Organisation du service'], ['planning', '📅 Planning / horaires'], ['outils', '🛠️ Outils / Amadeus'], ['formation', '🎓 Formation'], ['client', '🤝 Service client'], ['autre', '💡 Autre idée']];
+  var IDST = { nouvelle: 'Envoyée', etude: 'En étude', retenue: 'Retenue', faite: 'Mise en place', non_retenue: 'Non retenue' };
+  function idCat(c) { for (var i = 0; i < IDCAT.length; i++) if (IDCAT[i][0] === c) return IDCAT[i][1]; return c; }
+  function idDate(s) { var d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
+  function idNew() { return (S.I || []).filter(function (x) { return x.new; }).length; }
+  function idBadge() { var n = idNew(); return n ? ' <i class="bdg">' + n + '</i>' : ''; }
+  function idLoad(markSeen) {
+    if (!S.view || !S.agent || !S.pin) return Promise.resolve();
+    return rpc('gp_idea_mine', { p_agent: S.agent, p_pin: S.pin }).then(function (l) {
+      S.I = l || []; S.Ierr = '';
+      if (S.tab === 'idea') { var ae = document.activeElement; if (!(ae && /^idf/.test(ae.id || ''))) render(); }
+      else { var b = $('idBadge'); if (b) b.innerHTML = idBadge(); }
+      if (markSeen && idNew()) rpc('gp_idea_seen', { p_agent: S.agent, p_pin: S.pin }).catch(function () {});
+    }).catch(function (e) { S.Ierr = e.message; if (S.tab === 'idea') render(); });
+  }
+  function idHtml() {
+    var f = S.idf || (S.idf = { cat: 'organisation', title: '', body: '', anon: false }), o = '';
+    IDCAT.forEach(function (c) { o += '<button type="button" data-idc="' + c[0] + '"' + (f.cat === c[0] ? ' class="on"' : '') + '>' + c[1] + '</button>'; });
+    var h = '<div class="card"><h2>&#128161; Suggestions &amp; idées</h2><p class="hint">Une idée pour améliorer le travail de l\'équipe, le service aux clients, les outils ou l\'organisation ? Proposez-la ici : le responsable de votre équipe la lit et vous répond. Vous suivez ensuite son état ci-dessous.</p>' +
+      '<label>Catégorie</label><div class="idk" id="idfCat">' + o + '</div>' +
+      '<label>Titre</label><input type="text" id="idfTitle" maxlength="120" placeholder="ex. Un mémo des commandes Amadeus les plus utilisées" value="' + esc(f.title) + '">' +
+      '<label>Votre idée</label><textarea id="idfBody" style="width:100%;padding:10px;font-size:15px;resize:vertical" rows="5" maxlength="2000" placeholder="Expliquez votre idée : le problème constaté, ce que vous proposez, ce que ça apporterait…">' + esc(f.body) + '</textarea>' +
+      '<label class="idanon"><input type="checkbox" id="idfAnon"' + (f.anon ? ' checked' : '') + '> Envoyer de façon anonyme (votre nom ne sera pas montré au responsable)</label>' +
+      '<div id="idfErr"></div><button class="pri" id="idfSend">&#128161; Envoyer mon idée</button></div>';
+    h += '<div class="card"><h2>Mes idées</h2>';
+    if (!S.I) h += '<p class="hint">' + (S.Ierr ? 'Impossible de charger : ' + esc(S.Ierr) : 'Chargement…') + '</p>';
+    else if (!S.I.length) h += '<p class="hint">Vous n\'avez encore envoyé aucune idée.</p>';
+    else S.I.forEach(function (x) {
+      h += '<div class="idit' + (x.new ? ' new' : '') + '"><b>' + esc(x.title) + '</b><small>' + esc(idCat(x.cat)) + ' · ' + idDate(x.created) + (x.anon ? ' · anonyme' : '') + ' <span class="idst ' + esc(x.status) + '">' + esc(IDST[x.status] || x.status) + '</span>' + (x.new ? ' <span class="idst etude">Nouveau</span>' : '') + '</small>' +
+        '<p>' + esc(x.body) + '</p>' +
+        (x.reply ? '<div class="idrep"><b style="font-size:13px">Réponse' + (x.reply_by ? ' de ' + esc(x.reply_by) : '') + (x.reply_at ? ' · ' + idDate(x.reply_at) : '') + '</b>' + esc(x.reply) + '</div>' : '') +
+        (x.status === 'nouvelle' ? '<button type="button" data-iddel="' + x.id + '" style="margin-top:8px;font-size:13px;padding:5px 10px">Retirer</button>' : '') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function bindIdea() {
+    var f = S.idf; if (!f || !$('idfSend')) return;
+    var keep = function () { f.title = $('idfTitle').value; f.body = $('idfBody').value; f.anon = $('idfAnon').checked; };
+    $('idfTitle').oninput = keep; $('idfBody').oninput = keep; $('idfAnon').onchange = keep;
+    var cs = $('idfCat').querySelectorAll('[data-idc]');
+    for (var i = 0; i < cs.length; i++) cs[i].onclick = function () { keep(); f.cat = this.getAttribute('data-idc'); var all = $('idfCat').querySelectorAll('[data-idc]'); for (var j = 0; j < all.length; j++) all[j].className = all[j] === this ? 'on' : ''; };
+    $('idfSend').onclick = function () {
+      keep(); var b = this, e = $('idfErr');
+      if (f.title.replace(/\s/g, '').length < 3) { e.innerHTML = '<p class="bad">Donnez un titre à votre idée.</p>'; return; }
+      if (f.body.replace(/\s/g, '').length < 5) { e.innerHTML = '<p class="bad">Expliquez votre idée en quelques mots.</p>'; return; }
+      b.disabled = true; b.textContent = 'Envoi…'; e.innerHTML = '';
+      rpc('gp_idea_send', { p_agent: S.agent, p_pin: S.pin, p_cat: f.cat, p_title: f.title, p_body: f.body, p_anon: !!f.anon })
+        .then(function () { S.idf = null; S.msg = '✔ Merci ! Votre idée a été envoyée ' + (f.anon ? 'anonymement ' : '') + 'au responsable de votre équipe.'; S.cls = 'ok'; return idLoad(false); })
+        .then(function () { render(); window.scrollTo(0, 0); })
+        .catch(function (x) { e.innerHTML = '<p class="bad">Non envoyée : ' + esc(x.message) + '</p>'; b.disabled = false; b.textContent = '💡 Envoyer mon idée'; });
+    };
+    var ds = $('app').querySelectorAll('[data-iddel]');
+    for (var k = 0; k < ds.length; k++) ds[k].onclick = function () {
+      if (!confirm('Retirer cette idée ?')) return;
+      rpc('gp_idea_del', { p_agent: S.agent, p_pin: S.pin, p_id: +this.getAttribute('data-iddel') }).then(function () { return idLoad(false); }).catch(function (x) { alert(x.message); });
+    };
+  }
+  setInterval(function () { if (!document.hidden && S.view && !QZL()) idLoad(S.tab === 'idea'); }, 300000);
   $('bell').onclick = function () { S.tab = 'notif'; S.conv = null; S.msg = ''; render(); pollNotifs(); window.scrollTo(0, 0); };
   function bye(ag, pin) {
     if (!ag || !pin || !URL_) return;
@@ -2874,7 +2951,7 @@ var FLYN = window.FlynEngine;
     enter();
   }
   function enter() {
-    load().then(function () { S.msg = ''; S.rp = null; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; CH.reset(); CH.start(); render(); pollNotifs(); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
+    load().then(function () { S.msg = ''; S.rp = null; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; S.I = null; S.idf = null; CH.reset(); CH.start(); render(); pollNotifs(); idLoad(false); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
   }
   function send() {
     var p = plan(); S.motif = $('mo').value.trim();
@@ -2883,7 +2960,7 @@ var FLYN = window.FlynEngine;
       .then(function () { S.msg = '✔ Demande envoyée. Elle attend la validation de votre responsable.'; S.cls = 'ok'; S.sel = null; S.motif = ''; return load(); })
       .then(render).catch(function (e) { S.msg = 'Demande refusée : ' + esc(e.message); S.cls = 'err'; render(); });
   }
-  $('out').onclick = function () { store.del('gp_keep'); CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.qz = null; S.qt = null; S.qr = null; qzStop(); S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; PICK = null; render(); };
+  $('out').onclick = function () { store.del('gp_keep'); CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.qz = null; S.qt = null; S.qr = null; qzStop(); S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; S.I = null; S.idf = null; PICK = null; render(); };
   S.agent = store.get('gp_agent') || null;
   if (!URL_ || !KEY) { render(); return; }
   rpc('gp_list_agents').then(function (l) { S.agents = l || []; var kp = null; try { kp = JSON.parse(store.get('gp_keep') || 'null'); } catch (e) {} if (kp && kp.a && kp.p && !S.view) { S.agent = kp.a; S.pin = kp.p; S.msg = 'Connexion…'; S.cls = 'ok'; render(); enter(); return; } render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
