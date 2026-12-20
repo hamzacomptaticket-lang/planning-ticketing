@@ -155,6 +155,17 @@ body.in #sv { bottom: calc(64px + env(safe-area-inset-bottom)); border-radius: 1
 .nt details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--pri2); margin-top: 4px; }
 .tabs button.k-nt.on > i { background: #fde3e3; }
 @media (min-width: 900px) { .tabs button.k-nt > i { background: #e5484d !important; } }
+/* suggestions & idées */
+.tabs button.k-id.on > i { background: #fff3c4; }
+@media (min-width: 900px) { .tabs button.k-id > i { background: #d89b00 !important; } }
+.idf { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 4px; } .idf button { margin: 0; padding: 6px 10px; font-size: 13px; border-radius: 999px; } .idf button.on { background: var(--pri); border-color: var(--pri); color: #fff; }
+.idit { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: #fff; }
+.idit.unseen { box-shadow: 0 0 0 2px #f2b705; }
+.idit > b { display: block; font-size: 15px; } .idit small { color: var(--mut); font-size: 12px; } .idit p { margin: 6px 0 0; font-size: 14px; white-space: pre-wrap; }
+.idrep { background: #f1f7ff; border-left: 3px solid #2a6ad8; border-radius: 6px; padding: 7px 10px; margin-top: 8px; font-size: 14px; white-space: pre-wrap; }
+.idact { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; margin-top: 8px; } .idact select { width: auto; } .idact textarea { flex: 1 1 240px; min-height: 38px; font-family: inherit; font-size: 14px; padding: 8px 10px; } .idact button { margin: 0; }
+.idst { display: inline-block; font-size: 11px; font-weight: 700; border-radius: 999px; padding: 2px 8px; margin-left: 4px; }
+.idst.nouvelle { background: #e8eefb; color: #2a4f9a; } .idst.etude { background: #fff1d6; color: #9a5b00; } .idst.retenue { background: #dff3e6; color: #13703b; } .idst.faite { background: #13703b; color: #fff; } .idst.non_retenue { background: #eceff3; color: #5b6475; }
 body.chat .gc { height: calc(100vh - 200px); height: calc(100dvh - 200px); min-height: 380px; margin-bottom: 8px; }
 @media (max-width: 640px) { body.chat .gc { height: calc(100vh - 150px); height: calc(100dvh - 150px); border-radius: 8px; } }
 @media print { body.prt header, body.prt .tabs, body.prt #sv, body.prt .pal, body.prt .bar button, body.prt .hint, body.prt footer { display: none !important; } body.prt main { margin: 0 !important; padding: 0 !important; max-width: none; } body.prt .gw { max-height: none !important; overflow: visible !important; border: 0; } body.prt table.g { font-size: 8px; } body.prt table.g td.c { height: 16px; min-width: 0; } body.prt table.g th { min-width: 0; height: auto; } body.prt table.g th.nm, body.prt table.g td.nm { min-width: 0; position: static; } body.prt table.g thead th { position: static; } body.prt table.g tr.cnt td { position: static; } body.prt .card { border: 0; box-shadow: none; padding: 0; } @page { size: landscape; margin: 8mm; } }
@@ -332,12 +343,12 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     if (v.waiting) h += '<div class="msg info">' + v.waiting + ' changement(s) en ligne pas encore récupéré(s) par l\'application principale (elle les prend automatiquement dès qu\'elle est ouverte).</div>';
     var tbn = function (t, k, ic, lb, ex) { return '<button data-t="' + t + '" class="' + k + (S.tab === t ? ' on' : '') + '"><i>' + ic + '</i>' + lb + (ex || '') + '</button>'; };
     h += '<div class="tabs">' + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length ? '<span class="n">' + pend.length + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
-      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
-    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
+      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + tbn('idea', 'k-id', '&#128161;', 'Idées', '<span id="idbadge">' + idBadgeM() + '</span>') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
+    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
     app.innerHTML = h + (S.tab === 'msg' ? '' : foot());
     var tb = app.querySelectorAll('[data-t]'); for (var i = 0; i < tb.length; i++) tb[i].onclick = function () { if (nCh() && this.getAttribute('data-t') !== 'plan' && !confirm('Des cases modifiées ne sont pas enregistrées. Continuer quand même ?')) return; S.tab = this.getAttribute('data-t'); S.msg = ''; render(); };
     $('rf').onclick = function () { if (nCh() && !confirm('Abandonner les cases non enregistrées ?')) return; S.ch = {}; S.msg = ''; load(); };
-    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') bindReq(); else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'adm') bindAdm();
+    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') bindReq(); else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'adm') bindAdm();
     kbBadge();
     updSave();
   }
@@ -600,6 +611,61 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
   }
   function keepScroll(fn) { var g = $('gw'), l = g ? g.scrollLeft : 0, t = g ? g.scrollTop : 0, y = window.scrollY; fn(); g = $('gw'); if (g) { g.scrollLeft = l; g.scrollTop = t; } window.scrollTo(0, y); }
   function flash(t) { S.msg = esc(t); S.cls = 'info'; keepScroll(render); setTimeout(function () { if (S.msg === esc(t)) { S.msg = ''; keepScroll(render); } }, 2500); }
+
+  // ---------- Suggestions & idées des agents ----------
+  var IDCAT = { organisation: '🏢 Organisation', planning: '📅 Planning / horaires', outils: '🛠️ Outils / Amadeus', formation: '🎓 Formation', client: '🤝 Service client', autre: '💡 Autre' };
+  var IDST = { nouvelle: 'Nouvelle', etude: 'En étude', retenue: 'Retenue', faite: 'Mise en place', non_retenue: 'Non retenue' };
+  function idBadgeM() { var n = (S.ID && S.ID.ideas || []).filter(function (x) { return !x.seen; }).length; return n ? '<span class="n">' + n + '</span>' : ''; }
+  function idLoadM() {
+    if (!S.v) return Promise.resolve();
+    S.idBusy = true;
+    return rpc('gp_mgr_ideas', { p_mgr: S.mgr, p_pin: S.pin }).then(function (r) {
+      if (r && r.error) throw new Error(r.error);
+      S.ID = r; S.idBusy = false;
+      if (S.tab === 'idea') { var ae = document.activeElement; if (!(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) keepScroll(render); }
+      else { var b = $('idbadge'); if (b) b.innerHTML = idBadgeM(); }
+    }).catch(function (e) { S.idBusy = false; S.ID = { err: e.message }; if (S.tab === 'idea') render(); });
+  }
+  function idHtmlM() {
+    var d = S.ID, h = '';
+    if (!d) { if (!S.idBusy) idLoadM(); return '<div class="card"><p class="hint">Chargement des idées…</p></div>'; }
+    if (d.err) return '<div class="card"><div class="msg err">' + esc(d.err) + '</div><button id="idRe">Réessayer</button></div>';
+    var L = d.ideas || [], fl = S.idfl || 'open', cnt = { open: 0, all: L.length };
+    L.forEach(function (x) { if (x.status === 'nouvelle' || x.status === 'etude') cnt.open++; cnt[x.status] = (cnt[x.status] || 0) + 1; });
+    h += '<div class="card"><h2>&#128161; Suggestions &amp; idées ' + (d.team ? '— ' + esc(d.team) : '— toutes les équipes') + '</h2><p class="hint">Les idées envoyées par les agents depuis leur Espace billettiste. Choisissez un état et répondez : l\'agent voit l\'état et votre réponse dans son onglet <b>Idées</b>. Une idée anonyme n\'affiche pas le nom de l\'agent.</p><div class="idf">';
+    [['open', 'À traiter'], ['retenue', 'Retenues'], ['faite', 'Mises en place'], ['non_retenue', 'Non retenues'], ['all', 'Toutes']].forEach(function (f) { h += '<button type="button" data-idfl="' + f[0] + '"' + (fl === f[0] ? ' class="on"' : '') + '>' + f[1] + ' (' + (cnt[f[0]] || 0) + ')</button>'; });
+    h += '</div>';
+    var show = L.filter(function (x) { return fl === 'all' || (fl === 'open' ? (x.status === 'nouvelle' || x.status === 'etude') : x.status === fl); });
+    if (!show.length) h += '<p class="hint"><i>Aucune idée ici pour le moment.</i></p>';
+    var dr = S.idr || (S.idr = {});
+    show.forEach(function (x) {
+      var so = ''; Object.keys(IDST).forEach(function (k) { so += '<option value="' + k + '"' + (x.status === k ? ' selected' : '') + '>' + IDST[k] + '</option>'; });
+      h += '<div class="idit' + (x.seen ? '' : ' unseen') + '"><b>' + esc(x.title) + '</b><small>' + esc(IDCAT[x.cat] || x.cat) + ' · ' + (x.anon ? '<i>Anonyme</i>' : esc(x.name || '?')) + (x.team && !d.team ? ' · ' + esc(x.team) : '') + ' · ' + new Date(x.created).toLocaleDateString('fr-FR') +
+        ' <span class="idst ' + esc(x.status) + '">' + esc(IDST[x.status] || x.status) + '</span>' + (x.seen ? '' : ' <span class="idst etude">Non lue</span>') + '</small><p>' + esc(x.body) + '</p>' +
+        (x.reply ? '<div class="idrep"><b style="font-size:13px">Réponse' + (x.reply_by ? ' de ' + esc(x.reply_by) : '') + (x.reply_at ? ' · ' + new Date(x.reply_at).toLocaleDateString('fr-FR') : '') + '</b><br>' + esc(x.reply) + '</div>' : '') +
+        '<div class="idact"><select data-ids="' + x.id + '">' + so + '</select><textarea data-idr="' + x.id + '" rows="1" maxlength="2000" placeholder="' + (x.reply ? 'Nouvelle réponse (facultatif)' : 'Réponse à l\'agent (facultatif)') + '">' + esc(dr[x.id] || '') + '</textarea>' +
+        '<button class="pri" data-idok="' + x.id + '">Enregistrer</button>' + (x.seen ? '' : '<button data-idlu="' + x.id + '">Marquer lue</button>') + (!d.team ? '<button data-iddel="' + x.id + '" title="Supprimer">&#128465;</button>' : '') + '</div></div>';
+    });
+    return h + '</div>';
+  }
+  function idSet(id, st, rp) {
+    return rpc('gp_mgr_idea_set', { p_mgr: S.mgr, p_pin: S.pin, p_id: id, p_status: st, p_reply: rp || '' }).then(function (r) { if (r && r.error) throw new Error(r.error); });
+  }
+  function bindIdM() {
+    if ($('idRe')) $('idRe').onclick = function () { S.ID = null; render(); };
+    var app = $('app'), i;
+    var fs = app.querySelectorAll('[data-idfl]'); for (i = 0; i < fs.length; i++) fs[i].onclick = function () { S.idfl = this.getAttribute('data-idfl'); keepScroll(render); };
+    var rs = app.querySelectorAll('[data-idr]'); for (i = 0; i < rs.length; i++) rs[i].oninput = function () { S.idr[this.getAttribute('data-idr')] = this.value; };
+    var ok = app.querySelectorAll('[data-idok]'); for (i = 0; i < ok.length; i++) ok[i].onclick = function () {
+      var id = this.getAttribute('data-idok'), b = this, st = app.querySelector('[data-ids="' + id + '"]').value, rp = (S.idr[id] || '').trim();
+      b.disabled = true; b.textContent = '…';
+      idSet(+id, st, rp).then(function () { delete S.idr[id]; flash('Idée enregistrée' + (rp ? ' — réponse envoyée à l\'agent' : '')); return idLoadM(); }).then(function () { keepScroll(render); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Enregistrer'; alert(e.message); });
+    };
+    var lu = app.querySelectorAll('[data-idlu]'); for (i = 0; i < lu.length; i++) lu[i].onclick = function () { idSet(+this.getAttribute('data-idlu'), 'lue', '').then(idLoadM).then(function () { keepScroll(render); }).catch(function (e) { alert(e.message); }); };
+    var dl = app.querySelectorAll('[data-iddel]'); for (i = 0; i < dl.length; i++) dl[i].onclick = function () { if (!confirm('Supprimer définitivement cette idée ?')) return; idSet(+this.getAttribute('data-iddel'), 'supprimer', '').then(idLoadM).then(function () { keepScroll(render); }).catch(function (e) { alert(e.message); }); };
+  }
+  setInterval(function () { if (S.v && !document.hidden) idLoadM(); }, 120000);
 
   // ---------- Tests de niveau (responsables) ----------
   var QZTH = { amadeus: 'Amadeus', tarifs: 'Billetterie / tarifs', client: 'Service client', procedures: 'Procédures internes' };
@@ -2245,14 +2311,14 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (!S.mgr || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code.'; S.cls = 'err'; render(); return; }
     var rem = $('rm').checked; $('go').disabled = true;
     rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(teamF).then(function (v) {
-      S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); render(); kbLoadM();
+      S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); S.ID = null; S.idr = {}; render(); kbLoadM(); idLoadM();
     }).catch(function (e) { S.v = null; S.msg = esc(e.message); S.cls = 'err'; render(); });
   }
-  $('out').onclick = function () { if (nCh() && !confirm('Des cases ne sont pas enregistrées. Quitter quand même ?')) return; CH.stop(); CH.reset(); S.v = null; S.pin = ''; S.ch = {}; S.msg = ''; S.MM = null; S.KB = null; S.kbe = null; S.tab = 'plan'; store.del('gp_mpin'); render(); updSave(); };
+  $('out').onclick = function () { if (nCh() && !confirm('Des cases ne sont pas enregistrées. Quitter quand même ?')) return; CH.stop(); CH.reset(); S.v = null; S.pin = ''; S.ch = {}; S.msg = ''; S.MM = null; S.KB = null; S.kbe = null; S.ID = null; S.idr = {}; S.tab = 'plan'; store.del('gp_mpin'); render(); updSave(); };
   window.onbeforeunload = function () { if (nCh()) return 'Des cases ne sont pas enregistrées.'; };
-  setInterval(function () { if (S.v && !nCh() && !document.hidden && S.tab !== 'msg' && S.tab !== 'kb' && S.tab !== 'notif' && !(S.tab === 'auto' && S.acDirty)) load(true); }, 60000);
+  setInterval(function () { if (S.v && !nCh() && !document.hidden && S.tab !== 'msg' && S.tab !== 'kb' && S.tab !== 'notif' && S.tab !== 'idea' && !(S.tab === 'auto' && S.acDirty)) load(true); }, 60000);
   if (!URL_ || !KEY) { render(); return; }
-  rpc('gp_mgr_list').then(function (l) { S.list = l || []; if (S.mgr && S.pin) return load().then(function () { CH.reset(); CH.start(); kbLoadM(); }); render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
+  rpc('gp_mgr_list').then(function (l) { S.list = l || []; if (S.mgr && S.pin) return load().then(function () { CH.reset(); CH.start(); kbLoadM(); idLoadM(); }); render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
 })();
 </script>
 </body>
