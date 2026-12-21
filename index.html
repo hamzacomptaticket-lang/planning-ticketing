@@ -2778,7 +2778,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-22.1'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-22.2'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
@@ -2841,7 +2841,7 @@ var FLYN = window.FlynEngine;
   function verCheck(force) {
     if (!force && Date.now() - LV.ver < 900000) return Promise.resolve();
     LV.ver = Date.now();
-    return fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) {
+    return fetch('https://hamzacomptaticket-lang.github.io/planning-ticketing/index.html?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) {
       var m = /var APPV = '([^']+)'/.exec(x); if (!m || m[1] === APPV) return;
       LV.newv = m[1];
       var done = null; try { done = sessionStorage.getItem('gp_upd'); } catch (e) {}
