@@ -273,7 +273,11 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
 .mlh span { color: var(--mut); }
 label.keep { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--mut); text-transform: none; letter-spacing: 0; margin: 8px 0 2px; font-weight: 400; }
 label.keep input { width: auto; margin: 0; }
-header #dark { padding: 4px 9px; font-size: 16px; line-height: 1; }
+header #dark, header #maj { padding: 4px 9px; font-size: 16px; line-height: 1; }
+#alBox { position: fixed; left: 12px; right: 12px; top: 12px; z-index: 9999; max-width: 460px; margin: 0 auto; display: grid; gap: 8px; }
+.al { background: #fff; color: #1d2330; border: 1px solid #d5dbe5; border-left: 5px solid #b3261e; border-radius: 10px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.22); }
+.al.i { border-left-color: #2f6fd0; } .al b { display: block; font-size: 15px; } .al p { margin: 4px 0 10px; font-size: 14px; }
+.al button { font-size: 14px; padding: 7px 12px; margin-right: 6px; } .al .go { background: #2f6fd0; color: #fff; border-color: #2f6fd0; }
 /* mode sombre */
 html.dark { filter: invert(1) hue-rotate(180deg); background: #fff; }
 html.dark img, html.dark video, html.dark canvas, html.dark [style*="background"], html.dark .av, html.dark header, html.dark .bph, html.dark .nxs { filter: invert(1) hue-rotate(180deg); }
@@ -302,7 +306,7 @@ header .ht b { color: var(--ink); font-size: 15.5px; font-weight: 650; letter-sp
 header .ht small { color: var(--mut); font-size: 12.5px; }
 header button { color: var(--ink); border: 1px solid var(--line) !important; background: #fff; border-radius: 8px !important; font-weight: 600; }
 header button:hover { background: #f9fafb; }
-header #dark { border: 0 !important; }
+header #dark, header #maj { border: 0 !important; }
 .bell { color: #475467 !important; border: 0 !important; } .bell:hover { background: #f2f4f7 !important; }
 .bell i { box-shadow: 0 0 0 2px #fff; }
 
@@ -396,13 +400,13 @@ footer { color: #98a2b3; } footer::before { display: none; }
 }
 .card.bp { padding: 0; overflow: hidden; }
 .bps::before, .bps::after { background: var(--bg); }
-header #dark, header .bell { background: transparent !important; box-shadow: none !important; }
+header #dark, header #maj, header .bell { background: transparent !important; box-shadow: none !important; }
 header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
 @media (max-width: 480px) { .card { padding: 14px; } header .ht small { max-width: 150px; } }
 </style>
 </head>
 <body>
-<header><span class="lg"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M4 9a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v3.2a3.8 3.8 0 0 0 0 7.6V23a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3.2a3.8 3.8 0 0 0 0-7.6z" fill="#fff"/><path d="M20 8v16" stroke="#2f6fd0" stroke-width="1.6" stroke-dasharray="2 2"/><rect x="8" y="12" width="9" height="2.2" rx="1.1" fill="#2f6fd0"/><rect x="8" y="16.5" width="6" height="2.2" rx="1.1" fill="#9db8e6"/></svg></span><div class="ht"><b>Espace billettiste</b><small id="hsub">Division Billetterie</small></div><button id="dark" title="Mode sombre" aria-label="Mode sombre">&#127769;</button><button id="bell" class="bell" style="display:none" title="Notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 11v4.2L3.8 17a1 1 0 0 0 .7 1.7h15a1 1 0 0 0 .7-1.7l-1.7-1.8V11a6.5 6.5 0 0 0-5-6.3V4A1.5 1.5 0 0 0 12 2.5zM9.5 19.7a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg><i id="bellN"></i></button><button id="out" style="display:none">Quitter</button></header>
+<header><span class="lg"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M4 9a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v3.2a3.8 3.8 0 0 0 0 7.6V23a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-3.2a3.8 3.8 0 0 0 0-7.6z" fill="#fff"/><path d="M20 8v16" stroke="#2f6fd0" stroke-width="1.6" stroke-dasharray="2 2"/><rect x="8" y="12" width="9" height="2.2" rx="1.1" fill="#2f6fd0"/><rect x="8" y="16.5" width="6" height="2.2" rx="1.1" fill="#9db8e6"/></svg></span><div class="ht"><b>Espace billettiste</b><small id="hsub">Division Billetterie</small></div><button id="maj" style="display:none" title="Actualiser mon espace" aria-label="Actualiser mon espace">&#128260;</button><button id="dark" title="Mode sombre" aria-label="Mode sombre">&#127769;</button><button id="bell" class="bell" style="display:none" title="Notifications" aria-label="Notifications"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 11v4.2L3.8 17a1 1 0 0 0 .7 1.7h15a1 1 0 0 0 .7-1.7l-1.7-1.8V11a6.5 6.5 0 0 0-5-6.3V4A1.5 1.5 0 0 0 12 2.5zM9.5 19.7a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg><i id="bellN"></i></button><button id="out" style="display:none">Quitter</button></header>
 <main id="app"><div class="card"><p class="hint">Chargement…</p></div></main>
 <div id="pv"><div class="bar"><button id="pvBack">← Retour</button><button class="pri" id="pvPrint">🖨 Imprimer / PDF</button></div><div class="sheet" id="pvSheet"></div></div>
 <script>
@@ -460,9 +464,10 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
   function render() {
     var h = '', app = $('app');
     if (QZL() && S.tab !== 'plan' && S.tab !== 'test') S.tab = 'test';
+    if (S.tab === 'test' && !QZL() && !S.qr && !S.qt) S.tab = 'plan';
     if (S.tab !== 'test') qzStop();
     CH.unmount(); document.body.classList.toggle('chat', S.tab === 'msg' && !!S.view);
-    $('out').style.display = S.view ? 'inline-block' : 'none';
+    $('out').style.display = S.view ? 'inline-block' : 'none'; $('maj').style.display = S.view ? 'inline-block' : 'none';
     $('bell').style.display = S.view ? 'inline-block' : 'none'; bellShow();
     document.body.classList.toggle('in', !!S.view);
     $('hsub').textContent = S.view && S.view.agent ? S.view.agent.name + (S.view.agent.team ? ' · ' + S.view.agent.team : '') : 'Division Billetterie';
@@ -1705,7 +1710,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   function notifHtml() {
     var l = S.N, h = '<div class="card"><h2>Notifications et nouveautés</h2><p class="hint">Messages de vos responsables. Lisez chaque message jusqu\'au bout puis touchez « Lu et approuvé ».</p></div>';
     if (!l) return h + '<div class="card"><p class="hint">Chargement…</p></div>';
-    if (!l.length) return h + '<div class="card"><p class="hint">Aucune notification pour l\'instant.</p></div>' + sndHtml();
+    if (!l.length) return h + '<div class="card"><p class="hint">Aucune notification pour l\'instant.</p></div>' + sysHtml() + sndHtml();
     l.forEach(function (n) {
       h += '<div class="nt' + (n.ack ? '' : ' unread') + '"><span class="ntk' + (n.kind === 'new' ? ' new' : n.kind === 'kb' ? ' kb' : '') + '">' + (n.kind === 'new' ? 'Nouveauté' : n.kind === 'kb' ? '&#128218; Base de connaissances' : 'Notification') + '</span>' +
         '<h3>' + esc(n.title) + '</h3><small>' + esc(n.by) + ' · ' + nWhen(n.at) + '</small>' +
@@ -1713,9 +1718,10 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
         (n.kind === 'kb' && n.kb ? '<button class="nkb" data-nkb="' + n.kb + '">&#128214; Ouvrir la fiche</button>' : '') +
         (n.ack ? '<div class="nok">&#10004; Lu et approuvé le ' + nWhen(n.ack) + '</div>' : '<button class="nack" data-ack="' + n.id + '">Lu et approuvé</button>') + '</div>';
     });
-    return h + '<div id="nErr"></div>' + sndHtml();
+    return h + '<div id="nErr"></div>' + sysHtml() + sndHtml();
   }
   function bindNotif() {
+    bindSys();
     var ob = document.querySelectorAll('[data-nkb]');
     for (var j = 0; j < ob.length; j++) ob[j].onclick = function () {
       var kid = +this.getAttribute('data-nkb');
@@ -1788,7 +1794,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
       (S.N || []).forEach(function (n) { known[n.id] = 1; });
       (l || []).forEach(function (n) { if (!n.ack && !known[n.id]) nw++; });
       var ch = JSON.stringify(l) !== JSON.stringify(S.N); S.N = l || []; bellShow();
-      if (nw && !first) nSound();
+      if (nw && !first) { nSound(); sysNotif('Espace billettiste', nw + ' nouvelle(s) notification(s) à lire'); }
       if (ch && (S.tab === 'notif' || (S.tab === 'plan' && !S.sel && !S.rp))) render();
     }).catch(function () {});
   }
@@ -2771,7 +2777,89 @@ var FLYN = window.FlynEngine;
     else h += '<p class="hint">Une seule bonne réponse par question. Le chronomètre démarre quand vous touchez « Commencer » ; à la fin du temps, vos réponses sont envoyées automatiquement.</p><button class="pri" id="qzGo">' + (z.open ? 'Reprendre le test' : 'Commencer le test') + '</button>';
     return h + '</div>';
   }
-  setInterval(function () { if (!S.view || S.qt || document.hidden) return; var was = QZL(); qzLoad().then(function () { if (QZL() !== was) render(); }); }, 120000);
+  // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
+  var APPV = '2026-12-22.1'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var LV = { qz: false, view: false, ver: 0, newv: '' };
+  function alShow(id, cls, title, text, btn, fn) {
+    var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
+    alHide(id);
+    var d = document.createElement('div'); d.className = 'al ' + cls; d.id = 'al_' + id;
+    d.innerHTML = '<b>' + esc(title) + '</b><p>' + esc(text) + '</p><button type="button" class="go">' + esc(btn) + '</button><button type="button" class="no">Fermer</button>';
+    d.querySelector('.go').onclick = function () { alHide(id); fn(); }; d.querySelector('.no').onclick = function () { alHide(id); };
+    x.appendChild(d);
+  }
+  function alHide(id) { var d = $('al_' + id); if (d) d.parentNode.removeChild(d); }
+  // alerte du téléphone / du PC quand la page est ouverte mais pas affichée
+  function sysNotif(title, body) {
+    try {
+      if (!document.hidden || !window.Notification || Notification.permission !== 'granted') return;
+      var o = { body: body, icon: 'icon-192.png', tag: 'gp-' + title };
+      try { var n = new Notification(title, o); n.onclick = function () { window.focus(); n.close(); }; }
+      catch (e) { navigator.serviceWorker.ready.then(function (r) { return r.showNotification(title, o); }).catch(function () {}); }
+    } catch (e) {}
+  }
+  function sysHtml() {
+    if (!window.Notification) return '<div class="card"><h2>Alertes sur cet appareil</h2><p class="hint">Ce navigateur ne les propose pas ici. Sur iPhone, ajoutez d\'abord l\'espace à l\'écran d\'accueil puis ouvrez-le depuis son icône.</p></div>';
+    var p = Notification.permission;
+    return '<div class="card"><h2>Alertes sur cet appareil</h2><p class="hint">' + (p === 'granted' ? '&#10004; Activées. Vous êtes prévenu quand l\'espace reste ouvert en arrière-plan.' : p === 'denied' ? 'Bloquées dans le navigateur : autorisez les notifications pour ce site dans ses réglages.' : 'Soyez prévenu d\'un test ou d\'un message quand l\'espace reste ouvert en arrière-plan.') + '</p>' + (p === 'default' ? '<button class="pri" id="sysOn">Activer les alertes</button>' : '') + '</div>';
+  }
+  function bindSys() { if ($('sysOn')) $('sysOn').onclick = function () { try { var r = Notification.requestPermission(function () { render(); }); if (r && r.then) r.then(function () { render(); }); } catch (e) {} }; }
+  function qzCheck() {
+    if (!S.view || !S.pin || S.qt || S.qr || LV.qz) return Promise.resolve();
+    var ag = S.agent; LV.qz = true;
+    return rpc('gp_quiz_state', { p_agent: ag, p_pin: S.pin }).then(function (r) {
+      LV.qz = false;
+      if (!S.view || S.agent !== ag || S.qt || S.qr || !r || r.error) return; // en cas d'erreur réseau on garde l'état connu
+      var o = S.qz, k = function (z) { return z && z.pending ? z.asg + '/' + z.status + '/' + z.tries : ''; }, isNew = r.pending && r.status === 'a_faire' && !(o && o.pending && o.asg === r.asg);
+      S.qz = r;
+      if (!r.pending) alHide('test');
+      if (k(o) === k(r)) return;
+      if (isNew) {
+        nSound(); sysNotif('Nouveau test à passer', r.title);
+        alShow('test', '', 'Nouveau test à passer', r.title + ' — ' + r.n + ' questions, ' + r.minutes + ' min.', 'Voir le test', function () { S.tab = 'test'; S.msg = ''; render(); window.scrollTo(0, 0); });
+      }
+      render();
+    }, function () { LV.qz = false; });
+  }
+  function viewCheck() {
+    if (!S.view || !S.pin || S.qt || LV.view) return Promise.resolve();
+    var ag = S.agent; LV.view = true;
+    return rpc('gp_agent_view', { p_agent: ag, p_pin: S.pin }).then(function (v) {
+      LV.view = false;
+      if (!S.view || S.agent !== ag || !v || !v.days) return;
+      vTrim(v); var o = S.view; if (JSON.stringify(o) === JSON.stringify(v)) return;
+      var old = {}, ch = 0, t = today(); o.days.forEach(function (d) { old[d.day] = d.code || ''; });
+      v.days.forEach(function (d) { if (d.day >= t && d.day in old && old[d.day] !== (d.code || '')) ch++; });
+      S.view = v;
+      if (ch) {
+        nSound(); sysNotif('Planning modifié', ch + ' jour(s) modifié(s) dans votre planning');
+        alShow('plan', 'i', 'Votre planning a changé', ch + ' jour(s) modifié(s).', 'Voir mon planning', function () { S.tab = 'plan'; S.sel = null; S.rp = null; S.msg = ''; render(); window.scrollTo(0, 0); });
+      }
+      if (S.tab === 'plan' && !S.sel && !S.rp) render();
+    }, function () { LV.view = false; });
+  }
+  function verCheck(force) {
+    if (!force && Date.now() - LV.ver < 900000) return Promise.resolve();
+    LV.ver = Date.now();
+    return fetch(location.pathname, { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) {
+      var m = /var APPV = '([^']+)'/.exec(x); if (!m || m[1] === APPV) return;
+      LV.newv = m[1];
+      var done = null; try { done = sessionStorage.getItem('gp_upd'); } catch (e) {}
+      if (!S.view && done !== m[1] && !($('pin') && $('pin').value)) { verGo(); return; }
+      alShow('ver', 'i', 'Nouvelle version disponible', 'Mettez à jour pour avoir les dernières nouveautés.', 'Mettre à jour', verGo);
+    }).catch(function () {});
+  }
+  function verGo() { if (S.qt) return; try { sessionStorage.setItem('gp_upd', LV.newv); } catch (e) {} location.reload(); }
+  function liveAll() { return Promise.all([qzCheck(), viewCheck(), pollNotifs()]); }
+  setInterval(function () { qzCheck(); }, 30000);
+  setInterval(function () { viewCheck(); }, 120000);
+  setInterval(function () { if (!document.hidden) verCheck(); }, 900000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) { qzCheck(); viewCheck(); verCheck(); } });
+  window.addEventListener('online', function () { liveAll(); });
+  $('maj').onclick = function () {
+    var b = this; if (b.disabled) return; b.disabled = true; b.innerHTML = '&#8987;';
+    Promise.all([liveAll(), verCheck(true)]).then(function () { b.innerHTML = '&#10004;'; setTimeout(function () { b.disabled = false; b.innerHTML = '&#128260;'; }, 1500); });
+  };
   function qzStop() { if (qzTimer) { clearInterval(qzTimer); qzTimer = null; } }
   function qzSend(auto) {
     var t = S.qt; if (!t || t.busy) return;
@@ -2943,7 +3031,8 @@ var FLYN = window.FlynEngine;
     $('vmFmt').onclick = function () { if (VOL.mode !== 'fmt') { VOL.mode = 'fmt'; store.set('gp_vmode', 'fmt'); render(); } };
   }
   function foot() { return '<footer>' + esc((S.view && S.view.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
-  function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } S.view = v; return qzLoad(); }); }
+  function vTrim(v) { if (v && v.days && v.days.length) { var d = new Date(), s = d.getDate() > 25 ? new Date(d.getFullYear(), d.getMonth(), 25) : new Date(d.getFullYear(), d.getMonth() - 1, 25), cs = key(s); v.days = v.days.filter(function (x) { return String(x.day).slice(0, 10) >= cs; }); } return v; }
+  function load() { return rpc('gp_agent_view', { p_agent: S.agent, p_pin: S.pin }).then(function (v) { vTrim(v); S.view = v; return qzLoad(); }); }
   function login() {
     S.agent = $('ag').value; S.pin = $('pin').value.trim();
     if (!S.agent || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code PIN.'; S.cls = 'err'; render(); return; }
@@ -2960,7 +3049,7 @@ var FLYN = window.FlynEngine;
       .then(function () { S.msg = '✔ Demande envoyée. Elle attend la validation de votre responsable.'; S.cls = 'ok'; S.sel = null; S.motif = ''; return load(); })
       .then(render).catch(function (e) { S.msg = 'Demande refusée : ' + esc(e.message); S.cls = 'err'; render(); });
   }
-  $('out').onclick = function () { store.del('gp_keep'); CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.qz = null; S.qt = null; S.qr = null; qzStop(); S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; S.I = null; S.idf = null; PICK = null; render(); };
+  $('out').onclick = function () { ['test', 'plan'].forEach(alHide); store.del('gp_keep'); CH.stop(); CH.reset(); bye(S.agent, S.pin); S.N = null; S.nLast = 0; S.view = null; S.pin = ''; S.qz = null; S.qt = null; S.qr = null; qzStop(); S.sel = null; S.rp = null; S.msg = ''; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; S.tab = 'plan'; S.conv = null; S.draft = ''; S.I = null; S.idf = null; PICK = null; render(); };
   S.agent = store.get('gp_agent') || null;
   if (!URL_ || !KEY) { render(); return; }
   rpc('gp_list_agents').then(function (l) { S.agents = l || []; var kp = null; try { kp = JSON.parse(store.get('gp_keep') || 'null'); } catch (e) {} if (kp && kp.a && kp.p && !S.view) { S.agent = kp.a; S.pin = kp.p; S.msg = 'Connexion…'; S.cls = 'ok'; render(); enter(); return; } render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
