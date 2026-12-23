@@ -182,6 +182,8 @@ body.in main { padding-bottom: 100px; }
 .bell.ring svg { animation: ring 1.2s ease-in-out 2; transform-origin: 50% 10%; }
 @keyframes ring { 0%,100% { transform: rotate(0); } 15% { transform: rotate(14deg); } 30% { transform: rotate(-12deg); } 45% { transform: rotate(8deg); } 60% { transform: rotate(-6deg); } 75% { transform: rotate(3deg); } }
 .nt.unread { border-color: #f3c2c4; box-shadow: inset 4px 0 0 #e5484d; }
+body.nlock .tabs button { opacity: .4; pointer-events: none; }
+.nlockc { border: 2px solid #d6483b; background: #fff4f3; } .nlockc b { color: #a8231a; font-size: 16px; } .nlockc p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
 .nack { width: 100%; margin-top: 6px; padding: 11px; font-weight: 700; border: 2px solid #1fa855; background: #fff; color: #13703b; border-radius: 10px; }
 .nack:active { background: #ecf9f1; }
 .nok { margin-top: 6px; padding: 9px 12px; border-radius: 10px; background: #ecf9f1; color: #13703b; font-weight: 600; font-size: 13px; }
@@ -572,6 +574,10 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
       return;
     }
     var v = S.view;
+    // blocage : tant qu'une notification n'est pas « Lu et approuvé », l'Espace billettiste reste fermé
+    var LOCK = nUnread() > 0;
+    if (LOCK && S.tab !== 'notif') { S.tab = 'notif'; S.conv = null; S.sel = null; S.rp = null; }
+    document.body.classList.toggle('nlock', LOCK);
     var nx = null, tk = today(); v.days.forEach(function (d) { if (!nx && d.day >= tk && d.code && codeOf(d.code) && codeOf(d.code).type === 'permanence' && d.code.indexOf('Vendredi') < 0) nx = d; });
     var td = dayInfo(tk);
     if (S.tab === 'plan' && nUnread()) h += '<div class="card nban" id="nBan"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 2.5a1.5 1.5 0 0 0-1.5 1.5v.7A6.5 6.5 0 0 0 5.5 11v4.2L3.8 17a1 1 0 0 0 .7 1.7h15a1 1 0 0 0 .7-1.7l-1.7-1.8V11a6.5 6.5 0 0 0-5-6.3V4A1.5 1.5 0 0 0 12 2.5zM9.5 19.7a2.5 2.5 0 0 0 5 0z" fill="currentColor"/></svg><span>' + nUnread() + ' notification(s) à lire et à approuver — touchez ici</span></div>';
@@ -596,6 +602,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
     }
     var isR = S.tab === 'recup';
     if (S.tab === 'notif') {
+      if (LOCK) h += '<div class="card nlockc"><b>&#128274; Espace billettiste bloqué</b><p>Vous avez <b>' + nUnread() + '</b> notification' + (nUnread() > 1 ? 's' : '') + ' à lire. Lisez chaque message jusqu\'au bout puis touchez « Lu et approuvé » : l\'Espace billettiste se débloque tout seul ensuite.</p></div>';
       h += notifHtml();
       app.innerHTML = h + foot();
       bindTabs(); bindNotif(); bindSnd(); badge();
@@ -1825,7 +1832,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     for (var i = 0; i < bs.length; i++) bs[i].onclick = function () {
       var id = +this.getAttribute('data-ack'), btn = this; btn.disabled = true; btn.textContent = 'Envoi…';
       rpc('gp_notif_ack', { p_agent: S.agent, p_pin: S.pin, p_id: id })
-        .then(function () { (S.N || []).forEach(function (n) { if (n.id === id) n.ack = new Date().toISOString(); }); bellShow(); render(); })
+        .then(function () { (S.N || []).forEach(function (n) { if (n.id === id) n.ack = new Date().toISOString(); }); bellShow(); if (!nUnread()) { S.tab = 'plan'; S.msg = '&#10004; Merci, toutes vos notifications sont lues : l\'Espace billettiste est débloqué.'; S.cls = 'ok'; } render(); })
         .catch(function (e) { btn.disabled = false; btn.textContent = 'Lu et approuvé'; if ($('nErr')) $('nErr').innerHTML = '<p class="bad">' + esc(e.message) + '</p>'; });
     };
   }
@@ -1883,11 +1890,12 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
       (l || []).forEach(function (n) { if (!n.ack && !known[n.id]) nw++; });
       var ch = JSON.stringify(l) !== JSON.stringify(S.N); S.N = l || []; bellShow();
       if (nw && !first) { nSound(); sysNotif('Espace billettiste', nw + ' nouvelle(s) notification(s) à lire'); }
-      if (ch && (S.tab === 'notif' || (S.tab === 'plan' && !S.sel && !S.rp))) render();
+      if (ch && (S.tab === 'notif' || nUnread() || (S.tab === 'plan' && !S.sel && !S.rp))) render();
     }).catch(function () {});
   }
   setInterval(function () { pollNotifs(); }, 30000);
   function bindTabs() {
+    if (nUnread()) return; // bloqué : les onglets ne répondent pas tant qu'une notification n'est pas lue
     if ($('nBan')) $('nBan').onclick = function () { S.tab = 'notif'; S.msg = ''; render(); };
     if ($('tbPlan')) $('tbPlan').onclick = function () { if (S.tab !== 'plan') { S.tab = 'plan'; S.sel = null; S.rp = null; S.msg = ''; render(); } };
     if ($('tbRec')) $('tbRec').onclick = function () { if (S.tab !== 'recup') { S.tab = 'recup'; S.sel = null; S.msg = ''; render(); } };
@@ -2866,7 +2874,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-22.6'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-23.1'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
