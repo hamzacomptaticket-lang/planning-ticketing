@@ -2065,7 +2065,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (!r || ST.busy) return h + '<p class="hint">Chargement…</p></div>';
     var m = r.me || {}, a = r.avg || {};
     h += '<div class="stbig"><div><small>Mon classement général</small>' + stRank(m.r_all, r.n) + '</div><div><small>Mon score</small><b class="rkp">' + (m.score == null ? '—' : m.score) + '</b><small>/ 100 · moyenne ' + (a.score == null ? '—' : a.score) + '</small></div></div>';
-    h += '<p class="hint">Comparé aux ' + r.n + ' agents de votre équipe. Le score mélange : tickets traités, réponses, jours travaillés, notifications lues à temps et tests de niveau.</p>';
+    h += '<p class="hint">Comparé aux ' + r.n + ' agents qui ont traité des tickets sur cette période (toutes équipes). Le score mélange : tickets traités, réponses, jours travaillés, notifications lues à temps et tests de niveau.</p>';
     var noPerf = !r.perf_until || (!(m.tk || 0) && !Number(a.tk || 0));
     var row = function (ic, t, v, av, rk, n, nd) { if (nd) return '<div class="str"><span>' + ic + ' ' + t + '</span><b>—</b><small>pas encore de données</small><span class="strk"><small class="hint">—</small></span></div>'; return '<div class="str"><span>' + ic + ' ' + t + '</span><b>' + v + '</b><small>moy. ' + av + '</small><span class="strk">' + stRank(rk, n) + '</span></div>'; };
     h += '<div class="stl">' +
@@ -3105,7 +3105,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-27.17'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-27.18'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
