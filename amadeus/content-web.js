@@ -48,7 +48,7 @@
   }
 
   /* ---------- volet ---------- */
-  let host = null, ui = null;
+  let host = null, ui = null, pinned = true;
   function hide() { if (host) host.style.display = 'none'; }
   function ensureHost() {
     if (host) return;
@@ -57,7 +57,7 @@
     host.style.cssText = 'all:initial;position:fixed;top:0;right:0;z-index:2147483647;';
     const root = host.attachShadow({ mode: 'open' });
     (document.documentElement || document.body).appendChild(host);
-    ui = UI.mount(root, { overlay: true, onClose: hide, onCopied: hide });
+    ui = UI.mount(root, { overlay: true, dock: false, onClose: hide, onCopied: () => { if (!pinned) hide(); }, onPin: (v) => { pinned = v; } });
     ['mousedown', 'mouseup', 'keyup', 'keydown'].forEach((ev) => host.addEventListener(ev, (e) => e.stopPropagation()));
   }
   function show(p) {
@@ -103,7 +103,7 @@
   function hook(doc) {
     if (!doc || hooked.has(doc)) return;
     hooked.add(doc);
-    doc.addEventListener('mousedown', (e) => { if (!inOverlay(e)) hide(); }, true);
+    doc.addEventListener('mousedown', (e) => { if (!inOverlay(e) && !pinned) hide(); }, true);
     const later = (e) => { if (inOverlay(e)) return; clearTimeout(timer); timer = setTimeout(() => push(doc), 120); };
     doc.addEventListener('mouseup', later, true);
     doc.addEventListener('keyup', (e) => { if (e.shiftKey || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a')) later(e); }, true);
