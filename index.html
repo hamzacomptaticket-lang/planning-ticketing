@@ -258,6 +258,10 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
 .tabs button.k-tm.on > i { background: #e3f0ff; } #tmBadge:not(:empty) { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
 .bn { border: 1px solid #e3e8f0; border-radius: 12px; padding: 10px 12px; margin-top: 10px; } .bn.now { border-color: #1b4fa6; box-shadow: 0 0 0 2px #e3f0ff; }
 .bnh { display: flex; align-items: center; gap: 6px; } .bnh i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; } .bnh small { color: #6b7280; } .bnn { margin-left: auto; font-size: 11px; font-weight: 700; color: #fff; background: #1b4fa6; padding: 2px 8px; border-radius: 10px; }
+.bnw { margin-left: 6px; padding: 2px 8px; border-radius: 12px; border: 1px solid #1b4fa6; background: #fff; color: #1b4fa6; font-size: 12px; font-weight: 700; }
+.stg { height: 12px; border-radius: 6px; background: #e8edf5; overflow: hidden; margin: 6px 0 4px; } .stg i { display: block; height: 100%; background: linear-gradient(90deg, #1fa855, #3cc977); border-radius: 6px; }
+.stbd { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .stbd span { padding: 5px 10px; border-radius: 14px; background: #fff4d6; color: #7a5200; font-size: 12px; font-weight: 700; border: 1px solid #f3d58a; }
+.stpod { display: flex; gap: 8px; align-items: flex-end; margin-top: 8px; } .stpod div { flex: 1; text-align: center; border-radius: 10px 10px 4px 4px; padding: 8px 4px; background: #f1f4f9; } .stpod div.p1 { background: #fff1c2; padding-top: 18px; } .stpod div.me { outline: 2px solid #1b4fa6; } .stpod b { display: block; font-size: 13px; } .stpod small { color: #6b7280; font-size: 11px; }
 .bnd { margin: 4px 0 6px; font-size: 13px; color: #374151; } .bnm span { display: inline-block; margin: 0 6px 6px 0; padding: 5px 10px; border-radius: 16px; background: #f1f4f9; font-size: 13px; font-weight: 600; }
 .stnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; } .stnav button { padding: 6px 12px; border-radius: 8px; border: 1px solid #d6dde8; background: #fff; } .stnav button:disabled { opacity: .35; }
 .stbig { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .stbig div { background: linear-gradient(135deg, #16325c, #1b4fa6); color: #fff; border-radius: 12px; padding: 12px; } .stbig small { display: block; opacity: .85; font-size: 12px; } .stbig .rkp { font-size: 28px; }
@@ -647,13 +651,13 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
     if (S.tab === 'mail') {
       h += mailHtml();
       app.innerHTML = h + foot();
-      bindTabs(); bindMail(); badge();
+      bindTabs(); bindMail(); bindRt(); badge();
       return;
     }
     if (S.tab === 'team' || S.tab === 'stat') {
       h += S.tab === 'team' ? bnHtml() : stHtml();
       app.innerHTML = h + foot();
-      bindTabs(); if (S.tab === 'stat') bindStat(); badge();
+      bindTabs(); if (S.tab === 'stat') bindStat(); else { var bw = app.querySelectorAll('[data-bnw]'); for (var bi = 0; bi < bw.length; bi++) bw[bi].onclick = function () { bnChat(this.getAttribute('data-bnw')); }; } badge();
       return;
     }
     if (S.tab === 'idea') {
@@ -1703,7 +1707,7 @@ function GPChat(A) {
   var rsz = null;
   if (window.addEventListener) window.addEventListener('resize', function () { if (rsz) clearTimeout(rsz); rsz = setTimeout(function () { if (C.el && $q('gcRoot')) { var w = wide(); if (w !== C.wasWide) { C.wasWide = w; draw(true); } } }, 150); });
   return {
-    mount: mount, unmount: unmount, poll: poll,
+    mount: mount, unmount: unmount, poll: poll, open: function (k) { try { open(k); } catch (e) {} },
     stop: function () { C.alive = false; if (C.timer) clearTimeout(C.timer); C.timer = null; rtClose(); },
     start: function () { if (!C.alive) { C.alive = true; } rtOpen(); poll(); },
     reset: function () { C.gen++; C.busy = false; if (C.timer) clearTimeout(C.timer); C.timer = null; rtClose(); C.st = null; C.rev = 0; C.M = {}; C.ids = []; C.cv = {}; C.pend = []; C.lim = {}; C.unFrom = {}; C.conv = null; C.q = ''; C.draft = {}; C.reply = null; C.edit = null; C.pick = null; C.act = null; C.seen = {}; C.lastMax = 0; C.err = ''; C.fails = 0; },
@@ -1990,7 +1994,9 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if ($('tbTest')) $('tbTest').onclick = function () { if (S.tab !== 'test') { S.tab = 'test'; S.msg = ''; render(); } };
     if ($('tbVol')) $('tbVol').onclick = function () { if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
     if ($('tbTeam')) $('tbTeam').onclick = function () { if (S.tab !== 'team') { S.tab = 'team'; S.msg = ''; render(); bnLoad(); } };
-    if ($('tbStat')) $('tbStat').onclick = function () { if (S.tab !== 'stat') { S.tab = 'stat'; S.msg = ''; ST.scope = 'jour'; ST.day = null; ST.r = null; render(); stLoad(); } };
+    if ($('tbStat')) $('tbStat').onclick = function () { if (S.tab !== 'stat') { S.tab = 'stat'; S.msg = ''; ST.scope = 'jour'; ST.day = null; ST.r = null; render(); stLoad(); stExtra(); } };
+    if ($('icsBtn')) $('icsBtn').onclick = icsDl;
+    if (S.view && !BN.l && !BN.ld) { BN.ld = 1; bnLoad(); }
     if ($('tbIdea')) $('tbIdea').onclick = function () { if (S.tab !== 'idea') { S.tab = 'idea'; S.msg = ''; S.idf = null; render(); idLoad(true); } };
   }
   // ===== Suggestions & idées (l'agent propose, le responsable de son équipe répond) =====
@@ -2005,7 +2011,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   function stNA(e) { return /could not find|does not exist|PGRST202|404/i.test(String(e && e.message || e)); }
   function bnLoad() {
     if (!S.view) return Promise.resolve(); var ag = S.agent;
-    return rpc('gp_agent_binome', { p_agent: ag, p_pin: S.pin }).then(function (l) { if (S.agent !== ag) return; BN.l = l || []; BN.na = false; BN.err = ''; if (S.tab === 'team') render(); },
+    return rpc('gp_agent_binome', { p_agent: ag, p_pin: S.pin }).then(function (l) { if (S.agent !== ag) return; BN.l = l || []; BN.na = false; BN.err = ''; if (S.tab === 'team' || (S.tab === 'plan' && !S.sel && !S.rp)) render(); },
       function (e) { if (stNA(e)) BN.na = true; else BN.err = e.message; if (S.tab === 'team') render(); });
   }
   function stDay(k) { var d = fromKey(String(k).slice(0, 10)), J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']; return J[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
@@ -2027,12 +2033,67 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
       var ci = codeOf(g.code), now = g.from <= tk && g.to >= tk, hx = ci ? hTxt(ci, g.from) : '';
       h += '<div class="bn' + (now ? ' now' : '') + '"><div class="bnh"><i style="background:' + esc((ci && ci.color) || '#ccd') + '"></i><b>' + esc(g.code) + '</b>' + (hx ? ' <small>' + esc(hx) + '</small>' : '') + (now ? '<span class="bnn">En cours</span>' : '') + '</div>' +
         '<div class="bnd">' + (g.from === g.to ? stDay(g.from) : 'Du ' + stDay(g.from) + ' au ' + stDay(g.to)) + '</div>' +
-        '<div class="bnm">' + (g.mates.length ? g.mates.map(function (m) { return '<span>&#128100; ' + esc(m.name) + (m.team && m.team !== S.view.agent.team ? ' <small>(' + esc(m.team) + ')</small>' : '') + '</span>'; }).join('') : '<span class="hint">Seul(e) ce jour-là</span>') + '</div></div>';
+        '<div class="bnm">' + (g.mates.length ? g.mates.map(function (m) { return '<span>&#128100; ' + esc(m.name) + (m.team && m.team !== S.view.agent.team ? ' <small>(' + esc(m.team) + ')</small>' : '') + (bnIdOf(m.name) ? ' <button class="bnw" data-bnw="' + esc(m.name) + '" title="Écrire à ' + esc(m.name) + '">&#128172; Écrire</button>' : '') + '</span>'; }).join('') : '<span class="hint">Seul(e) ce jour-là</span>') + '</div></div>';
     });
     return h + '</div>';
   }
+  function bnMatesOn(k) { var r = ''; (BN.l || []).forEach(function (x) { if (String(x.day).slice(0, 10) === k && (x.mates || []).length) r = x.mates.map(function (m) { return m.name; }).join(', '); }); return r; }
+  function bnIdOf(name) { var id = null; (S.agents || []).forEach(function (a) { if (a.name === name) id = a.id; }); return id; }
+  function bnChat(name) { var id = bnIdOf(name); if (!id) return; S.tab = 'msg'; S.msg = ''; render(); setTimeout(function () { CH.open('p:' + id); }, 250); }
+  // calendrier du téléphone : fichier .ics des services à venir
+  function icsDl() {
+    var v = S.view; if (!v) return; var tk = today(), ev = [], z = function (n) { return (n < 10 ? '0' : '') + n; };
+    var stamp = new Date(), st0 = stamp.getUTCFullYear() + z(stamp.getUTCMonth() + 1) + z(stamp.getUTCDate()) + 'T' + z(stamp.getUTCHours()) + z(stamp.getUTCMinutes()) + '00Z';
+    v.days.forEach(function (d) {
+      if (d.day < tk || !d.code) return; var c = codeOf(d.code); if (!isWork(c)) return;
+      var sp = hSpan(c, d.day), b = fromKey(d.day), f = function (dt) { return dt.getFullYear() + z(dt.getMonth() + 1) + z(dt.getDate()) + 'T' + z(dt.getHours()) + z(dt.getMinutes()) + '00'; };
+      var mates = bnMatesOn(d.day), lines = ['BEGIN:VEVENT', 'UID:gp-' + S.agent + '-' + d.day + '@espace-billettiste', 'DTSTAMP:' + st0, 'SUMMARY:' + d.code + (mates ? ' (avec ' + mates + ')' : '')];
+      if (sp) { lines.push('DTSTART:' + f(new Date(b.getTime() + sp.s * 60000))); lines.push('DTEND:' + f(new Date(b.getTime() + sp.e * 60000))); }
+      else { var n = new Date(b.getTime()); n.setDate(n.getDate() + 1); lines.push('DTSTART;VALUE=DATE:' + d.day.replace(/-/g, '')); lines.push('DTEND;VALUE=DATE:' + key(n).replace(/-/g, '')); }
+      lines.push('BEGIN:VALARM', 'TRIGGER:-PT12H', 'ACTION:DISPLAY', 'DESCRIPTION:Demain : ' + d.code, 'END:VALARM', 'END:VEVENT'); ev.push(lines.join('\r\n'));
+    });
+    if (!ev.length) { S.msg = 'Aucun service à venir dans le planning publié.'; S.cls = 'bad'; render(); return; }
+    var txt = 'BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Espace billettiste//FR\r\nCALSCALE:GREGORIAN\r\nX-WR-CALNAME:Mon planning\r\n' + ev.join('\r\n') + '\r\nEND:VCALENDAR\r\n';
+    var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar' })); a.download = 'mon-planning.ics'; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
+    S.msg = '&#10004; Fichier « mon-planning.ics » téléchargé : ouvrez-le pour ajouter ' + ev.length + ' service(s) à votre calendrier (refaites-le si le planning change).'; S.cls = 'ok'; render();
+  }
   // ===== Onglet Statistiques & classement =====
-  var ST = { scope: 'jour', day: null, r: null, busy: false, na: false, err: '' };
+  var ST = { scope: 'jour', day: null, r: null, busy: false, na: false, err: '', x: null };
+  function stExtra() { var ag = S.agent; return rpc('gp_agent_extra', { p_agent: ag, p_pin: S.pin }).then(function (x) { if (S.agent === ag) { ST.x = x; if (S.tab === 'stat') render(); } }, function () {}); }
+  function stExtraHtml() {
+    var x = ST.x; if (!x || !x.serie) return '';
+    var last = x.serie[x.serie.length - 1] || {}, tdy = last.t || 0, goal = x.goal || 25, pc = Math.min(100, Math.round(tdy * 100 / goal)), h = '';
+    var work = function (c) { var ci = codeOf(c); return ci && isWork(ci); };
+    // objectif + badges
+    h += '<div class="card"><h2>&#127919; Objectif du jour</h2>';
+    if (last.c && !work(last.c)) h += '<p class="hint">Vous n\'êtes pas au planning aujourd\'hui (' + esc(last.c) + ').</p>';
+    else h += '<div style="display:flex;justify-content:space-between"><b>' + tdy + ' / ' + goal + ' tickets</b><small class="hint">' + (tdy >= goal ? '&#127881; Objectif atteint !' : 'encore ' + (goal - tdy)) + '</small></div><div class="stg"><i style="width:' + pc + '%"></i></div>';
+    var bd = [], m = (ST.r && ST.r.me) || {}, streak = 0;
+    for (var i = x.serie.length - 1; i >= 0; i--) { var s0 = x.serie[i]; if (s0.c && !work(s0.c)) continue; if (s0.t >= goal) streak++; else if (i < x.serie.length - 1) break; }
+    if (ST.scope === 'jour' && m.r_all === 1 && !ST.r.off) bd.push('&#129351; Meilleur du jour');
+    if (tdy >= goal) bd.push('&#127919; Objectif du jour atteint');
+    if (streak >= 3) bd.push('&#128293; ' + streak + ' jours d\'objectif de suite');
+    if (m.pct === 100) bd.push('&#128276; Toutes les notifications lues à temps');
+    if (m.sc != null && m.sc >= 80) bd.push('&#127891; Test réussi');
+    if (bd.length) h += '<div class="stbd">' + bd.map(function (b) { return '<span>' + b + '</span>'; }).join('') + '</div>';
+    h += '</div>';
+    // podium du jour
+    if ((x.podium || []).length) {
+      var p = x.podium, ord = p.length >= 3 ? [p[1], p[0], p[2]] : p, md = ['&#129352;', '&#129351;', '&#129353;'];
+      h += '<div class="card"><h2>&#127942; Podium du jour</h2><div class="stpod">';
+      ord.forEach(function (q, i) { var first = q === p[0]; h += '<div class="' + (first ? 'p1' : '') + (q.me ? ' me' : '') + '"><span style="font-size:22px">' + (p.length >= 3 ? md[i] : ['&#129351;', '&#129352;'][i]) + '</span><b>' + esc(q.me ? 'Moi' : q.name) + '</b><small>' + q.t + ' tickets</small></div>'; });
+      h += '</div></div>';
+    }
+    // courbe 30 jours
+    var mx = 1; x.serie.forEach(function (s1) { if (s1.t > mx) mx = s1.t; });
+    var W = 300, H = 90, bw = W / x.serie.length, svg = '<svg viewBox="0 0 ' + W + ' ' + (H + 14) + '" style="width:100%;height:auto">';
+    x.serie.forEach(function (s1, i) { var bh = Math.round(s1.t * H / mx), off = s1.c && !work(s1.c); svg += '<rect x="' + (i * bw + 1) + '" y="' + (H - bh) + '" width="' + (bw - 2) + '" height="' + Math.max(bh, off ? 2 : 0) + '" rx="2" fill="' + (off ? '#cfd6e0' : i === x.serie.length - 1 ? '#1b4fa6' : '#6c9be0') + '"><title>' + stDay(s1.d) + ' : ' + s1.t + ' tickets' + (off ? ' (' + s1.c + ')' : '') + '</title></rect>'; });
+    svg += '<line x1="0" x2="' + W + '" y1="' + (H - Math.round(goal * H / mx)) + '" y2="' + (H - Math.round(goal * H / mx)) + '" stroke="#1fa855" stroke-dasharray="4 3"' + (goal > mx ? ' visibility="hidden"' : '') + '/>';
+    svg += '<text x="0" y="' + (H + 12) + '" font-size="9" fill="#6b7280">' + stDay(x.serie[0].d) + '</text><text x="' + W + '" y="' + (H + 12) + '" font-size="9" fill="#6b7280" text-anchor="end">aujourd\'hui</text></svg>';
+    var tot = 0, nd = 0; x.serie.forEach(function (s1) { tot += s1.t; if (s1.t) nd++; });
+    h += '<div class="card"><h2>&#128200; Mes 30 derniers jours</h2>' + svg + '<p class="hint">' + tot + ' tickets en ' + nd + ' jour(s) travaillé(s) · moyenne ' + (nd ? Math.round(tot / nd) : 0) + ' par jour · ligne verte = objectif (' + goal + '). En gris : jours hors planning.</p></div>';
+    return h;
+  }
   function stLoad() {
     if (!S.view) return Promise.resolve(); var ag = S.agent; ST.busy = true; ST.err = '';
     return rpc('gp_agent_stats', { p_agent: ag, p_pin: S.pin, p_scope: ST.scope, p_day: ST.day || today() }).then(function (r) { if (S.agent !== ag) return; ST.r = r; ST.busy = false; ST.na = false; if (S.tab === 'stat') render(); },
@@ -2063,7 +2124,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     h += '<div class="stnav"><button id="stPrev">&#9664;</button>' + (pick ? '<div style="text-align:center">' + pick + '<br><small class="hint">' + esc(lbl) + '</small></div>' : '<b>' + esc(lbl) + '</b>') + '<button id="stNext"' + (!r || String(r.to).slice(0, 10) >= today() ? ' disabled' : '') + '>&#9654;</button></div>';
     if (ST.err) h += '<p class="bad">' + esc(ST.err) + '</p>';
     if (!r || ST.busy) return h + '<p class="hint">Chargement…</p></div>';
-    if (r.off) return h + '<div class="nok" style="background:#f1f4f9;color:#374151;margin-top:10px">&#127796; Pas de classement ce jour-là : vous n\'étiez pas au planning' + (r.code ? ' (' + esc(r.code) + ')' : '') + '.</div><p class="hint" style="margin-top:8px">Le classement du jour ne concerne que les agents prévus au travail ce jour-là.</p></div>';
+    if (r.off) return h + '<div class="nok" style="background:#f1f4f9;color:#374151;margin-top:10px">&#127796; Pas de classement ce jour-là : vous n\'étiez pas au planning' + (r.code ? ' (' + esc(r.code) + ')' : '') + '.</div><p class="hint" style="margin-top:8px">Le classement du jour ne concerne que les agents prévus au travail ce jour-là.</p></div>' + stExtraHtml();
     var m = r.me || {}, a = r.avg || {};
     h += '<div class="stbig"><div><small>Mon classement général</small>' + stRank(m.r_all, r.n) + '</div><div><small>Mon score</small><b class="rkp">' + (m.score == null ? '—' : m.score) + '</b><small>/ 100 · moyenne ' + (a.score == null ? '—' : a.score) + '</small></div></div>';
     h += '<p class="hint">Comparé aux ' + r.n + ' agents qui ont traité des tickets sur cette période (toutes équipes). Le score mélange : tickets traités, réponses, jours travaillés, notifications lues à temps et tests de niveau.</p>';
@@ -2078,6 +2139,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (r.perf_until) h += '<p class="hint">Tickets et réponses : données de Contrôle Support jusqu\'au ' + stDay(r.perf_until) + '.</p>';
     if (noPerf) h += '<p class="hint" style="color:#b7791f">&#9888;&#65039; Les tickets traités et les réponses ne sont pas encore arrivés pour cette période : le classement général ne compte pour l\'instant que les critères disponibles.</p>';
     h += '</div>';
+    h += stExtraHtml();
     // mes tests
     h += '<div class="card"><h2>&#128221; Mes tests de niveau</h2>';
     if (!(r.tests || []).length) h += '<p class="hint">Aucun test terminé pour le moment.</p>';
@@ -2509,6 +2571,25 @@ var FLYN = window.FlynEngine;
     }
     return h;
   }
+  var RT_TPL = [
+    ['Accusé de réception', 'Bonjour,\n\nNous accusons bonne réception de votre demande. Elle est en cours de traitement et nous revenons vers vous dans les meilleurs délais.\n\nCordialement,'],
+    ['Demande du PNR', 'Bonjour,\n\nAfin de traiter votre demande, merci de nous communiquer la référence de réservation (PNR) ainsi que le nom du passager.\n\nCordialement,'],
+    ['Remboursement en cours', 'Bonjour,\n\nVotre demande de remboursement a bien été transmise. Le délai de traitement dépend de la compagnie ; nous vous tiendrons informé dès réception de la confirmation.\n\nCordialement,'],
+    ['Changement de vol confirmé', 'Bonjour,\n\nNous vous confirmons la modification de votre réservation. Vous trouverez ci-dessous les nouveaux horaires. Merci de vérifier les informations et de nous signaler toute anomalie.\n\nCordialement,'],
+    ['Billet émis', 'Bonjour,\n\nVotre billet a bien été émis. Vous le trouverez en pièce jointe. Nous vous souhaitons un agréable voyage.\n\nCordialement,'],
+    ['Relance sans réponse', 'Bonjour,\n\nSauf erreur de notre part, nous n\'avons pas reçu de retour à notre précédent message. Pourriez-vous nous confirmer la suite à donner à ce dossier ?\n\nCordialement,']
+  ];
+  function rtHtml() {
+    var o = ''; RT_TPL.forEach(function (t, i) { o += '<option value="' + i + '">' + esc(t[0]) + '</option>'; });
+    return '<div class="card"><h2>&#128172; Réponses types</h2><div style="display:flex;gap:8px;flex-wrap:wrap"><select id="rtSel" style="flex:1;min-width:180px">' + o + '</select><button class="pri" id="rtCopy">&#128203; Copier</button></div>' +
+      '<textarea id="rtTxt" rows="5" style="width:100%;margin-top:8px" spellcheck="true">' + esc(RT_TPL[0][1]) + '</textarea><p class="hint">Choisissez une phrase, modifiez-la si besoin, puis « Copier » et collez-la dans votre réponse.</p></div>';
+  }
+  function bindRt() {
+    if (!$('rtSel')) return;
+    $('rtSel').onchange = function () { $('rtTxt').value = RT_TPL[+this.value][1]; };
+    $('rtCopy').onclick = function () { var t = $('rtTxt').value, b = this; var ok = function () { b.innerHTML = '&#10004; Copié'; setTimeout(function () { b.innerHTML = '&#128203; Copier'; }, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () { $('rtTxt').select(); document.execCommand('copy'); ok(); }); else { $('rtTxt').select(); document.execCommand('copy'); ok(); } };
+  }
   function mailHtml() {
     var h = '<div class="card"><h2>&#9993;&#65039; Emails changement d\'horaire / annulation</h2>' +
       '<p class="hint">Collez le résultat du copieur Smart Flow (un ou <b>plusieurs PNR</b> avec leur historique RHA) : un email est préparé pour chaque PNR, avec le destinataire lu dans la ligne APE.</p>' +
@@ -2517,7 +2598,7 @@ var FLYN = window.FlynEngine;
       '<div class="mlbar"><button class="pri" id="mlGo">&#9992;&#65039; Générer les emails</button><button id="mlPaste">&#128203; Lire le presse-papiers</button><button id="mlClr">Effacer</button></div>' +
       '<label>Cc (facultatif, ajouté à tous les emails)</label><input type="email" id="mlCc" value="' + esc(ML.cc) + '" placeholder="ex. ticket_support@flynbeds.dz"></div>';
     h += '<div id="mlTop">' + mlTopHtml() + '</div><div id="mlList">' + ML.items.map(mlCard).join('') + '</div>';
-    return h + mlHist();
+    return h + mlHist() + rtHtml();
   }
   // mise à jour ciblée (pas de reconstruction de toute la page)
   function mlTop() { var t = $('mlTop'); if (!t) return; t.innerHTML = mlTopHtml(); mlBindTop(); }
@@ -2717,7 +2798,7 @@ var FLYN = window.FlynEngine;
     var n = nxText(), r = counters(), p = curPer();
     var h = '<div class="card hm"><div class="nxs' + (n.on ? ' on' : '') + '"><small>' + (n.on ? 'Maintenant' : 'Mon prochain service') + '</small><b id="nxT">' + esc(n.t) + '</b><em id="nxS">' + esc(n.s) + '</em></div>';
     h += '<div class="cnt"><div><b>' + fh(r.h) + '</b><small>heures du mois</small><i style="width:' + (r.h ? Math.round(r.hd / r.h * 100) : 0) + '%"></i><em>' + fh(r.hd) + ' faites</em></div><div><b>' + r.w + '</b><small>jours travaillés</small></div><div><b>' + r.pm + '</b><small>permanences</small></div><div><b>' + r.s3 + '</b><small>Shift 3</small></div><div><b>' + r.rest + '</b><small>repos</small></div>' + (r.rc ? '<div><b>' + r.rc + '</b><small>récup</small></div>' : '') + (r.cg ? '<div><b>' + r.cg + '</b><small>congé</small></div>' : '') + (r.ra || r.rok ? '<div><b>' + r.rok + (r.ra ? '<span style="font-size:.6em;color:#b7791f"> +' + r.ra + '</span>' : '') + '</b><small>récup acceptée(s)' + (r.ra ? ' · ' + r.ra + ' en attente' : '') + '</small></div>' : '') + '</div>';
-    var tm = tmrText(); if (tm) h += '<div class="tmr' + (tm.s3 ? ' s3' : '') + '"><small>Demain · ' + esc(tm.d) + '</small><b>' + esc(tm.t) + '</b></div>';
+    var tm = tmrText(); if (tm) { var bm = bnMatesOn(tm.k); h += '<div class="tmr' + (tm.s3 ? ' s3' : '') + '"><small>Demain · ' + esc(tm.d) + '</small><b>' + esc(tm.t) + '</b>' + (bm ? '<small style="margin-top:3px">&#128101; Avec ' + esc(bm) + '</small>' : '') + '</div>'; }
     h += '<p class="hint hmp">Mois du ' + fromKey(p.f).getDate() + ' ' + MC[fromKey(p.f).getMonth()] + ' au ' + fromKey(p.t).getDate() + ' ' + MC[fromKey(p.t).getMonth()] + '</p>';
     h += '<div class="tools"><button id="tIcs">&#128197; Ajouter à mon calendrier</button>' + (!standalone() && (PWA.ev || isIOS()) ? '<button id="tApp">&#128242; Installer l\'application</button>' : '') + '</div><div id="tHint"></div></div>';
     return h;
@@ -3106,7 +3187,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-27.19'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-28.20'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
