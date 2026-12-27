@@ -256,6 +256,13 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
 /* suggestions & idées */
 .tabs button.k-id.on > i { background: #fff3c4; }
 .tabs button.k-tm.on > i { background: #e3f0ff; } #tmBadge:not(:empty) { display: inline-block; min-width: 18px; padding: 0 5px; margin-left: 4px; border-radius: 9px; background: #e5484d; color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
+.bn { border: 1px solid #e3e8f0; border-radius: 12px; padding: 10px 12px; margin-top: 10px; } .bn.now { border-color: #1b4fa6; box-shadow: 0 0 0 2px #e3f0ff; }
+.bnh { display: flex; align-items: center; gap: 6px; } .bnh i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; } .bnh small { color: #6b7280; } .bnn { margin-left: auto; font-size: 11px; font-weight: 700; color: #fff; background: #1b4fa6; padding: 2px 8px; border-radius: 10px; }
+.bnd { margin: 4px 0 6px; font-size: 13px; color: #374151; } .bnm span { display: inline-block; margin: 0 6px 6px 0; padding: 5px 10px; border-radius: 16px; background: #f1f4f9; font-size: 13px; font-weight: 600; }
+.stnav { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 10px 0; } .stnav button { padding: 6px 12px; border-radius: 8px; border: 1px solid #d6dde8; background: #fff; } .stnav button:disabled { opacity: .35; }
+.stbig { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .stbig div { background: linear-gradient(135deg, #16325c, #1b4fa6); color: #fff; border-radius: 12px; padding: 12px; } .stbig small { display: block; opacity: .85; font-size: 12px; } .stbig .rkp { font-size: 28px; }
+.rkp sup { font-size: .5em; } .stl { margin-top: 6px; } .str { display: grid; grid-template-columns: 1fr auto auto; grid-template-areas: "t v r" "t a r"; column-gap: 10px; align-items: center; padding: 9px 0; border-bottom: 1px solid #eef1f5; }
+.str > span:first-child { grid-area: t; font-size: 14px; } .str > b { grid-area: v; font-size: 16px; text-align: right; } .str > small { grid-area: a; color: #6b7280; font-size: 11px; text-align: right; } .str .strk { grid-area: r; min-width: 70px; text-align: right; } .str .strk .rkp { font-size: 18px; color: #1b4fa6; }
 .tmd { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; } .tmd button { flex: 0 0 auto; padding: 7px 10px; border-radius: 9px; border: 1px solid #d6dde8; background: #fff; font-size: 13px; } .tmd button.on { background: #1b4fa6; border-color: #1b4fa6; color: #fff; font-weight: 700; }
 .tmg { margin-top: 10px; } .tmg h4 { margin: 10px 0 6px; font-size: 13px; display: flex; align-items: center; gap: 6px; } .tmg h4 i { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
 .tmp { display: inline-block; margin: 0 6px 6px 0; padding: 5px 10px; border-radius: 16px; background: #f1f4f9; font-size: 13px; } .tmp.me { background: #1b4fa6; color: #fff; font-weight: 700; } .tmp.ot { opacity: .65; }
@@ -400,6 +407,8 @@ footer { color: #98a2b3; } footer::before { display: none; }
 .tabs button.k-em > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='4' width='20' height='16' rx='2'/%3E%3Cpath d='m22 7-10 6L2 7'/%3E%3C/svg%3E"); }
 .tabs button.k-vo > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z'/%3E%3C/svg%3E"); }
 .tabs button.k-qz > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11l3 3L22 4'/%3E%3Cpath d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'/%3E%3C/svg%3E"); }
+.tabs button.k-st > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3'/%3E%3C/svg%3E"); }
+.tabs button.k-st.on > i { background: #fff1d6; }
 .tabs button.k-tm > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2'/%3E%3Ccircle cx='9' cy='7' r='4'/%3E%3Cpath d='M22 21v-2a4 4 0 0 0-3-3.87'/%3E%3Cpath d='M16 3.13a4 4 0 0 1 0 7.75'/%3E%3C/svg%3E"); }
 .tabs button.k-id > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 18h6'/%3E%3Cpath d='M10 22h4'/%3E%3Cpath d='M15.1 14c.2-1 .7-1.7 1.4-2.5A6 6 0 1 0 6 8c0 1.3.4 2.6 1.5 3.5.8.8 1.3 1.5 1.4 2.5'/%3E%3C/svg%3E"); }
 
@@ -614,7 +623,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
     if (S.tab === 'plan') h += homeHtml();
-    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button><button id="tbTeam" class="k-tm' + (S.tab === 'team' ? ' on' : '') + '"><i>&#128101;</i>Équipe<span id="tmBadge">' + tmBadge() + '</span></button><button id="tbIdea" class="k-id' + (S.tab === 'idea' ? ' on' : '') + '"><i>&#128161;</i>Idées<span id="idBadge">' + idBadge() + '</span></button></div>';
+    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button><button id="tbTeam" class="k-tm' + (S.tab === 'team' ? ' on' : '') + '"><i>&#128101;</i>Binôme</button><button id="tbStat" class="k-st' + (S.tab === 'stat' ? ' on' : '') + '"><i>&#127942;</i>Stats</button><button id="tbIdea" class="k-id' + (S.tab === 'idea' ? ' on' : '') + '"><i>&#128161;</i>Idées<span id="idBadge">' + idBadge() + '</span></button></div>';
     if (S.tab === 'test') {
       h += S.qz || S.qr ? qzHtml() : '<div class="card"><p class="hint">Aucun test à passer.</p></div>';
       app.innerHTML = h + foot();
@@ -641,10 +650,10 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
       bindTabs(); bindMail(); badge();
       return;
     }
-    if (S.tab === 'team') {
-      h += tmHtml();
+    if (S.tab === 'team' || S.tab === 'stat') {
+      h += S.tab === 'team' ? bnHtml() : stHtml();
       app.innerHTML = h + foot();
-      bindTabs(); bindTeam(); badge();
+      bindTabs(); if (S.tab === 'stat') bindStat(); badge();
       return;
     }
     if (S.tab === 'idea') {
@@ -1980,7 +1989,8 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if ($('tbMail')) $('tbMail').onclick = function () { if (S.tab !== 'mail') { S.tab = 'mail'; S.msg = ''; render(); } };
     if ($('tbTest')) $('tbTest').onclick = function () { if (S.tab !== 'test') { S.tab = 'test'; S.msg = ''; render(); } };
     if ($('tbVol')) $('tbVol').onclick = function () { if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
-    if ($('tbTeam')) $('tbTeam').onclick = function () { if (S.tab !== 'team') { S.tab = 'team'; S.msg = ''; render(); tmLoad(true); } };
+    if ($('tbTeam')) $('tbTeam').onclick = function () { if (S.tab !== 'team') { S.tab = 'team'; S.msg = ''; render(); bnLoad(); } };
+    if ($('tbStat')) $('tbStat').onclick = function () { if (S.tab !== 'stat') { S.tab = 'stat'; S.msg = ''; render(); stLoad(); } };
     if ($('tbIdea')) $('tbIdea').onclick = function () { if (S.tab !== 'idea') { S.tab = 'idea'; S.msg = ''; S.idf = null; render(); idLoad(true); } };
   }
   // ===== Suggestions & idées (l'agent propose, le responsable de son équipe répond) =====
@@ -1990,114 +2000,90 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   function idDate(s) { var d = new Date(s); return isNaN(d) ? '' : d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }); }
   function idNew() { return (S.I || []).filter(function (x) { return x.new; }).length; }
   function idBadge() { var n = idNew(); return n ? ' <i class="bdg">' + n + '</i>' : ''; }
-  // ===== Onglet Équipe : qui travaille avec moi, bourse d'échange, mes demandes, mon classement =====
-  var TM = { day: null, days: null, sw: null, rk: null, err: '', f: null, busy: false, na: false };
-  function tmNA(e) { return /could not find|does not exist|PGRST202|404/i.test(String(e && e.message || e)); }
-  function tmBadge() { var n = 0; (TM.sw || []).forEach(function (x) { if (x.status === 'proposee' && x.a2 === S.agent) n++; }); return n ? String(n) : ''; }
-  function tmBadgeShow() { var b = $('tmBadge'); if (b) b.textContent = tmBadge(); }
-  function tmLoad(all) {
-    if (!S.view) return Promise.resolve();
-    var t = new Date(), f = key(t), e = key(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 13)), ag = S.agent;
-    var p = [rpc('gp_swap_list', { p_agent: ag, p_pin: S.pin }).then(function (l) { if (S.agent === ag) { TM.sw = l || []; TM.na = false; } }, function (x) { if (tmNA(x)) TM.na = true; else TM.err = x.message; })];
-    if (all) {
-      if (TM.f) p.push(rpc('gp_agent_team', { p_agent: ag, p_pin: S.pin, p_from: f, p_to: e }).then(function (l) { if (S.agent === ag) TM.days = l && !l.error ? l : []; }, function () {}));
-      p.push(rpc('gp_agent_rank', { p_agent: ag, p_pin: S.pin }).then(function (r) { if (S.agent === ag) TM.rk = r; }, function (x) { if (tmNA(x)) TM.na = true; }));
-    }
-    return Promise.all(p).then(function () { tmBadgeShow(); if (S.tab === 'team' && !TM.f) render(); });
+  // ===== Onglet Binôme : avec qui je suis en permanence ou en Shift 3 =====
+  var BN = { l: null, na: false, err: '' };
+  function stNA(e) { return /could not find|does not exist|PGRST202|404/i.test(String(e && e.message || e)); }
+  function bnLoad() {
+    if (!S.view) return Promise.resolve(); var ag = S.agent;
+    return rpc('gp_agent_binome', { p_agent: ag, p_pin: S.pin }).then(function (l) { if (S.agent !== ag) return; BN.l = l || []; BN.na = false; BN.err = ''; if (S.tab === 'team') render(); },
+      function (e) { if (stNA(e)) BN.na = true; else BN.err = e.message; if (S.tab === 'team') render(); });
   }
-  setInterval(function () { if (!document.hidden && S.view && !QZL()) tmLoad(S.tab === 'team' && !TM.f); }, 120000);
-  function tmDayLbl(k) { var d = fromKey(k), J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']; return (k === today() ? 'Aujourd\'hui' : k === key(new Date(Date.now() + 86400000)) ? 'Demain' : J[d.getDay()]) + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
-  function tmCode(k, id) { var r = null; (TM.days || []).forEach(function (d) { if (String(d.day).slice(0, 10) === k) (d.a || []).forEach(function (x) { if (x.id === id) r = x.code; }); }); return r; }
-  function tmName(id) { var n = id; (S.agents || []).forEach(function (a) { if (a.id === id) n = a.name; }); return n; }
-  var SWST = { proposee: ['En attente du collègue', 'wait'], acceptee: ['Accepté — attend le responsable', 'wait'], validee: ['Validé — planning changé', 'ok'], refusee: ['Refusé par le collègue', 'no'], rejetee: ['Refusé par le responsable', 'no'], annulee: ['Annulé', ''] };
-  function tmHtml() {
-    var h = '';
-    if (TM.na) return '<div class="card"><h2>&#128101; Mon équipe</h2><p class="hint">Cette partie sera disponible très bientôt (mise à jour du serveur en cours).</p></div>';
-    // 2. bourse d'échange
-    h += '<div class="card"><h2>&#128257; Bourse d\'échange</h2>';
-    if (TM.f) h += tmFormHtml();
-    else h += '<p class="hint">Proposez à un collègue d\'échanger vos services. S\'il accepte, votre responsable valide et le planning change tout seul.</p><button class="primary" id="swNew" style="width:100%;margin-top:6px">&#10133; Proposer un échange</button>';
-    var sw = TM.sw || [], inc = sw.filter(function (x) { return x.a2 === S.agent && x.status === 'proposee'; }), rest = sw.filter(function (x) { return !(x.a2 === S.agent && x.status === 'proposee'); });
-    if (inc.length) { h += '<h3 style="margin:14px 0 4px;font-size:14px">Propositions reçues</h3>'; inc.forEach(function (x) { h += tmSwHtml(x); }); }
-    if (rest.length) { h += '<h3 style="margin:14px 0 4px;font-size:14px">Mes échanges</h3>'; rest.slice(0, 12).forEach(function (x) { h += tmSwHtml(x); }); }
-    if (TM.err) h += '<p class="bad">' + esc(TM.err) + '</p>';
-    h += '</div>';
-    // 3. mes demandes en un coup d'œil
-    var rq = (S.view.requests || []).slice(0, 8), RS = { attente: ['En attente', 'wait'], acceptee: ['Acceptée', 'ok'], refusee: ['Refusée', 'no'] };
-    h += '<div class="card"><h2>&#128203; Mes demandes</h2>';
-    if (!rq.length && !sw.length) h += '<p class="hint">Aucune demande pour le moment.</p>';
-    rq.forEach(function (q) { var st = RS[q.status] || [q.status, '']; h += '<div class="dq"><span>&#8634; Récupération · ' + (q.days || []).map(function (k) { return tmDayLbl(String(k).slice(0, 10)); }).join(', ') + '</span><span class="sw" style="border:0;padding:0;margin:0"><span class="st ' + st[1] + '">' + esc(st[0]) + '</span></span></div>'; });
-    sw.slice(0, 8).forEach(function (x) { var st = x.a2 === S.agent && x.status === 'proposee' ? ['À vous de répondre', 'wait'] : SWST[x.status] || [x.status, '']; h += '<div class="dq"><span>&#128257; Échange avec ' + esc(x.a1 === S.agent ? x.n2 : x.n1) + ' · ' + tmDayLbl(String(x.d1).slice(0, 10)) + (x.d2 ? ' et ' + tmDayLbl(String(x.d2).slice(0, 10)) : '') + '</span><span class="sw" style="border:0;padding:0;margin:0"><span class="st ' + st[1] + '">' + esc(st[0]) + '</span></span></div>'; });
-    h += '<p class="hint" style="margin-top:6px">Les anomalies et propositions envoyées au responsable sont dans le Chat (conversation « Responsable »).</p></div>';
-    // 4. mon classement
-    var r = TM.rk;
-    h += '<div class="card"><h2>&#127942; Mes statistiques et mon classement</h2>';
-    if (!r || !r.me) h += '<p class="hint">' + (r ? 'Pas encore de chiffres ce mois-ci.' : 'Chargement…') + '</p>';
-    else {
-      var m = r.me, a = r.avg || {}, pct = m.tot ? Math.round(m.ontime * 100 / m.tot) : null;
-      h += '<p class="hint">Mois du ' + tmDayLbl(String(r.from).slice(0, 10)).replace(/^\S+ /, '') + ' au ' + tmDayLbl(String(r.to).slice(0, 10)).replace(/^\S+ /, '') + ' · comparé à votre équipe (' + r.n + ' agents)</p><div class="rk">';
-      h += '<div><b>' + m.wdone + ' / ' + m.wall + '</b><small>jours de travail faits / prévus</small><em>Moyenne de l\'équipe : ' + a.wall + ' jours</em></div>';
-      h += '<div><b>' + m.s3 + '</b><small>Shift 3 ce mois</small><em>Moyenne : ' + a.s3 + '</em></div>';
-      h += '<div><b>' + (pct == null ? '—' : pct + ' %') + '</b><small>notifications lues dans les 3 h (60 jours)</small><em>' + (pct == null ? 'Aucune notification' : (r.rank_read ? r.rank_read + (r.rank_read === 1 ? 'er' : 'e') + ' sur ' + r.n + ' · ' : '') + 'moyenne ' + (a.pct == null ? '—' : a.pct + ' %')) + '</em></div>';
-      h += '<div><b>' + (m.score == null ? '—' : m.score + ' %') + '</b><small>dernier test de niveau</small><em>' + (m.score == null ? 'Pas encore de test' : (r.rank_score ? r.rank_score + (r.rank_score === 1 ? 'er' : 'e') + ' sur ' + r.n_score + ' · ' : '') + 'moyenne ' + (a.score == null ? '—' : a.score + ' %')) + '</em></div>';
-      h += '</div><p class="hint" style="margin-top:8px">Vous seul voyez vos chiffres. Les autres agents ne voient que les leurs.</p>';
-    }
-    h += '</div>';
-    return h;
-  }
-  function tmSwHtml(x) {
-    var me1 = x.a1 === S.agent, st = !me1 && x.status === 'proposee' ? ['À vous de répondre', 'wait'] : SWST[x.status] || [x.status, ''], other = me1 ? x.n2 : x.n1;
-    var d1 = String(x.d1).slice(0, 10), d2 = x.d2 ? String(x.d2).slice(0, 10) : null;
-    var mine1 = me1 ? x.c11 : x.c21, his1 = me1 ? x.c21 : x.c11, mine2 = me1 ? x.c12 : x.c22, his2 = me1 ? x.c22 : x.c12;
-    var h = '<div class="sw"><span class="st ' + st[1] + '">' + esc(st[0]) + '</span><b>' + (me1 ? 'Avec ' : 'De ') + esc(other) + '</b>';
-    h += '<div class="hint" style="margin-top:4px">' + tmDayLbl(d1) + ' : vous passez de <b>' + esc(mine1 || 'rien') + '</b> à <b>' + esc(his1 || 'rien') + '</b></div>';
-    if (d2) h += '<div class="hint">' + tmDayLbl(d2) + ' : vous passez de <b>' + esc(mine2 || 'rien') + '</b> à <b>' + esc(his2 || 'rien') + '</b></div>';
-    if (x.note) h += '<div class="hint">« ' + esc(x.note) + ' »</div>';
-    if (x.reason) h += '<div class="hint">Responsable : « ' + esc(x.reason) + ' »</div>';
-    if (!me1 && x.status === 'proposee') h += '<div class="ac"><button data-swno="' + x.id + '">Refuser</button><button class="y" data-swok="' + x.id + '">Accepter</button></div>';
-    else if (me1 && (x.status === 'proposee' || x.status === 'acceptee')) h += '<div class="ac"><button data-swcan="' + x.id + '">Annuler ma proposition</button></div>';
+  function stDay(k) { var d = fromKey(String(k).slice(0, 10)), J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']; return J[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
+  function bnHtml() {
+    var h = '<div class="card"><h2>&#128101; Mon binôme</h2><p class="hint">Les jours où vous êtes de permanence ou en Shift 3, et les collègues qui travaillent avec vous.</p>';
+    if (BN.na) return h + '<p class="hint">Disponible très bientôt (mise à jour du serveur en cours).</p></div>';
+    if (BN.err) h += '<p class="bad">' + esc(BN.err) + '</p>';
+    if (!BN.l) return h + '<p class="hint">Chargement…</p></div>';
+    var tk = today(), up = BN.l.filter(function (x) { return String(x.day).slice(0, 10) >= tk; });
+    if (!up.length) return h + '<p class="hint" style="margin-top:8px">Aucune permanence ni Shift 3 prévu dans les 5 prochaines semaines.</p></div>';
+    // regroupe les jours qui se suivent avec le même service et les mêmes collègues
+    var groups = [];
+    up.forEach(function (x) {
+      var k = String(x.day).slice(0, 10), names = (x.mates || []).map(function (m) { return m.name; }).join(', '), g = groups[groups.length - 1];
+      var prev = g ? fromKey(g.to) : null; if (prev) prev.setDate(prev.getDate() + 1);
+      if (g && g.code === x.code && g.names === names && key(prev) === k) g.to = k; else groups.push({ from: k, to: k, code: x.code, names: names, mates: x.mates || [] });
+    });
+    groups.forEach(function (g) {
+      var ci = codeOf(g.code), now = g.from <= tk && g.to >= tk, hx = ci ? hTxt(ci, g.from) : '';
+      h += '<div class="bn' + (now ? ' now' : '') + '"><div class="bnh"><i style="background:' + esc((ci && ci.color) || '#ccd') + '"></i><b>' + esc(g.code) + '</b>' + (hx ? ' <small>' + esc(hx) + '</small>' : '') + (now ? '<span class="bnn">En cours</span>' : '') + '</div>' +
+        '<div class="bnd">' + (g.from === g.to ? stDay(g.from) : 'Du ' + stDay(g.from) + ' au ' + stDay(g.to)) + '</div>' +
+        '<div class="bnm">' + (g.mates.length ? g.mates.map(function (m) { return '<span>&#128100; ' + esc(m.name) + (m.team && m.team !== S.view.agent.team ? ' <small>(' + esc(m.team) + ')</small>' : '') + '</span>'; }).join('') : '<span class="hint">Seul(e) ce jour-là</span>') + '</div></div>';
+    });
     return h + '</div>';
   }
-  function tmFormHtml() {
-    var f = TM.f, my = S.view.agent.team || '', h = '<div class="sw" style="border-color:#1b4fa6">';
-    var od = '<option value="">— choisir —</option>', tk = today();
-    S.view.days.forEach(function (d) { if (d.day <= tk || d.locked) return; od += '<option value="' + d.day + '"' + (f.d1 === d.day ? ' selected' : '') + '>' + esc(tmDayLbl(d.day)) + ' · ' + esc(d.code || 'rien') + '</option>'; });
-    h += '<label>Mon jour</label><select id="swD1">' + od + '</select>';
-    var oa = '<option value="">— choisir le collègue —</option>';
-    (S.agents || []).slice().sort(function (a, b) { return ((b.team === my) - (a.team === my)) || a.name.localeCompare(b.name, 'fr'); }).forEach(function (a) { if (a.id === S.agent) return; var c = f.d1 ? tmCode(f.d1, a.id) : null; oa += '<option value="' + esc(a.id) + '"' + (f.a2 === a.id ? ' selected' : '') + '>' + esc(a.name) + (c ? ' — ' + esc(c) : '') + '</option>'; });
-    h += '<label>Avec</label><select id="swA2">' + oa + '</select>';
-    if (f.d1 && f.a2) h += '<p class="hint" style="margin-top:6px">Ce jour-là : vous prenez <b>' + esc(tmCode(f.d1, f.a2) || 'rien de planifié') + '</b>, ' + esc(tmName(f.a2)) + ' prend <b>' + esc(tmCode(f.d1, S.agent) || (function () { var d = dayInfo(f.d1); return d && d.code; })() || 'rien') + '</b>.</p>';
-    var od2 = '<option value="">— non, seulement ce jour —</option>';
-    S.view.days.forEach(function (d) { if (d.day <= tk || d.locked || d.day === f.d1) return; od2 += '<option value="' + d.day + '"' + (f.d2 === d.day ? ' selected' : '') + '>' + esc(tmDayLbl(d.day)) + ' · moi : ' + esc(d.code || 'rien') + '</option>'; });
-    h += '<label>Et en retour, échanger aussi un autre jour ? (facultatif)</label><select id="swD2">' + od2 + '</select>';
-    h += '<label>Message (facultatif)</label><input id="swNote" maxlength="300" value="' + esc(f.note || '') + '" placeholder="Ex. : rendez-vous médical le matin">';
-    if (f.err) h += '<p class="bad">' + esc(f.err) + '</p>';
-    h += '<div class="ac"><button id="swCancel">Annuler</button><button class="y" id="swSend"' + (f.busy ? ' disabled' : '') + '>' + (f.busy ? 'Envoi…' : 'Envoyer la proposition') + '</button></div></div>';
-    return h;
+  // ===== Onglet Statistiques & classement =====
+  var ST = { scope: 'mois', day: null, r: null, busy: false, na: false, err: '' };
+  function stLoad() {
+    if (!S.view) return Promise.resolve(); var ag = S.agent; ST.busy = true; ST.err = '';
+    return rpc('gp_agent_stats', { p_agent: ag, p_pin: S.pin, p_scope: ST.scope, p_day: ST.day || today() }).then(function (r) { if (S.agent !== ag) return; ST.r = r; ST.busy = false; ST.na = false; if (S.tab === 'stat') render(); },
+      function (e) { ST.busy = false; if (stNA(e)) ST.na = true; else ST.err = e.message; if (S.tab === 'stat') render(); });
   }
-  function bindTeam() {
-    var b = app.querySelectorAll('[data-tmd]'); for (var i = 0; i < b.length; i++) b[i].onclick = function () { TM.day = this.getAttribute('data-tmd'); render(); };
-    if ($('swNew')) $('swNew').onclick = function () { TM.f = { d1: '', a2: '', d2: '', note: '' }; render(); if (!TM.days) tmLoad(true).then(function () { if (TM.f) render(); }); };
-    if (TM.f) {
-      var keep = function () { TM.f.note = $('swNote').value; };
-      $('swD1').onchange = function () { keep(); TM.f.d1 = this.value; render(); };
-      $('swA2').onchange = function () { keep(); TM.f.a2 = this.value; render(); };
-      $('swD2').onchange = function () { keep(); TM.f.d2 = this.value; render(); };
-      $('swCancel').onclick = function () { TM.f = null; render(); };
-      $('swSend').onclick = function () {
-        keep(); var f = TM.f; if (!f.d1 || !f.a2) { f.err = 'Choisissez votre jour et le collègue.'; render(); return; }
-        f.busy = true; f.err = ''; render();
-        rpc('gp_swap_propose', { p_agent: S.agent, p_pin: S.pin, p_d1: f.d1, p_a2: f.a2, p_d2: f.d2 || null, p_note: f.note || '' }).then(function (r) {
-          if (r && r.error) { f.busy = false; f.err = r.error; render(); return; }
-          TM.f = null; S.msg = '&#10004; Proposition envoyée à ' + esc(tmName(f.a2)) + '.'; S.cls = 'ok'; tmLoad(false);
-          rpc('gp_chat_send', { p_agent: S.agent, p_pin: S.pin, p_conv: 'p:' + f.a2, p_body: '🔁 Je vous propose un échange de service (' + tmDayLbl(f.d1) + (f.d2 ? ' et ' + tmDayLbl(f.d2) : '') + '). Ouvrez l\'onglet Équipe pour accepter ou refuser.', p_reply: null, p_fname: null, p_ftype: null, p_fdata: null }).catch(function () {});
-        }).catch(function (e) { f.busy = false; f.err = e.message; render(); });
-      };
-    }
-    var act = function (attr, fn, okMsg) { var bs = app.querySelectorAll('[' + attr + ']'); for (var j = 0; j < bs.length; j++) bs[j].onclick = function () { var id = +this.getAttribute(attr), bt = this; bt.disabled = true; fn(id).then(function (r) { if (r && r.error) { TM.err = r.error; } else { TM.err = ''; S.msg = okMsg; S.cls = 'ok'; } return tmLoad(true); }).catch(function (e) { TM.err = e.message; render(); }); }; };
-    act('data-swok', function (id) { return rpc('gp_swap_answer', { p_agent: S.agent, p_pin: S.pin, p_id: id, p_ok: true }); }, '&#10004; Échange accepté : votre responsable doit maintenant le valider.');
-    act('data-swno', function (id) { return rpc('gp_swap_answer', { p_agent: S.agent, p_pin: S.pin, p_id: id, p_ok: false }); }, 'Proposition refusée.');
-    act('data-swcan', function (id) { return rpc('gp_swap_cancel', { p_agent: S.agent, p_pin: S.pin, p_id: id }); }, 'Proposition annulée.');
+  function stShift(n) {
+    var d = fromKey(ST.day || today());
+    if (ST.scope === 'jour') d.setDate(d.getDate() + n); else if (ST.scope === 'annee') d.setFullYear(d.getFullYear() + n); else d.setMonth(d.getMonth() + n);
+    var k = key(d); if (k > today()) k = today(); ST.day = k; ST.r = null; render(); stLoad();
+  }
+  function stRank(r, n) { return r ? '<b class="rkp">' + r + '<sup>' + (r === 1 ? 'er' : 'e') + '</sup></b> <small>sur ' + n + '</small>' : '<small class="hint">—</small>'; }
+  function stHtml() {
+    var h = '<div class="card"><h2>&#127942; Statistiques et classement</h2><div class="tmd">';
+    [['jour', 'Jour'], ['mois', 'Mois'], ['annee', 'Année']].forEach(function (x) { h += '<button data-sts="' + x[0] + '"' + (ST.scope === x[0] ? ' class="on"' : '') + '>' + x[1] + '</button>'; });
+    h += '</div>';
+    if (ST.na) return h + '<p class="hint" style="margin-top:10px">Disponible très bientôt (mise à jour du serveur en cours).</p></div>';
+    var r = ST.r, M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+    var lbl = !r ? '…' : ST.scope === 'jour' ? stDay(r.day) + (String(r.day).slice(0, 10) === today() ? ' (aujourd\'hui)' : '') : ST.scope === 'annee' ? 'Année ' + String(r.from).slice(0, 4) : 'Du ' + stDay(r.from) + ' au ' + stDay(r.to);
+    h += '<div class="stnav"><button id="stPrev">&#9664;</button><b>' + esc(lbl) + '</b><button id="stNext"' + (!r || String(r.to).slice(0, 10) >= today() ? ' disabled' : '') + '>&#9654;</button></div>';
+    if (ST.err) h += '<p class="bad">' + esc(ST.err) + '</p>';
+    if (!r || ST.busy) return h + '<p class="hint">Chargement…</p></div>';
+    var m = r.me || {}, a = r.avg || {};
+    h += '<div class="stbig"><div><small>Mon classement général</small>' + stRank(m.r_all, r.n) + '</div><div><small>Mon score</small><b class="rkp">' + (m.score == null ? '—' : m.score) + '</b><small>/ 100 · moyenne ' + (a.score == null ? '—' : a.score) + '</small></div></div>';
+    h += '<p class="hint">Comparé aux ' + r.n + ' agents de votre équipe. Le score mélange : tickets traités, réponses, jours travaillés, notifications lues à temps et tests de niveau.</p>';
+    var row = function (ic, t, v, av, rk, n) { return '<div class="str"><span>' + ic + ' ' + t + '</span><b>' + v + '</b><small>moy. ' + av + '</small><span class="strk">' + stRank(rk, n) + '</span></div>'; };
+    h += '<div class="stl">' +
+      row('&#127915;', 'Tickets traités', m.tk || 0, a.tk || 0, m.r_tk, r.n) +
+      row('&#9993;&#65039;', 'Réponses envoyées', m.rp || 0, a.rp || 0, m.r_rp, r.n) +
+      row('&#128197;', 'Jours travaillés', m.wd || 0, a.wd || 0, m.r_wd, r.n) +
+      row('&#128276;', 'Notifications lues à temps (3 h)', m.pct == null ? '—' : m.pct + ' %', a.pct == null ? '—' : a.pct + ' %', m.r_pct, r.n_pct) +
+      row('&#128221;', 'Tests de niveau (moyenne)', m.sc == null ? '—' : m.sc + ' %', a.sc == null ? '—' : a.sc + ' %', m.r_sc, r.n_sc) + '</div>';
+    if (r.perf_until) h += '<p class="hint">Tickets et réponses : données de Contrôle Support jusqu\'au ' + stDay(r.perf_until) + '.</p>';
+    h += '</div>';
+    // mes tests
+    h += '<div class="card"><h2>&#128221; Mes tests de niveau</h2>';
+    if (!(r.tests || []).length) h += '<p class="hint">Aucun test terminé pour le moment.</p>';
+    (r.tests || []).forEach(function (t) { var ok = t.score >= (t.pass || 80); h += '<div class="dq"><span>' + esc(t.title) + ' <small class="hint">· ' + stDay(t.at) + '</small></span><b style="color:' + (ok ? '#13703b' : '#b4232a') + '">' + t.score + ' %' + (ok ? ' ✔' : '') + '</b></div>'; });
+    h += '</div>';
+    // mes notifications
+    h += '<div class="card"><h2>&#128276; Mes notifications' + (ST.scope === 'annee' ? ' de l\'année' : ST.scope === 'jour' ? ' du jour' : ' du mois') + '</h2>';
+    if (!(r.notifs || []).length) h += '<p class="hint">Aucune notification sur cette période.</p>';
+    (r.notifs || []).forEach(function (n) {
+      var dl = n.ack ? (new Date(n.ack) - new Date(n.at)) / 60000 : null, st = !n.ack ? ['Pas encore lue', '#b4232a'] : dl <= 180 ? ['Lue en ' + (dl < 60 ? Math.max(1, Math.round(dl)) + ' min' : Math.floor(dl / 60) + ' h ' + pad(Math.round(dl % 60))), '#13703b'] : ['Lue en retard (' + Math.round(dl / 60) + ' h)', '#b7791f'];
+      h += '<div class="dq"><span>' + esc(n.title) + ' <small class="hint">· ' + nRef(n) + ' · ' + stDay(n.at) + '</small></span><b style="color:' + st[1] + ';font-size:12px;white-space:nowrap">' + st[0] + '</b></div>';
+    });
+    return h + '</div>';
+  }
+  function bindStat() {
+    var b = app.querySelectorAll('[data-sts]'); for (var i = 0; i < b.length; i++) b[i].onclick = function () { ST.scope = this.getAttribute('data-sts'); ST.r = null; render(); stLoad(); };
+    if ($('stPrev')) $('stPrev').onclick = function () { stShift(-1); };
+    if ($('stNext')) $('stNext').onclick = function () { stShift(1); };
   }
   function idLoad(markSeen) {
     if (!S.view || !S.agent || !S.pin) return Promise.resolve();
@@ -3106,7 +3092,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-27.13'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-27.14'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
