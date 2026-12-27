@@ -2000,7 +2000,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     var t = new Date(), f = key(t), e = key(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 13)), ag = S.agent;
     var p = [rpc('gp_swap_list', { p_agent: ag, p_pin: S.pin }).then(function (l) { if (S.agent === ag) { TM.sw = l || []; TM.na = false; } }, function (x) { if (tmNA(x)) TM.na = true; else TM.err = x.message; })];
     if (all) {
-      p.push(rpc('gp_agent_team', { p_agent: ag, p_pin: S.pin, p_from: f, p_to: e }).then(function (l) { if (S.agent === ag) TM.days = l && !l.error ? l : []; }, function (x) { if (tmNA(x)) TM.na = true; else TM.err = x.message; }));
+      if (TM.f) p.push(rpc('gp_agent_team', { p_agent: ag, p_pin: S.pin, p_from: f, p_to: e }).then(function (l) { if (S.agent === ag) TM.days = l && !l.error ? l : []; }, function () {}));
       p.push(rpc('gp_agent_rank', { p_agent: ag, p_pin: S.pin }).then(function (r) { if (S.agent === ag) TM.rk = r; }, function (x) { if (tmNA(x)) TM.na = true; }));
     }
     return Promise.all(p).then(function () { tmBadgeShow(); if (S.tab === 'team' && !TM.f) render(); });
@@ -2013,27 +2013,6 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   function tmHtml() {
     var h = '';
     if (TM.na) return '<div class="card"><h2>&#128101; Mon équipe</h2><p class="hint">Cette partie sera disponible très bientôt (mise à jour du serveur en cours).</p></div>';
-    // 1. qui travaille avec moi
-    var my = S.view.agent.team || '', days = (TM.days || []).map(function (d) { return String(d.day).slice(0, 10); });
-    if (!TM.day || days.indexOf(TM.day) < 0) TM.day = days[0] || today();
-    h += '<div class="card"><h2>&#128101; Qui travaille avec moi</h2>';
-    if (!TM.days) h += '<p class="hint">Chargement…</p>';
-    else if (!days.length) h += '<p class="hint">Le planning des prochains jours n\'est pas encore publié.</p>';
-    else {
-      h += '<div class="tmd">'; days.forEach(function (k) { h += '<button data-tmd="' + k + '"' + (k === TM.day ? ' class="on"' : '') + '>' + tmDayLbl(k) + '</button>'; }); h += '</div>';
-      var cur = null; (TM.days || []).forEach(function (d) { if (String(d.day).slice(0, 10) === TM.day) cur = d; });
-      var groups = {}, order = [];
-      ((cur && cur.a) || []).forEach(function (x) { var c = codeOf(x.code); if (!c || (c.type !== 'travail' && c.type !== 'permanence')) return; if (!groups[x.code]) { groups[x.code] = []; order.push(x.code); } groups[x.code].push(x); });
-      if (!order.length) h += '<p class="hint" style="margin-top:10px">Personne n\'est prévu ce jour-là.</p>';
-      h += '<div class="tmg">';
-      order.forEach(function (c) {
-        var ci = codeOf(c), hx = ci ? hTxt(ci, TM.day) : '';
-        h += '<h4><i style="background:' + esc((ci && ci.color) || '#ccd') + '"></i>' + esc(c) + (hx ? ' <small class="hint">· ' + esc(hx) + '</small>' : '') + ' <small class="hint">(' + groups[c].length + ')</small></h4>';
-        groups[c].forEach(function (x) { h += '<span class="tmp' + (x.id === S.agent ? ' me' : (x.team || '') !== my ? ' ot' : '') + '"' + ((x.team || '') !== my ? ' title="' + esc(x.team || '') + '"' : '') + '>' + esc(x.id === S.agent ? 'Moi' : x.name) + '</span>'; });
-      });
-      h += '</div><p class="hint" style="margin-top:8px">En clair : les collègues des autres équipes.</p>';
-    }
-    h += '</div>';
     // 2. bourse d'échange
     h += '<div class="card"><h2>&#128257; Bourse d\'échange</h2>';
     if (TM.f) h += tmFormHtml();
@@ -2098,7 +2077,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   }
   function bindTeam() {
     var b = app.querySelectorAll('[data-tmd]'); for (var i = 0; i < b.length; i++) b[i].onclick = function () { TM.day = this.getAttribute('data-tmd'); render(); };
-    if ($('swNew')) $('swNew').onclick = function () { TM.f = { d1: '', a2: '', d2: '', note: '' }; render(); };
+    if ($('swNew')) $('swNew').onclick = function () { TM.f = { d1: '', a2: '', d2: '', note: '' }; render(); if (!TM.days) tmLoad(true).then(function () { if (TM.f) render(); }); };
     if (TM.f) {
       var keep = function () { TM.f.note = $('swNote').value; };
       $('swD1').onchange = function () { keep(); TM.f.d1 = this.value; render(); };
@@ -3127,7 +3106,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-27.12'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-27.13'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
