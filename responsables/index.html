@@ -248,7 +248,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
 .adq { border-left: 3px solid #13703b; padding: 4px 8px; margin: 6px 0; background: #fff; border-radius: 4px; } .adq.ko { border-left-color: #b3261e; } .adq p { margin: 0 0 2px; font-size: 13.5px; } .adq small { font-size: 12.5px; color: var(--mut); }
 .tabs button.k-ad.on > i { background: #fde7e3; }
 #adQ, #adTt, #adNm, #adNt, #adR, #adS, .adgrid input, [data-adtm] { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #b9c2cf; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
-#aeN, #aeT, #aeTn, #anN, #anT, #anTn, #lkD, #rcN, #rcA { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #b9c2cf; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
+#aeN, #aeT, #aeTn, #anN, #anT, #anTn, #lkD, #rcN, #rcA, .gonum { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #b9c2cf; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
 #aeL, #anL, #paP { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #b9c2cf; border-radius: 8px; background: #fff; color: var(--ink); font-family: inherit; }
 .adlv { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; background: #eef2ff; color: #3538cd !important; font-weight: 700 !important; font-size: 11px !important; vertical-align: middle; }
 #paGo { margin-top: 12px; }
@@ -777,8 +777,8 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
   function admRpc(n, b) { b = b || {}; b.p_mgr = S.mgr; b.p_pin = S.pin; return rpc(n, b); }
   function admLoad() {
     if (ADM.busy) return; ADM.busy = true;
-    Promise.all([admRpc('gp_adm_people'), admRpc('gp_adm_quiz'), admRpc('gp_adm_settings').catch(function () { return null; }), admRpc('gp_adm_state').catch(function () { return null; })]).then(function (r) {
-      ADM.P = r[0]; ADM.Q = r[1]; ADM.S = r[2]; ADM.ST = r[3]; ADM.busy = false; ADM.err = ''; if (S.tab === 'adm') keepScroll(render);
+    Promise.all([admRpc('gp_adm_people'), admRpc('gp_adm_quiz'), admRpc('gp_adm_settings').catch(function () { return null; }), admRpc('gp_adm_state').catch(function () { return null; }), admRpc('gp_adm_goal').catch(function () { return null; })]).then(function (r) {
+      ADM.P = r[0]; ADM.Q = r[1]; ADM.S = r[2]; ADM.ST = r[3]; ADM.G = r[4]; ADM.busy = false; ADM.err = ''; if (S.tab === 'adm') keepScroll(render);
     }, function (e) { ADM.busy = false; ADM.err = e.message; if (S.tab === 'adm') keepScroll(render); });
   }
   function admFmt(c) { c = String(c || ''); return c.length === 8 ? c.slice(0, 4) + '-' + c.slice(4) : c; }
@@ -889,6 +889,13 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       '<label>Verrouiller jusqu\'au</label><input id="lkD" type="date" value="' + esc(St.lock || '') + '"><div class="adrow" style="margin-top:10px"><button id="lkNo">Retirer le verrou</button><button class="pri" id="lkOk">Enregistrer le verrou</button></div></div>';
     h += '<div class="card"><h2>Récupérations</h2><label>Récupération possible seulement s\'il y a plus de … personnes en service ce jour-là</label><input id="rcN" type="number" min="0" max="99" value="' + esc(St.threshold == null ? '' : St.threshold) + '">' +
       '<label>Acceptation automatique des demandes</label><select id="rcA"><option value="">Ne pas changer</option><option value="1">Oui, accepter automatiquement</option><option value="0">Non, décision d\'un responsable</option></select><button class="pri" id="rcOk">Enregistrer</button></div>';
+    if (ADM.G && !ADM.G.error) {
+      var gO = ADM.G.objectif || {}, gT = (ADM.G.teams || []).slice().sort();
+      h += '<div class="card"><h2>&#127919; Objectif du jour des agents</h2><p class="hint">Nombre de tickets traités par jour visé par chaque agent. Il s\'affiche dans l\'onglet « Stats » de l\'espace agent (barre de progression, badge « Objectif atteint », ligne verte de la courbe). Laissez une équipe vide pour qu\'elle prenne l\'objectif par défaut.</p>' +
+        '<label>Objectif par défaut (toutes les équipes)</label><input id="goD" class="gonum" type="number" min="1" max="500" placeholder="25" value="' + esc(gO.defaut == null ? '' : gO.defaut) + '">' +
+        gT.map(function (t, i) { return '<label>' + esc(t) + '</label><input class="gonum" data-got="' + esc(t) + '" type="number" min="1" max="500" placeholder="par défaut" value="' + esc(gO[t] == null ? '' : gO[t]) + '">'; }).join('') +
+        '<button class="pri" id="goOk">Enregistrer l\'objectif</button></div>';
+    }
     if ((St.ops || []).length) {
       h += '<div class="card"><h2>Derniers changements faits en ligne</h2>';
       St.ops.forEach(function (o) {
@@ -1015,6 +1022,14 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     };
     if ($('lkOk')) $('lkOk').onclick = function () { var d = $('lkD').value; if (!d) { alert('Choisissez une date.'); return; } if (!confirm('Verrouiller le planning jusqu\'au ' + new Date(d + 'T12:00:00').toLocaleDateString('fr-FR') + ' ?')) return; admOp({ op: 'lock', until: d }, 'Planning verrouillé'); };
     if ($('lkNo')) $('lkNo').onclick = function () { if (!confirm('Retirer le verrou du planning ?')) return; admOp({ op: 'lock', until: '' }, 'Verrou retiré'); };
+    if ($('goOk')) $('goOk').onclick = function () {
+      var o = { defaut: $('goD').value }, ins = app.querySelectorAll('[data-got]'), bad = false;
+      for (var i = 0; i < ins.length; i++) o[ins[i].getAttribute('data-got')] = ins[i].value;
+      for (var k in o) { var v = String(o[k]).trim(); if (v && !(+v >= 1 && +v <= 500)) bad = true; }
+      if (bad) { alert('Entrez un nombre entre 1 et 500.'); return; }
+      var b = this; b.disabled = true;
+      admRpc('gp_adm_goal', { p: o }).then(function (r) { if (r && r.error) { b.disabled = false; alert(r.error); return; } ADM.G = r; flash('Objectif enregistré'); keepScroll(render); }, function (e) { b.disabled = false; admErr(e); });
+    };
     if ($('rcOk')) $('rcOk').onclick = function () { var a = $('rcA').value; admOp({ op: 'recup', min: $('rcN').value, auto: a === '' ? null : a === '1' }, 'Réglages enregistrés'); };
   }
   /* ----- niveaux R / C / F (administrateur seulement) ----- */
