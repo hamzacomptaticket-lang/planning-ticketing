@@ -1990,7 +1990,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if ($('tbTest')) $('tbTest').onclick = function () { if (S.tab !== 'test') { S.tab = 'test'; S.msg = ''; render(); } };
     if ($('tbVol')) $('tbVol').onclick = function () { if (S.tab !== 'vol') { S.tab = 'vol'; S.msg = ''; render(); } };
     if ($('tbTeam')) $('tbTeam').onclick = function () { if (S.tab !== 'team') { S.tab = 'team'; S.msg = ''; render(); bnLoad(); } };
-    if ($('tbStat')) $('tbStat').onclick = function () { if (S.tab !== 'stat') { S.tab = 'stat'; S.msg = ''; render(); stLoad(); } };
+    if ($('tbStat')) $('tbStat').onclick = function () { if (S.tab !== 'stat') { S.tab = 'stat'; S.msg = ''; ST.scope = 'jour'; ST.day = null; ST.r = null; render(); stLoad(); } };
     if ($('tbIdea')) $('tbIdea').onclick = function () { if (S.tab !== 'idea') { S.tab = 'idea'; S.msg = ''; S.idf = null; render(); idLoad(true); } };
   }
   // ===== Suggestions & idées (l'agent propose, le responsable de son équipe répond) =====
@@ -2032,7 +2032,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     return h + '</div>';
   }
   // ===== Onglet Statistiques & classement =====
-  var ST = { scope: 'mois', day: null, r: null, busy: false, na: false, err: '' };
+  var ST = { scope: 'jour', day: null, r: null, busy: false, na: false, err: '' };
   function stLoad() {
     if (!S.view) return Promise.resolve(); var ag = S.agent; ST.busy = true; ST.err = '';
     return rpc('gp_agent_stats', { p_agent: ag, p_pin: S.pin, p_scope: ST.scope, p_day: ST.day || today() }).then(function (r) { if (S.agent !== ag) return; ST.r = r; ST.busy = false; ST.na = false; if (S.tab === 'stat') render(); },
@@ -2051,20 +2051,31 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (ST.na) return h + '<p class="hint" style="margin-top:10px">Disponible très bientôt (mise à jour du serveur en cours).</p></div>';
     var r = ST.r, M = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
     var lbl = !r ? '…' : ST.scope === 'jour' ? stDay(r.day) + (String(r.day).slice(0, 10) === today() ? ' (aujourd\'hui)' : '') : ST.scope === 'annee' ? 'Année ' + String(r.from).slice(0, 4) : 'Du ' + stDay(r.from) + ' au ' + stDay(r.to);
-    h += '<div class="stnav"><button id="stPrev">&#9664;</button><b>' + esc(lbl) + '</b><button id="stNext"' + (!r || String(r.to).slice(0, 10) >= today() ? ' disabled' : '') + '>&#9654;</button></div>';
+    var pick = '';
+    if (ST.scope === 'jour') pick = '<input type="date" id="stPick" value="' + (ST.day || today()) + '" max="' + today() + '" style="max-width:170px">';
+    else if (ST.scope === 'mois') {
+      var o = '', t0 = fromKey(today()), cur = r ? String(r.from).slice(0, 10) : '';
+      for (var i = 0; i < 12; i++) { var x = new Date(t0.getFullYear(), t0.getMonth() - i + (t0.getDate() >= 26 ? 1 : 0), 1), f0 = new Date(x.getFullYear(), x.getMonth() - 1, 26), t1 = new Date(x.getFullYear(), x.getMonth(), 25);
+        o += '<option value="' + key(f0) + '"' + (key(f0) === cur ? ' selected' : '') + '>' + M[x.getMonth()].charAt(0).toUpperCase() + M[x.getMonth()].slice(1) + ' ' + x.getFullYear() + '</option>'; }
+      pick = '<select id="stPick" style="max-width:240px">' + o + '</select>';
+    }
+    if (r && String(r.to).slice(0, 10) < today()) h += '<div style="text-align:center;margin-top:6px"><button id="stToday" style="padding:6px 12px;border-radius:8px;border:1px solid #cfd6e0;background:#fff;font-weight:600">&#8634; Revenir à aujourd\'hui</button></div>';
+    h += '<div class="stnav"><button id="stPrev">&#9664;</button>' + (pick ? '<div style="text-align:center">' + pick + '<br><small class="hint">' + esc(lbl) + '</small></div>' : '<b>' + esc(lbl) + '</b>') + '<button id="stNext"' + (!r || String(r.to).slice(0, 10) >= today() ? ' disabled' : '') + '>&#9654;</button></div>';
     if (ST.err) h += '<p class="bad">' + esc(ST.err) + '</p>';
     if (!r || ST.busy) return h + '<p class="hint">Chargement…</p></div>';
     var m = r.me || {}, a = r.avg || {};
     h += '<div class="stbig"><div><small>Mon classement général</small>' + stRank(m.r_all, r.n) + '</div><div><small>Mon score</small><b class="rkp">' + (m.score == null ? '—' : m.score) + '</b><small>/ 100 · moyenne ' + (a.score == null ? '—' : a.score) + '</small></div></div>';
     h += '<p class="hint">Comparé aux ' + r.n + ' agents de votre équipe. Le score mélange : tickets traités, réponses, jours travaillés, notifications lues à temps et tests de niveau.</p>';
-    var row = function (ic, t, v, av, rk, n) { return '<div class="str"><span>' + ic + ' ' + t + '</span><b>' + v + '</b><small>moy. ' + av + '</small><span class="strk">' + stRank(rk, n) + '</span></div>'; };
+    var noPerf = !r.perf_until || (!(m.tk || 0) && !Number(a.tk || 0));
+    var row = function (ic, t, v, av, rk, n, nd) { if (nd) return '<div class="str"><span>' + ic + ' ' + t + '</span><b>—</b><small>pas encore de données</small><span class="strk"><small class="hint">—</small></span></div>'; return '<div class="str"><span>' + ic + ' ' + t + '</span><b>' + v + '</b><small>moy. ' + av + '</small><span class="strk">' + stRank(rk, n) + '</span></div>'; };
     h += '<div class="stl">' +
-      row('&#127915;', 'Tickets traités', m.tk || 0, a.tk || 0, m.r_tk, r.n) +
-      row('&#9993;&#65039;', 'Réponses envoyées', m.rp || 0, a.rp || 0, m.r_rp, r.n) +
-      row('&#128197;', 'Jours travaillés', m.wd || 0, a.wd || 0, m.r_wd, r.n) +
+      row('&#127915;', 'Tickets traités', m.tk || 0, a.tk || 0, m.r_tk, r.n, noPerf) +
+      row('&#9993;&#65039;', 'Réponses envoyées', m.rp || 0, a.rp || 0, m.r_rp, r.n, noPerf) +
+      row('&#128197;', 'Jours travaillés', m.wd || 0, a.wd || 0, m.r_wd, r.n, !Number(a.wd || 0) && !m.wd) +
       row('&#128276;', 'Notifications lues à temps (3 h)', m.pct == null ? '—' : m.pct + ' %', a.pct == null ? '—' : a.pct + ' %', m.r_pct, r.n_pct) +
       row('&#128221;', 'Tests de niveau (moyenne)', m.sc == null ? '—' : m.sc + ' %', a.sc == null ? '—' : a.sc + ' %', m.r_sc, r.n_sc) + '</div>';
     if (r.perf_until) h += '<p class="hint">Tickets et réponses : données de Contrôle Support jusqu\'au ' + stDay(r.perf_until) + '.</p>';
+    if (noPerf) h += '<p class="hint" style="color:#b7791f">&#9888;&#65039; Les tickets traités et les réponses ne sont pas encore arrivés pour cette période : le classement général ne compte pour l\'instant que les critères disponibles.</p>';
     h += '</div>';
     // mes tests
     h += '<div class="card"><h2>&#128221; Mes tests de niveau</h2>';
@@ -2081,9 +2092,11 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     return h + '</div>';
   }
   function bindStat() {
-    var b = app.querySelectorAll('[data-sts]'); for (var i = 0; i < b.length; i++) b[i].onclick = function () { ST.scope = this.getAttribute('data-sts'); ST.r = null; render(); stLoad(); };
+    var b = app.querySelectorAll('[data-sts]'); for (var i = 0; i < b.length; i++) b[i].onclick = function () { ST.scope = this.getAttribute('data-sts'); ST.day = null; ST.r = null; render(); stLoad(); };
     if ($('stPrev')) $('stPrev').onclick = function () { stShift(-1); };
     if ($('stNext')) $('stNext').onclick = function () { stShift(1); };
+    if ($('stToday')) $('stToday').onclick = function () { ST.day = null; ST.r = null; render(); stLoad(); };
+    if ($('stPick')) $('stPick').onchange = function () { var v = this.value; if (!v) return; if (v > today()) v = today(); ST.day = v; ST.r = null; render(); stLoad(); };
   }
   function idLoad(markSeen) {
     if (!S.view || !S.agent || !S.pin) return Promise.resolve();
@@ -3092,7 +3105,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-27.14'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-27.17'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
