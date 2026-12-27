@@ -316,8 +316,40 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
   }
   function load(quiet) {
     if (!quiet) { S.busy = true; }
+    swLoad();
     return rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(teamF).then(function (v) { S.v = v; S.busy = false; prep(); render(); })
       .catch(function (e) { S.busy = false; if (!S.v || /code|inconnu|essais/i.test(e.message)) { S.v = null; S.pin = ''; store.del('gp_mpin'); } S.msg = esc(e.message); S.cls = 'err'; render(); });
+  }
+  // ---------------- échanges de services entre agents (bourse d'échange) ----------------
+  var SW = { l: null };
+  function swLoad() { if (!S.mgr || !S.pin) return; rpc('gp_mgr_swaps', { p_mgr: S.mgr, p_pin: S.pin }).then(function (l) { SW.l = l && !l.error ? l : []; if (S.v && S.tab === 'req' && !nCh()) render(); }).catch(function () { SW.l = null; }); }
+  function swWait() { return (SW.l || []).filter(function (x) { return x.status === 'acceptee'; }).length; }
+  function swHtml() {
+    if (SW.l == null) return '';
+    var h = '<div class="card"><h2>Échanges de services entre agents</h2><p class="hint">Les deux agents sont d\'accord. Valider échange leurs cases dans le planning (les jours verrouillés et passés restent protégés).</p>';
+    if (!SW.l.length) return h + '<p class="hint">Aucun échange à valider.</p></div>';
+    SW.l.forEach(function (x) {
+      var d1 = String(x.d1).slice(0, 10), d2 = x.d2 ? String(x.d2).slice(0, 10) : null, done = x.status !== 'acceptee';
+      h += '<div class="req"><div class="t"><b>' + esc(x.n1) + ' ⇄ ' + esc(x.n2) + '</b>' + (done ? '<span class="st ' + (x.status === 'validee' ? 'a' : 'r') + '">' + (x.status === 'validee' ? 'Validé' : 'Refusé') + ' par ' + esc(x.by || '') + '</span>' : '<span class="st w">À valider</span>') + '</div>' +
+        '<div class="d">' + lbl(d1) + ' : ' + esc(x.n1) + ' <b>' + esc(x.c11 || 'rien') + ' → ' + esc(x.c21 || 'rien') + '</b> · ' + esc(x.n2) + ' <b>' + esc(x.c21 || 'rien') + ' → ' + esc(x.c11 || 'rien') + '</b>' +
+        (d2 ? '<br>' + lbl(d2) + ' : ' + esc(x.n1) + ' <b>' + esc(x.c12 || 'rien') + ' → ' + esc(x.c22 || 'rien') + '</b> · ' + esc(x.n2) + ' <b>' + esc(x.c22 || 'rien') + ' → ' + esc(x.c12 || 'rien') + '</b>' : '') +
+        (x.note ? '<br><span class="hint">Message : ' + esc(x.note) + '</span>' : '') + '</div>' +
+        (done ? '' : '<div class="acts"><button class="okb" data-swok="' + x.id + '">✔ Valider l\'échange</button><button class="nob" data-swno="' + x.id + '">✖ Refuser</button></div>') + '</div>';
+    });
+    return h + '</div>';
+  }
+  function bindSw() {
+    var b = document.querySelectorAll('[data-swok],[data-swno]');
+    for (var i = 0; i < b.length; i++) b[i].onclick = function () {
+      var ok = !!this.getAttribute('data-swok'), id = +(this.getAttribute('data-swok') || this.getAttribute('data-swno')), why = '';
+      if (ok) { if (!confirm('Valider cet échange ? Les cases des deux agents seront échangées dans le planning.')) return; }
+      else { why = prompt('Refuser l\'échange. Raison (facultatif, visible par les agents) :', ''); if (why === null) return; }
+      this.disabled = true;
+      rpc('gp_mgr_swap_decide', { p_mgr: S.mgr, p_pin: S.pin, p_id: id, p_ok: ok, p_reason: why || '' }).then(function (r) {
+        if (r && r.error) { S.msg = 'Échec : ' + esc(r.error); S.cls = 'err'; } else { S.msg = ok ? '✔ Échange validé : le planning est mis à jour.' : 'Échange refusé.'; S.cls = 'ok'; }
+        swLoad(); return load(true);
+      }).catch(function (e) { S.msg = 'Échec : ' + esc(e.message); S.cls = 'err'; render(); });
+    };
   }
   function foot() { return '<footer>' + esc((S.v && S.v.copyright) || '© ' + new Date().getFullYear() + ' Division Billetterie — Tous droits réservés') + '</footer>'; }
   function render() {
@@ -342,13 +374,13 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     h += m;
     if (v.waiting) h += '<div class="msg info">' + v.waiting + ' changement(s) en ligne pas encore récupéré(s) par l\'application principale (elle les prend automatiquement dès qu\'elle est ouverte).</div>';
     var tbn = function (t, k, ic, lb, ex) { return '<button data-t="' + t + '" class="' + k + (S.tab === t ? ' on' : '') + '"><i>' + ic + '</i>' + lb + (ex || '') + '</button>'; };
-    h += '<div class="tabs">' + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length ? '<span class="n">' + pend.length + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
+    h += '<div class="tabs">' + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length + swWait() ? '<span class="n">' + (pend.length + swWait()) + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
       tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + tbn('idea', 'k-id', '&#128161;', 'Idées', '<span id="idbadge">' + idBadgeM() + '</span>') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
-    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
+    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend) + swHtml(); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
     app.innerHTML = h + (S.tab === 'msg' ? '' : foot());
     var tb = app.querySelectorAll('[data-t]'); for (var i = 0; i < tb.length; i++) tb[i].onclick = function () { if (nCh() && this.getAttribute('data-t') !== 'plan' && !confirm('Des cases modifiées ne sont pas enregistrées. Continuer quand même ?')) return; S.tab = this.getAttribute('data-t'); S.msg = ''; render(); };
     $('rf').onclick = function () { if (nCh() && !confirm('Abandonner les cases non enregistrées ?')) return; S.ch = {}; S.msg = ''; load(); };
-    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') bindReq(); else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'adm') bindAdm();
+    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') { bindReq(); bindSw(); } else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'adm') bindAdm();
     kbBadge();
     updSave();
   }
