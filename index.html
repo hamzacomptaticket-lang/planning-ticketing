@@ -699,7 +699,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
       });
       h += '</div>';
       var used = {}; pd.forEach(function (d) { if (d.code) used[d.code] = 1; });
-      h += '<div class="leg">'; Object.keys(used).forEach(function (c) { var ci = codeOf(c); h += '<span><i style="background:' + (ci ? ci.color : '#ddd') + '"></i>' + esc(c) + (ci && ci.label && ci.label !== c ? ' : ' + esc(ci.label) : '') + '</span>'; }); h += '</div>';
+      h += '<div class="leg">'; Object.keys(used).forEach(function (c) { var ci = codeOf(c); h += '<span><i style="background:' + (ci ? ci.color : '#ddd') + '"></i>' + esc(c) + (ci && ci.label && ci.label !== c ? ' : ' + esc(/^[a-zà-ÿ]/.test(ci.label) ? c + ci.label : ci.label) : '') + '</span>'; }); h += '</div>';
     } else h += '<p class="hint">Le planning n\'est pas encore publié.</p>';
     h += '</div>';
     if (!isR && S.rp) h += rpHtml();
@@ -3194,7 +3194,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-28.21'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-28.22'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
