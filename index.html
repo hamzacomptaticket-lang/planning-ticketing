@@ -2082,7 +2082,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
       var p = x.podium, ord = p.length >= 3 ? [p[1], p[0], p[2]] : p, md = ['&#129352;', '&#129351;', '&#129353;'];
       h += '<div class="card"><h2>&#127942; Podium du jour</h2><div class="stpod">';
       ord.forEach(function (q, i) { var first = q === p[0]; h += '<div class="' + (first ? 'p1' : '') + (q.me ? ' me' : '') + '"><span style="font-size:22px">' + (p.length >= 3 ? md[i] : ['&#129351;', '&#129352;'][i]) + '</span><b>' + esc(q.me ? 'Moi' : q.name) + '</b><small>' + q.t + ' tickets</small></div>'; });
-      h += '</div></div>';
+      h += '</div>' + stLive() + '</div>';
     }
     // courbe 30 jours
     var mx = 1; x.serie.forEach(function (s1) { if (s1.t > mx) mx = s1.t; });
@@ -2098,6 +2098,13 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (!S.view) return Promise.resolve(); var ag = S.agent; ST.busy = true; ST.err = '';
     return rpc('gp_agent_stats', { p_agent: ag, p_pin: S.pin, p_scope: ST.scope, p_day: ST.day || today() }).then(function (r) { if (S.agent !== ag) return; ST.r = r; ST.busy = false; ST.na = false; if (S.tab === 'stat') render(); },
       function (e) { ST.busy = false; if (stNA(e)) ST.na = true; else ST.err = e.message; if (S.tab === 'stat') render(); });
+  }
+  // classement en temps réel : Contrôle Support envoie les chiffres toutes les 2 minutes
+  setInterval(function () { if (!document.hidden && S.view && S.tab === 'stat' && (!ST.day || ST.day === today())) { stLoad(); stExtra(); } }, 120000);
+  function stLive() {
+    var x = ST.x; if (!x || !x.perf_at) return '';
+    var d = new Date(x.perf_at), age = (Date.now() - d.getTime()) / 60000;
+    return '<p class="hint" style="margin-top:6px">' + (age < 10 ? '&#128994; En direct' : '&#128992; Dernière mise à jour') + ' · chiffres du ' + (key(d) === today() ? 'jour' : stDay(key(d))) + ' à ' + pad(d.getHours()) + ':' + pad(d.getMinutes()) + ' (actualisé toutes les 2 minutes)</p>';
   }
   function stShift(n) {
     var d = fromKey(ST.day || today());
@@ -3187,7 +3194,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-28.20'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-28.21'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
