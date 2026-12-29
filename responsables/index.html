@@ -155,6 +155,18 @@ body.in #sv { bottom: calc(64px + env(safe-area-inset-bottom)); border-radius: 1
 .nt details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--pri2); margin-top: 4px; }
 .tabs button.k-nt.on > i { background: #fde3e3; }
 @media (min-width: 900px) { .tabs button.k-nt > i { background: #e5484d !important; } }
+/* tâches obligatoires */
+.tabs button.k-td.on > i { background: #fde3e3; }
+@media (min-width: 900px) { .tabs button.k-td > i { background: #1fa855 !important; } }
+.tdit { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin-top: 10px; background: #fff; }
+.tdit h3 { margin: 0 0 2px; font-size: 16px; } .tdit .tdm { color: #6b7280; font-size: 12px; } .tdit .tdb { white-space: pre-wrap; font-size: 14px; margin: 6px 0; }
+.tdag { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 0; border-top: 1px dashed var(--line); font-size: 13px; } .tdag > b { min-width: 150px; }
+.tdst { display: inline-block; padding: 2px 9px; border-radius: 12px; font-size: 12px; font-weight: 700; background: #eef1f6; color: #374151; }
+.tdst.late { background: #b4232a; color: #fff; } .tdst.ok { background: #1fa855; color: #fff; } .tdst.wait { background: #fff1c2; color: #7a5200; } .tdst.ref { background: #fde2e2; color: #8f1c22; } .tdst.off { background: #f1f4f9; color: #9aa3af; }
+.tdag input[type=text] { flex: 1; min-width: 140px; padding: 5px 8px; font-size: 13px; border: 1px solid #b9c2cf; border-radius: 6px; } .tdag button { margin: 0; padding: 4px 9px; font-size: 12px; }
+.tdnew label { margin-top: 8px; } .tdnew input[type=text], .tdnew textarea, .tdnew select, .tdnew input[type=datetime-local], .tdnew input[type=time] { width: 100%; padding: 9px 10px; font-size: 15px; border: 1px solid #b9c2cf; border-radius: 8px; font-family: inherit; background: #fff; }
+.tdnew .chk { display: flex; gap: 8px; align-items: center; font-weight: 400; margin-top: 6px; text-transform: none; letter-spacing: 0; font-size: 14px; color: inherit; } .tdnew .chk input { width: auto; }
+.tdsum { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 0; font-size: 12px; } .tdsum span { padding: 2px 8px; border-radius: 10px; background: #eef1f6; }
 /* suggestions & idées */
 .tabs button.k-id.on > i { background: #fff3c4; }
 @media (min-width: 900px) { .tabs button.k-id > i { background: #d89b00 !important; } }
@@ -375,12 +387,12 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     if (v.waiting) h += '<div class="msg info">' + v.waiting + ' changement(s) en ligne pas encore récupéré(s) par l\'application principale (elle les prend automatiquement dès qu\'elle est ouverte).</div>';
     var tbn = function (t, k, ic, lb, ex) { return '<button data-t="' + t + '" class="' + k + (S.tab === t ? ' on' : '') + '"><i>' + ic + '</i>' + lb + (ex || '') + '</button>'; };
     h += '<div class="tabs">' + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length + swWait() ? '<span class="n">' + (pend.length + swWait()) + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
-      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + tbn('idea', 'k-id', '&#128161;', 'Idées', '<span id="idbadge">' + idBadgeM() + '</span>') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
-    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend) + swHtml(); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
+      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + tbn('todo', 'k-td', '&#9989;', 'Tâches', '<span id="tdbadge">' + tdBadgeM() + '</span>') + tbn('idea', 'k-id', '&#128161;', 'Idées', '<span id="idbadge">' + idBadgeM() + '</span>') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
+    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend) + swHtml(); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'todo') h += tdHtmlM(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
     app.innerHTML = h + (S.tab === 'msg' ? '' : foot());
     var tb = app.querySelectorAll('[data-t]'); for (var i = 0; i < tb.length; i++) tb[i].onclick = function () { if (nCh() && this.getAttribute('data-t') !== 'plan' && !confirm('Des cases modifiées ne sont pas enregistrées. Continuer quand même ?')) return; S.tab = this.getAttribute('data-t'); S.msg = ''; render(); };
     $('rf').onclick = function () { if (nCh() && !confirm('Abandonner les cases non enregistrées ?')) return; S.ch = {}; S.msg = ''; load(); };
-    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') { bindReq(); bindSw(); } else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'adm') bindAdm();
+    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') { bindReq(); bindSw(); } else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'todo') bindTdM(); else if (S.tab === 'adm') bindAdm();
     kbBadge();
     updSave();
   }
@@ -698,6 +710,104 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     var dl = app.querySelectorAll('[data-iddel]'); for (i = 0; i < dl.length; i++) dl[i].onclick = function () { if (!confirm('Supprimer définitivement cette idée ?')) return; idSet(+this.getAttribute('data-iddel'), 'supprimer', '').then(idLoadM).then(function () { keepScroll(render); }).catch(function (e) { alert(e.message); }); };
   }
   setInterval(function () { if (S.v && !document.hidden) idLoadM(); }, 120000);
+
+  // ---------- Tâches obligatoires (To-Do) ----------
+  var TDJ = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
+  function tdCnt() { var late = 0, chk = 0; ((S.TD && S.TD.items) || []).forEach(function (t) { (t.agents || []).forEach(function (a) { if (a.late) late++; if (t.need_check && a.status === 'faite') chk++; }); }); return { late: late, chk: chk }; }
+  function tdBadgeM() { var c = tdCnt(); return c.late ? '<span class="n">' + c.late + '</span>' : c.chk ? '<span class="n" style="background:#d97706">' + c.chk + '</span>' : ''; }
+  function tdLoadM() {
+    if (!S.v) return Promise.resolve();
+    S.tdBusy = true;
+    return rpc('gp_mgr_todo', { p_mgr: S.mgr, p_pin: S.pin, p: S.tdDay ? { day: S.tdDay } : {} }).then(function (r) {
+      if (r && r.error) throw new Error(r.error);
+      S.TD = r; S.tdBusy = false;
+      if (S.tab === 'todo') { var ae = document.activeElement; if (!(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) keepScroll(render); }
+      else { var b = $('tdbadge'); if (b) b.innerHTML = tdBadgeM(); }
+    }).catch(function (e) { S.tdBusy = false; S.TD = { err: e.message, na: /could not find|does not exist|PGRST202|404/i.test(e.message) }; if (S.tab === 'todo') render(); });
+  }
+  function tdWhenM(dt) { var d = new Date(dt); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+  function tdTgt(t, d) { if (t === 'all') return 'Tous les agents'; if (/^agent:/.test(t)) { var id = t.slice(6), n = id; (d.agents || []).forEach(function (a) { if (a.id === id) n = a.name; }); return '👤 ' + n; } return '👥 ' + t; }
+  function tdKindM(t) { return t.recur === 'daily' ? 'Chaque jour de service · avant ' + esc(t.due_time) : t.recur === 'weekly' ? 'Chaque semaine · avant ' + TDJ[t.due_dow] + ' ' + esc(t.due_time) : 'Une fois · avant le ' + (t.due ? tdWhenM(t.due) : '—'); }
+  function tdHtmlM() {
+    var d = S.TD, h = '';
+    if (!d) { if (!S.tdBusy) tdLoadM(); return '<div class="card"><p class="hint">Chargement des tâches…</p></div>'; }
+    if (d.err) return '<div class="card"><div class="msg err">' + (d.na ? 'Les tâches ne sont pas encore activées dans la base en ligne.' : esc(d.err)) + '</div><button id="tdRe">Réessayer</button></div>';
+    var f = S.tdf || (S.tdf = { title: '', body: '', target: d.team || 'all', recur: 'once', due_at: '', due_time: '17:00', due_dow: 4, need_comment: false, need_file: false, need_check: false });
+    var to = (d.team ? '' : '<option value="all">Tous les agents (toutes les équipes)</option>');
+    (d.teams || []).forEach(function (t) { to += '<option value="' + esc(t) + '"' + (f.target === t ? ' selected' : '') + '>👥 ' + esc(t) + ' (toute l\'équipe)</option>'; });
+    (d.agents || []).forEach(function (a) { to += '<option value="agent:' + esc(a.id) + '"' + (f.target === 'agent:' + a.id ? ' selected' : '') + '>👤 ' + esc(a.name) + (d.team ? '' : ' — ' + esc(a.team || '')) + '</option>'; });
+    if (f.target === 'all') to = to.replace('value="all"', 'value="all" selected');
+    var c = tdCnt();
+    h += '<div class="card tdnew"><h2>&#9989; Nouvelle tâche obligatoire</h2><p class="hint">La tâche apparaît dans l\'onglet « Tâches » de l\'Espace billettiste des agents concernés. Après l\'heure limite, elle passe en rouge chez l\'agent et ici.</p>' +
+      '<label>Titre</label><input type="text" id="tdT" maxlength="160" placeholder="ex. Vérifier les PNR en attente de remboursement" value="' + esc(f.title) + '">' +
+      '<label>Détails / consignes</label><textarea id="tdB" rows="3" maxlength="4000" placeholder="Ce que l\'agent doit faire exactement…">' + esc(f.body) + '</textarea>' +
+      '<label>Pour</label><select id="tdTo">' + to + '</select>' +
+      '<label>Type</label><select id="tdR"><option value="once"' + (f.recur === 'once' ? ' selected' : '') + '>Une seule fois (avec échéance)</option><option value="daily"' + (f.recur === 'daily' ? ' selected' : '') + '>Chaque jour de service</option><option value="weekly"' + (f.recur === 'weekly' ? ' selected' : '') + '>Chaque semaine</option></select>' +
+      (f.recur === 'once' ? '<label>Échéance</label><input type="datetime-local" id="tdD" value="' + esc(f.due_at) + '">' :
+        (f.recur === 'weekly' ? '<label>Jour limite</label><select id="tdW">' + TDJ.map(function (j, i) { return '<option value="' + i + '"' + (+f.due_dow === i ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>' : '') +
+        '<label>Heure limite</label><input type="time" id="tdH" value="' + esc(f.due_time) + '">') +
+      '<label class="chk"><input type="checkbox" id="tdC1"' + (f.need_comment ? ' checked' : '') + '> Commentaire obligatoire</label>' +
+      '<label class="chk"><input type="checkbox" id="tdC2"' + (f.need_file ? ' checked' : '') + '> Pièce jointe obligatoire (capture, PDF…)</label>' +
+      '<label class="chk"><input type="checkbox" id="tdC3"' + (f.need_check ? ' checked' : '') + '> Je contrôle et valide chaque tâche faite</label>' +
+      '<button class="pri" id="tdAdd" style="margin-top:10px">Créer la tâche</button></div>';
+    h += '<div class="card"><h2>Suivi des tâches ' + (d.team ? '— ' + esc(d.team) : '— toutes les équipes') + '</h2>' +
+      '<div class="bar" style="flex-wrap:wrap;gap:8px"><span class="hint">Jour affiché :</span><input type="date" id="tdDay" value="' + esc(S.tdDay || d.day) + '" style="padding:5px 8px">' + (S.tdDay ? '<button id="tdToday">Aujourd\'hui</button>' : '') +
+      (c.late ? '<span class="tdst late">' + c.late + ' en retard</span>' : '') + (c.chk ? '<span class="tdst wait">' + c.chk + ' à contrôler</span>' : '') + '</div>';
+    if (!(d.items || []).length) h += '<p class="hint"><i>Aucune tâche en cours.</i></p>';
+    var nt = S.tdn || (S.tdn = {});
+    (d.items || []).forEach(function (t) {
+      var A = t.agents || [], w = A.filter(function (a) { return a.works; }), ok = w.filter(function (a) { return a.status === 'validee' || (a.status === 'faite'); }).length, lt = A.filter(function (a) { return a.late; }).length;
+      h += '<div class="tdit"><h3>' + esc(t.title) + '</h3><div class="tdm">' + esc(t.ref || '') + ' · ' + tdTgt(t.target, d) + ' · ' + tdKindM(t) + ' · par ' + esc(t.by || '') + (t.remind_at ? ' · relancée le ' + tdWhenM(t.remind_at) : '') + '</div>' +
+        (t.body ? '<div class="tdb">' + esc(t.body) + '</div>' : '') +
+        '<div class="tdsum"><span>✔ ' + ok + ' / ' + w.length + ' faite(s)</span>' + (lt ? '<span style="background:#b4232a;color:#fff">⚠ ' + lt + ' en retard</span>' : '') +
+        (t.need_comment ? '<span>💬 commentaire</span>' : '') + (t.need_file ? '<span>📎 pièce jointe</span>' : '') + (t.need_check ? '<span>🔍 contrôle</span>' : '') + '</div>';
+      A.forEach(function (a) {
+        var st = !a.works ? '<span class="tdst off">Pas de service</span>' : a.status === 'validee' ? '<span class="tdst ok">✔ Validée</span>' : a.status === 'faite' ? (t.need_check ? '<span class="tdst wait">⌛ À contrôler</span>' : '<span class="tdst ok">✔ Faite</span>') : a.status === 'refusee' ? '<span class="tdst ref">↩ À refaire' + (a.late ? ' · retard' : '') + '</span>' : a.late ? '<span class="tdst late">⚠ En retard</span>' : '<span class="tdst">À faire</span>';
+        h += '<div class="tdag"><b>' + esc(a.name) + (d.team ? '' : ' <small class="hint">' + esc(a.team || '') + '</small>') + '</b>' + st +
+          (a.at ? '<small class="hint">' + tdWhenM(a.at) + '</small>' : '') + (a.comment ? '<span>« ' + esc(a.comment) + ' »</span>' : '') +
+          (a.file ? '<a href="#" data-tdf="' + a.done_id + '">📎 ' + esc(a.file) + '</a>' : '') +
+          (a.check_note ? '<small class="hint">Remarque : ' + esc(a.check_note) + '</small>' : '') +
+          (t.need_check && a.status === 'faite' ? '<input type="text" data-tdn="' + a.done_id + '" placeholder="Remarque (facultatif)" value="' + esc(nt[a.done_id] || '') + '"><button class="pri" data-tdok="' + a.done_id + '">Valider</button><button data-tdko="' + a.done_id + '">À refaire</button>' : '') + '</div>';
+      });
+      h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' + (lt ? '<button data-tdrm="' + t.id + '">🔔 Relancer les retardataires</button>' : '') + (t.target !== 'all' || !d.team ? '<button data-tdst="' + t.id + '">Arrêter la tâche</button>' : '') + '</div></div>';
+    });
+    return h + '</div>';
+  }
+  function tdOp(p) { return rpc('gp_mgr_todo', { p_mgr: S.mgr, p_pin: S.pin, p: p }).then(function (r) { if (r && r.error) throw new Error(r.error); return r; }); }
+  function bindTdM() {
+    var app = $('app'), i, f = S.tdf;
+    if ($('tdRe')) $('tdRe').onclick = function () { S.TD = null; render(); };
+    if (!f || !$('tdAdd')) return;
+    var keep = function () { f.title = $('tdT').value; f.body = $('tdB').value; f.target = $('tdTo').value; if ($('tdD')) f.due_at = $('tdD').value; if ($('tdH')) f.due_time = $('tdH').value; if ($('tdW')) f.due_dow = +$('tdW').value; f.need_comment = $('tdC1').checked; f.need_file = $('tdC2').checked; f.need_check = $('tdC3').checked; };
+    ['tdT', 'tdB', 'tdTo', 'tdD', 'tdH', 'tdW', 'tdC1', 'tdC2', 'tdC3'].forEach(function (k) { if ($(k)) { $(k).oninput = keep; $(k).onchange = keep; } });
+    $('tdR').onchange = function () { keep(); f.recur = this.value; keepScroll(render); };
+    $('tdAdd').onclick = function () {
+      keep(); var b = this;
+      if (f.title.trim().length < 3) { alert('Donnez un titre à la tâche.'); return; }
+      if (f.recur === 'once' && !f.due_at) { alert('Choisissez l\'échéance.'); return; }
+      var p = { op: 'add', title: f.title, body: f.body, target: f.target, recur: f.recur, due_time: f.due_time || '17:00', due_dow: f.due_dow, need_comment: f.need_comment, need_file: f.need_file, need_check: f.need_check };
+      if (f.recur === 'once') p.due_at = new Date(f.due_at).toISOString();
+      b.disabled = true; b.textContent = '…';
+      tdOp(p).then(function () { S.tdf = null; flash('Tâche créée — elle apparaît chez les agents concernés'); return tdLoadM(); }).then(function () { keepScroll(render); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Créer la tâche'; alert(e.message); });
+    };
+    if ($('tdDay')) $('tdDay').onchange = function () { S.tdDay = this.value || null; S.TD = null; render(); };
+    if ($('tdToday')) $('tdToday').onclick = function () { S.tdDay = null; S.TD = null; render(); };
+    var nn = app.querySelectorAll('[data-tdn]'); for (i = 0; i < nn.length; i++) nn[i].oninput = function () { S.tdn[this.getAttribute('data-tdn')] = this.value; };
+    var ck = function (id, ok) { tdOp({ op: 'check', id: +id, ok: ok, note: S.tdn[id] || '' }).then(function () { delete S.tdn[id]; flash(ok ? 'Tâche validée' : 'Tâche renvoyée à l\'agent'); return tdLoadM(); }).then(function () { keepScroll(render); }).catch(function (e) { alert(e.message); }); };
+    var oks = app.querySelectorAll('[data-tdok]'); for (i = 0; i < oks.length; i++) oks[i].onclick = function () { ck(this.getAttribute('data-tdok'), true); };
+    var kos = app.querySelectorAll('[data-tdko]'); for (i = 0; i < kos.length; i++) kos[i].onclick = function () { var id = this.getAttribute('data-tdko'); if (!(S.tdn[id] || '').trim() && !confirm('Renvoyer sans remarque ?')) return; ck(id, false); };
+    var rm = app.querySelectorAll('[data-tdrm]'); for (i = 0; i < rm.length; i++) rm[i].onclick = function () { tdOp({ op: 'remind', id: +this.getAttribute('data-tdrm') }).then(function () { flash('Relance envoyée : les retardataires la voient dans leur espace'); return tdLoadM(); }).catch(function (e) { alert(e.message); }); };
+    var sp = app.querySelectorAll('[data-tdst]'); for (i = 0; i < sp.length; i++) sp[i].onclick = function () { if (!confirm('Arrêter cette tâche ? Elle disparaîtra de l\'espace des agents.')) return; tdOp({ op: 'stop', id: +this.getAttribute('data-tdst') }).then(function () { flash('Tâche arrêtée'); return tdLoadM(); }).then(function () { keepScroll(render); }).catch(function (e) { alert(e.message); }); };
+    var fl = app.querySelectorAll('[data-tdf]'); for (i = 0; i < fl.length; i++) fl[i].onclick = function (e) {
+      e.preventDefault();
+      tdOp({ op: 'file', id: +this.getAttribute('data-tdf') }).then(function (r) {
+        var bin = atob(r.data), u = new Uint8Array(bin.length); for (var j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
+        var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([u], { type: r.type || 'application/octet-stream' })); l.download = r.name || 'fichier'; l.target = '_blank'; document.body.appendChild(l); l.click(); setTimeout(function () { l.remove(); }, 1000);
+      }).catch(function (x) { alert(x.message); });
+    };
+  }
+  setInterval(function () { if (S.v && !document.hidden) tdLoadM(); }, 120000);
 
   // ---------- Tests de niveau (responsables) ----------
   var QZTH = { amadeus: 'Amadeus', tarifs: 'Billetterie / tarifs', client: 'Service client', procedures: 'Procédures internes' };
@@ -2358,14 +2468,14 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (!S.mgr || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code.'; S.cls = 'err'; render(); return; }
     var rem = $('rm').checked; $('go').disabled = true;
     rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(teamF).then(function (v) {
-      S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); S.ID = null; S.idr = {}; render(); kbLoadM(); idLoadM();
+      S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); S.ID = null; S.idr = {}; S.TD = null; render(); kbLoadM(); idLoadM(); tdLoadM();
     }).catch(function (e) { S.v = null; S.msg = esc(e.message); S.cls = 'err'; render(); });
   }
   $('out').onclick = function () { if (nCh() && !confirm('Des cases ne sont pas enregistrées. Quitter quand même ?')) return; CH.stop(); CH.reset(); S.v = null; S.pin = ''; S.ch = {}; S.msg = ''; S.MM = null; S.KB = null; S.kbe = null; S.ID = null; S.idr = {}; S.tab = 'plan'; store.del('gp_mpin'); render(); updSave(); };
   window.onbeforeunload = function () { if (nCh()) return 'Des cases ne sont pas enregistrées.'; };
   setInterval(function () { if (S.v && !nCh() && !document.hidden && S.tab !== 'msg' && S.tab !== 'kb' && S.tab !== 'notif' && S.tab !== 'idea' && !(S.tab === 'auto' && S.acDirty)) load(true); }, 60000);
   if (!URL_ || !KEY) { render(); return; }
-  rpc('gp_mgr_list').then(function (l) { S.list = l || []; if (S.mgr && S.pin) return load().then(function () { CH.reset(); CH.start(); kbLoadM(); idLoadM(); }); render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
+  rpc('gp_mgr_list').then(function (l) { S.list = l || []; if (S.mgr && S.pin) return load().then(function () { CH.reset(); CH.start(); kbLoadM(); idLoadM(); tdLoadM(); }); render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
 })();
 </script>
 </body>
