@@ -774,7 +774,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
           (a.check_note ? '<small class="hint">Remarque : ' + esc(a.check_note) + '</small>' : '') +
           (t.need_check && a.status === 'faite' ? '<input type="text" data-tdn="' + a.done_id + '" placeholder="Remarque (facultatif)" value="' + esc(nt[a.done_id] || '') + '"><button class="pri" data-tdok="' + a.done_id + '">Valider</button><button data-tdko="' + a.done_id + '">À refaire</button>' : '') + '</div>';
       });
-      h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' + (lt ? '<button data-tdrm="' + t.id + '">🔔 Relancer les retardataires</button>' : '') + (t.target !== 'all' || !d.team ? '<button data-tded="' + t.id + '">&#9998; Modifier</button><button data-tdst="' + t.id + '">Arrêter la tâche</button>' : '') + '</div></div>';
+      h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' + (lt ? '<button data-tdrm="' + t.id + '">🔔 Relancer les retardataires</button>' : '') + (t.target !== 'all' || !d.team ? '<button data-tded="' + t.id + '">&#9998; Modifier</button><button data-tdst="' + t.id + '">Arrêter la tâche</button><button data-tddel="' + t.id + '" style="color:#b4232a">&#128465; Supprimer</button>' : '') + '</div></div>';
     });
     return h + '</div>';
   }
@@ -819,6 +819,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     var kos = app.querySelectorAll('[data-tdko]'); for (i = 0; i < kos.length; i++) kos[i].onclick = function () { var id = this.getAttribute('data-tdko'); if (!(S.tdn[id] || '').trim() && !confirm('Renvoyer sans remarque ?')) return; ck(id, false); };
     var rm = app.querySelectorAll('[data-tdrm]'); for (i = 0; i < rm.length; i++) rm[i].onclick = function () { tdOp({ op: 'remind', id: +this.getAttribute('data-tdrm') }).then(function () { flash('Relance envoyée : les retardataires la voient dans leur espace'); return tdLoadM(); }).catch(function (e) { alert(e.message); }); };
     var sp = app.querySelectorAll('[data-tdst]'); for (i = 0; i < sp.length; i++) sp[i].onclick = function () { if (!confirm('Arrêter cette tâche ? Elle disparaîtra de l\'espace des agents.')) return; tdOp({ op: 'stop', id: +this.getAttribute('data-tdst') }).then(function () { flash('Tâche arrêtée'); return tdLoadM(); }).then(function () { keepScroll(render); }).catch(function (e) { alert(e.message); }); };
+    var dl = app.querySelectorAll('[data-tddel]'); for (i = 0; i < dl.length; i++) dl[i].onclick = function () { if (!confirm('Supprimer définitivement cette tâche ?\n\nElle disparaît de l\'espace des agents, avec toutes leurs réponses et pièces jointes. Cette action est irréversible.')) return; var id = +this.getAttribute('data-tddel'); tdOp({ op: 'delete', id: id }).then(function () { if (S.tdf && S.tdf.edit === id) S.tdf = null; flash('Tâche supprimée'); return tdLoadM(); }).then(function () { keepScroll(render); }).catch(function (e) { alert(e.message); }); };
     var fl = app.querySelectorAll('[data-tdf]'); for (i = 0; i < fl.length; i++) fl[i].onclick = function (e) {
       e.preventDefault();
       tdOp({ op: 'file', id: +this.getAttribute('data-tdf') }).then(function (r) {
