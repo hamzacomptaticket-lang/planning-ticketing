@@ -2255,6 +2255,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   }
   function tdWhen(dt) { var d = new Date(dt); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' à ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function tdKind(x) {
+    if (/^code:/.test(x.target || '') && x.due_time === 'service') return 'Pendant votre service « ' + esc(String(x.target).slice(5).split('@')[0].split('|').join(' / ')) + ' »' + (x.start && x.due ? ' · de ' + tdWhen(x.start).replace(/^.* à /, '') + ' à ' + tdWhen(x.due).replace(/^.* à /, '') : '');
     if (/^code:/.test(x.target || '')) return 'Chaque jour où vous êtes de « ' + esc(String(x.target).slice(5).split('@')[0].split('|').join(' / ')) + ' » · avant ' + esc(x.due_time);
     if (x.recur === 'daily') return 'Chaque jour de service · avant ' + esc(x.due_time);
     if (x.recur === 'weekly') return 'Chaque semaine · avant ' + TDJ[x.due_dow] + ' ' + esc(x.due_time);
@@ -3312,7 +3313,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-29.24'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-29.25'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
