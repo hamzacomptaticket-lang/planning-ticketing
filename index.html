@@ -2018,6 +2018,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (S.view && !BN.l && !BN.ld) { BN.ld = 1; bnLoad(); }
     if ($('tbTodo')) $('tbTodo').onclick = function () { if (S.tab !== 'todo') { S.tab = 'todo'; S.msg = ''; render(); tdLoad(); } };
     if ($('tdGo')) $('tdGo').onclick = function () { S.tab = 'todo'; S.msg = ''; render(); tdLoad(); window.scrollTo(0, 0); };
+    if ($('tdGo2')) $('tdGo2').onclick = function () { S.tab = 'todo'; S.msg = ''; TD.flt = 'open'; render(); tdLoad(); window.scrollTo(0, 0); };
     if ($('tbIdea')) $('tbIdea').onclick = function () { if (S.tab !== 'idea') { S.tab = 'idea'; S.msg = ''; S.idf = null; render(); idLoad(true); } };
   }
   // ===== Suggestions & idées (l'agent propose, le responsable de son équipe répond) =====
@@ -2243,15 +2244,25 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   setInterval(function () { if (!document.hidden && S.view && !QZL()) idLoad(S.tab === 'idea'); }, 300000);
 
   // ===== Tâches obligatoires (To-Do) données par le responsable =====
-  var TD = { l: null, err: '', na: false, d: {}, f: {}, flt: 'open' };
+  var TD = { l: null, err: '', na: false, d: {}, f: {}, s: {}, flt: 'open' };
   var TDJ = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-  function tdOpen() { return (TD.l || []).filter(function (x) { return x.works && !x.done_ok && x.status !== 'faite'; }); }
+  function tdK(x) { return x.id + (x.catchup ? 'c' : ''); }
+  function tdIsOpen(x) { return x.works && !x.done_ok && x.status !== 'faite'; }
+  function tdOpen() { return (TD.l || []).filter(tdIsOpen); }
   function tdLate() { return (TD.l || []).filter(function (x) { return x.works && x.late; }); }
+  function tdSoon() { var n = Date.now(); return (TD.l || []).filter(function (x) { if (!tdIsOpen(x) || x.late || !x.due) return false; var m = (new Date(x.due).getTime() - n) / 60000; return m > 0 && m <= 30; }); }
   function tdBadge() { var n = tdOpen().length; return n ? ' <i class="bdg"' + (tdLate().length ? '' : ' style="background:#d97706"') + '>' + n + '</i>' : ''; }
   function tdBanner() {
-    var L = tdLate(); if (!L.length) return '';
-    var rem = L.some(function (x) { return x.rem; });
-    return '<div class="card tdban">&#9888;&#65039; <b>' + L.length + ' tâche' + (L.length > 1 ? 's' : '') + ' obligatoire' + (L.length > 1 ? 's' : '') + ' en retard' + (rem ? ' — relance du responsable' : '') + '</b><button id="tdGo">Voir mes tâches</button></div>';
+    var L = tdLate(), So = tdSoon(), h = '';
+    if (L.length) {
+      var rem = L.some(function (x) { return x.rem; }), cu = L.filter(function (x) { return x.catchup; }).length;
+      h += '<div class="card tdban">&#9888;&#65039; <b>' + L.length + ' tâche' + (L.length > 1 ? 's' : '') + ' obligatoire' + (L.length > 1 ? 's' : '') + ' en retard' + (cu ? ' (dont ' + cu + ' d\'hier à rattraper)' : '') + (rem ? ' — relance du responsable' : '') + '</b><button id="tdGo">Voir mes tâches</button></div>';
+    }
+    if (So.length) {
+      var x = So[0], m = Math.max(1, Math.round((new Date(x.due).getTime() - Date.now()) / 60000));
+      h += '<div class="card tdban" style="background:#fff4e0;border-color:#f3c98a;color:#7a4a00">&#9200; <b>Il vous reste ' + m + ' min pour « ' + esc(x.title) + ' »' + (So.length > 1 ? ' (+' + (So.length - 1) + ' autre' + (So.length > 2 ? 's' : '') + ')' : '') + '</b><button id="tdGo2" style="background:#d97706">Faire maintenant</button></div>';
+    }
+    return h;
   }
   function tdWhen(dt) { var d = new Date(dt); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + ' à ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
   function tdKind(x) {
@@ -2266,29 +2277,31 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     var ag = S.agent;
     return rpc('gp_agent_todos', { p_agent: ag, p_pin: S.pin }).then(function (r) {
       if (S.agent !== ag) return; TD.l = (r && r.items) || []; TD.err = ''; TD.na = false;
-      if (S.tab === 'todo') { var ae = document.activeElement; if (!(ae && /^td/.test(ae.id || '') || ae && ae.hasAttribute && ae.hasAttribute('data-tdc'))) render(); }
-      else { var b = $('tdBadge'); if (b) b.innerHTML = tdBadge(); if (tdLate().length && !$('tdGo') && S.tab === 'plan' && !S.sel && !S.rp) { var ae2 = document.activeElement; if (!(ae2 && /INPUT|TEXTAREA|SELECT/.test(ae2.tagName))) render(); } }
+      if (S.tab === 'todo') { var ae = document.activeElement; if (!(ae && (/^td/.test(ae.id || '') || (ae.hasAttribute && (ae.hasAttribute('data-tdc') || ae.hasAttribute('data-tdsp')))))) render(); }
+      else { var b = $('tdBadge'); if (b) b.innerHTML = tdBadge(); if ((tdLate().length && !$('tdGo')) || (tdSoon().length && !$('tdGo2'))) { if (S.tab === 'plan' && !S.sel && !S.rp) { var ae2 = document.activeElement; if (!(ae2 && /INPUT|TEXTAREA|SELECT/.test(ae2.tagName))) render(); } } }
     }).catch(function (e) { TD.err = e.message; TD.na = stNA(e); if (TD.na) TD.l = []; if (S.tab === 'todo') render(); });
   }
   function tdHtml() {
     var h = '<div class="card"><h2>&#9989; Mes tâches obligatoires</h2><p class="hint">Les tâches données par votre responsable. Faites-les avant l\'heure limite puis validez-les ici' +
-      ' (avec un commentaire ou une pièce jointe quand c\'est demandé). Une tâche non faite à temps passe en rouge et votre responsable est prévenu.</p>';
+      ' (avec un commentaire ou une pièce jointe quand c\'est demandé). Une tâche non faite à temps passe en rouge et votre responsable est prévenu. Une tâche quotidienne oubliée hier reste ici, à rattraper.</p>';
     if (!TD.l) return h + '<p class="hint">' + (TD.err ? 'Impossible de charger : ' + esc(TD.err) : 'Chargement…') + '</p></div>';
     if (TD.na) return h + '<p class="hint">Les tâches ne sont pas encore activées.</p></div>';
-    var cnt = { open: 0, done: 0, all: TD.l.length };
-    TD.l.forEach(function (x) { if (x.works && !x.done_ok && x.status !== 'faite') cnt.open++; else cnt.done++; });
+    var cnt = { open: 0, done: 0 };
+    TD.l.forEach(function (x) { if (tdIsOpen(x)) cnt.open++; else cnt.done++; });
     h += '<div class="tdflt">' + [['open', 'À faire (' + cnt.open + ')'], ['done', 'Faites (' + cnt.done + ')'], ['all', 'Toutes']].map(function (f) { return '<button data-tdflt="' + f[0] + '"' + (TD.flt === f[0] ? ' class="on"' : '') + '>' + f[1] + '</button>'; }).join('') + '</div>';
-    var show = TD.l.filter(function (x) { var open = x.works && !x.done_ok && x.status !== 'faite'; return TD.flt === 'all' || (TD.flt === 'open' ? open : !open); });
+    var show = TD.l.filter(function (x) { var open = tdIsOpen(x); return TD.flt === 'all' || (TD.flt === 'open' ? open : !open); });
     if (!show.length) h += '<p class="hint" style="margin-top:10px">' + (TD.flt === 'open' ? '&#127881; Rien à faire pour le moment.' : 'Aucune tâche ici.') + '</p>';
     show.forEach(function (x) {
-      var st, cls = '';
+      var k = tdK(x), st, cls = '', steps = x.steps || [], sd = x.steps_done || [], soon = tdSoon().indexOf(x) >= 0;
       if (!x.works) { st = '<span class="tdst">Pas de service aujourd\'hui</span>'; cls = ' off'; }
       else if (x.status === 'validee') { st = '<span class="tdst ok">&#10004; Validée' + (x.check_by ? ' par ' + esc(x.check_by) : '') + '</span>'; cls = ' ok'; }
       else if (x.status === 'faite') { st = x.need_check ? '<span class="tdst wait">&#8987; Faite · en attente de validation</span>' : '<span class="tdst ok">&#10004; Faite</span>'; cls = ' ok'; }
+      else if (x.catchup) { st = '<span class="tdst late">&#9888; Non faite le ' + esc(String(x.period).slice(8, 10) + '/' + String(x.period).slice(5, 7)) + ' — à rattraper</span>'; cls = ' late'; }
       else if (x.status === 'refusee') { st = '<span class="tdst ref">&#8617; À refaire' + (x.late ? ' · en retard' : '') + '</span>'; cls = x.late ? ' late' : ''; }
       else if (x.late) { st = '<span class="tdst late">&#9888; En retard</span>'; cls = ' late'; }
+      else if (soon) st = '<span class="tdst wait">&#9200; Bientôt l\'heure limite (' + tdWhen(x.due).replace(/^.* à /, '') + ')</span>';
       else st = '<span class="tdst">À faire</span>';
-      var req = []; if (x.need_comment) req.push('&#128172; Commentaire obligatoire'); if (x.need_file) req.push('&#128206; Pièce jointe obligatoire'); if (x.need_check) req.push('&#128269; Contrôlée par le responsable');
+      var req = []; if (steps.length) req.push('&#9745; ' + steps.length + ' point' + (steps.length > 1 ? 's' : '') + ' à cocher'); if (x.need_comment) req.push('&#128172; Commentaire obligatoire'); if (x.need_file) req.push('&#128206; Pièce jointe obligatoire'); if (x.need_check) req.push('&#128269; Contrôlée par le responsable');
       h += '<div class="tdit' + cls + '"><h3>' + esc(x.title) + '</h3><div class="tdm">' + esc(x.ref || '') + ' · de ' + esc(x.by || 'responsable') + ' · ' + tdKind(x) + '</div>' +
         '<div style="margin-top:6px">' + st + '</div>' + (req.length ? '<div class="tdreq">' + req.map(function (r) { return '<span>' + r + '</span>'; }).join('') + '</div>' : '') +
         (x.body ? '<div class="tdb">' + esc(x.body) + '</div>' : '') +
@@ -2296,20 +2309,27 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
         (x.status === 'refusee' && x.check_note ? '<div class="idrep"><b style="font-size:13px">Remarque de ' + esc(x.check_by || 'responsable') + ' :</b> ' + esc(x.check_note) + '</div>' : '') +
         (x.status === 'validee' && x.check_note ? '<div class="idrep"><b style="font-size:13px">' + esc(x.check_by || 'Responsable') + ' :</b> ' + esc(x.check_note) + '</div>' : '') +
         (x.done_at && x.status !== 'refusee' ? '<p class="hint" style="margin:6px 0 0">Faite le ' + tdWhen(x.done_at) + (x.comment ? ' · « ' + esc(x.comment) + ' »' : '') + (x.file_name ? ' · <a href="#" data-tdfile="' + x.done_id + '">&#128206; ' + esc(x.file_name) + '</a>' : '') + '</p>' : '');
-      if (x.works && x.status !== 'validee' && !(x.status === 'faite' && !TD.d[x.id + 'e'])) {
-        var fl = TD.f[x.id];
-        h += '<textarea data-tdc="' + x.id + '" rows="2" maxlength="2000" placeholder="' + (x.need_comment ? 'Commentaire (obligatoire)' : 'Commentaire (facultatif)') + '">' + esc(TD.d[x.id] != null ? TD.d[x.id] : (x.status === 'refusee' ? '' : x.comment || '')) + '</textarea>' +
-          '<div class="tdf"><label style="display:inline;font-weight:400">&#128206; ' + (x.need_file ? 'Pièce jointe (obligatoire)' : 'Pièce jointe (facultatif)') + ' : <input type="file" data-tdfi="' + x.id + '" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"></label>' + (fl ? ' <b>' + esc(fl.name) + '</b>' : '') + '</div>' +
-          '<div id="tdErr' + x.id + '"></div><button class="pri" data-tddo="' + x.id + '" style="margin-top:8px">' + (x.status === 'refusee' ? '&#8617; Renvoyer la tâche faite' : x.status === 'faite' ? 'Mettre à jour' : '&#10004; Marquer comme faite') + '</button>';
-      } else if (x.works && x.status === 'faite') h += '<button data-tded="' + x.id + '" style="margin-top:8px;font-size:13px;padding:5px 10px">Modifier ma réponse</button>';
+      var edit = x.works && x.status !== 'validee' && !(x.status === 'faite' && !TD.d[k + 'e']);
+      if (steps.length) {
+        var cur = TD.s[k] || (TD.s[k] = steps.map(function (s0, i) { return x.status === 'faite' && sd[i] === true; }));
+        h += '<div style="margin:6px 0">' + steps.map(function (s0, i) { return '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:4px 0;text-transform:none;letter-spacing:0;font-size:14px"><input type="checkbox" data-tdsp="' + k + '|' + i + '"' + (cur[i] ? ' checked' : '') + (edit ? '' : ' disabled') + ' style="width:auto"> ' + esc(s0) + '</label>'; }).join('') + '</div>';
+      }
+      if (edit) {
+        var fl = TD.f[k];
+        h += '<textarea data-tdc="' + k + '" rows="2" maxlength="2000" placeholder="' + (x.need_comment ? 'Commentaire (obligatoire)' : 'Commentaire (facultatif)') + '">' + esc(TD.d[k] != null ? TD.d[k] : (x.status === 'refusee' ? '' : x.comment || '')) + '</textarea>' +
+          '<div class="tdf"><label style="display:inline;font-weight:400">&#128206; ' + (x.need_file ? 'Pièce jointe (obligatoire)' : 'Pièce jointe (facultatif)') + ' : <input type="file" data-tdfi="' + k + '" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv"></label>' + (fl ? ' <b>' + esc(fl.name) + '</b>' : '') + '</div>' +
+          '<div id="tdErr' + k + '"></div><button class="pri" data-tddo="' + k + '" style="margin-top:8px">' + (x.catchup ? '&#10004; Rattraper : marquer comme faite' : x.status === 'refusee' ? '&#8617; Renvoyer la tâche faite' : x.status === 'faite' ? 'Mettre à jour' : '&#10004; Marquer comme faite') + '</button>';
+      } else if (x.works && x.status === 'faite') h += '<button data-tded="' + k + '" style="margin-top:8px;font-size:13px;padding:5px 10px">Modifier ma réponse</button>';
       h += '</div>';
     });
     return h + '</div>';
   }
   function bindTodo() {
     var a = $('app'), i;
+    var byK = function (k) { var r = null; (TD.l || []).forEach(function (y) { if (tdK(y) === k) r = y; }); return r; };
     var fl = a.querySelectorAll('[data-tdflt]'); for (i = 0; i < fl.length; i++) fl[i].onclick = function () { TD.flt = this.getAttribute('data-tdflt'); render(); };
     var cs = a.querySelectorAll('[data-tdc]'); for (i = 0; i < cs.length; i++) cs[i].oninput = function () { TD.d[this.getAttribute('data-tdc')] = this.value; };
+    var sp = a.querySelectorAll('[data-tdsp]'); for (i = 0; i < sp.length; i++) sp[i].onchange = function () { var p = this.getAttribute('data-tdsp').split('|'); if (TD.s[p[0]]) TD.s[p[0]][+p[1]] = this.checked; };
     var ed = a.querySelectorAll('[data-tded]'); for (i = 0; i < ed.length; i++) ed[i].onclick = function () { TD.d[this.getAttribute('data-tded') + 'e'] = 1; render(); };
     var fi = a.querySelectorAll('[data-tdfi]'); for (i = 0; i < fi.length; i++) fi[i].onchange = function () {
       var id = this.getAttribute('data-tdfi'), f = this.files && this.files[0]; if (!f) return;
@@ -2324,18 +2344,18 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
       }).catch(function (x) { alert(x.message); });
     };
     var ds = a.querySelectorAll('[data-tddo]'); for (i = 0; i < ds.length; i++) ds[i].onclick = function () {
-      var id = this.getAttribute('data-tddo'), b = this, e = $('tdErr' + id), x = null, c, f = TD.f[id];
-      (TD.l || []).forEach(function (y) { if (String(y.id) === id) x = y; });
-      c = (TD.d[id] != null ? TD.d[id] : (a.querySelector('[data-tdc="' + id + '"]') || {}).value || '').trim();
+      var k = this.getAttribute('data-tddo'), b = this, e = $('tdErr' + k), x = byK(k), c, f = TD.f[k], st = TD.s[k] || null, bt = b.innerHTML;
+      c = (TD.d[k] != null ? TD.d[k] : (a.querySelector('[data-tdc="' + k + '"]') || {}).value || '').trim();
+      if (x && (x.steps || []).length && !(st && st.every(function (v) { return v; }))) { e.innerHTML = '<p class="bad">Cochez tous les points de la tâche.</p>'; return; }
       if (x && x.need_comment && c.length < 3) { e.innerHTML = '<p class="bad">Un commentaire est obligatoire pour cette tâche.</p>'; return; }
       if (x && x.need_file && !f && !(x.file_name && x.status === 'faite')) { e.innerHTML = '<p class="bad">Ajoutez la pièce jointe demandée.</p>'; return; }
       b.disabled = true; b.textContent = 'Envoi…'; e.innerHTML = '';
-      rpc('gp_agent_todo_do', { p_agent: S.agent, p_pin: S.pin, p_id: +id, p_comment: c, p_fname: f ? f.name : null, p_ftype: f ? f.type : null, p_fdata: f ? f.data : null }).then(function (r) {
+      rpc('gp_agent_todo_do', { p_agent: S.agent, p_pin: S.pin, p_id: x.id, p_comment: c, p_fname: f ? f.name : null, p_ftype: f ? f.type : null, p_fdata: f ? f.data : null, p_steps: (x.steps || []).length ? st : null, p_period: x.catchup ? String(x.period).slice(0, 10) : null }).then(function (r) {
         if (r && r.error) throw new Error(r.error);
-        delete TD.d[id]; delete TD.d[id + 'e']; delete TD.f[id];
-        S.msg = '&#10004; Tâche « ' + esc(x ? x.title : '') + ' » enregistrée' + (x && x.need_check ? ' — en attente de la validation du responsable.' : '.'); S.cls = 'ok';
+        delete TD.d[k]; delete TD.d[k + 'e']; delete TD.f[k]; delete TD.s[k];
+        S.msg = '&#10004; Tâche « ' + esc(x ? x.title : '') + ' » enregistrée' + (x && x.catchup ? ' (rattrapage, comptée en retard)' : '') + (x && x.need_check ? ' — en attente de la validation du responsable.' : '.'); S.cls = 'ok';
         return tdLoad();
-      }).then(function () { render(); }).catch(function (er) { e.innerHTML = '<p class="bad">Non enregistrée : ' + esc(er.message) + '</p>'; b.disabled = false; b.textContent = '✔ Marquer comme faite'; });
+      }).then(function () { render(); }).catch(function (er) { e.innerHTML = '<p class="bad">Non enregistrée : ' + esc(er.message) + '</p>'; b.disabled = false; b.innerHTML = bt; });
     };
   }
   setInterval(function () { if (!document.hidden && S.view && !QZL()) tdLoad(); }, 120000);
@@ -3313,7 +3333,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-29.25'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-29.26'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
