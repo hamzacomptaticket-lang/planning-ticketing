@@ -43,6 +43,7 @@ button[disabled] { opacity: .45; }
 .d { border-radius: 8px; min-height: 64px; padding: 3px 2px; min-width: 0; text-align: center; font-size: 11px; background: #f4f6f9; border: 2px solid transparent; }
 .d .n { display: block; font-size: 11px; color: var(--mut); text-align: left; }
 .d .c { display: block; border-radius: 5px; padding: 3px 1px; margin-top: 2px; font-weight: 600; font-size: 9px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; line-height: 1.3; }
+.d .bm { display: block; font-size: 8px; line-height: 1.2; margin-top: 2px; color: #374151; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .d .t { display: block; font-size: 8px; letter-spacing: 0 !important; font-weight: 700; margin-top: 3px; text-transform: uppercase; color: var(--mut); }
 .d.ok { border-color: var(--pri2); background: #ecf9f1; cursor: pointer; } .d.ok .t { color: #13703b; }
 .d.sel { box-shadow: 0 0 0 3px #1d2330; }
@@ -630,6 +631,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
     var v = S.view;
     // blocage : tant qu'une notification n'est pas « Lu et approuvé », l'Espace billettiste reste fermé
     var LOCK = nUnread() > 0;
+    if (S.tab === 'team') S.tab = 'plan';
     if (LOCK && S.tab !== 'notif') { S.tab = 'notif'; S.conv = null; S.sel = null; S.rp = null; }
     document.body.classList.toggle('nlock', LOCK);
     var nx = null, tk = today(); v.days.forEach(function (d) { if (!nx && d.day >= tk && d.code && codeOf(d.code) && codeOf(d.code).type === 'permanence' && d.code.indexOf('Vendredi') < 0) nx = d; });
@@ -647,7 +649,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
     if (S.tab === 'plan') h += myDayHtml() + homeHtml();
-    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button><button id="tbTeam" class="k-tm' + (S.tab === 'team' ? ' on' : '') + '"><i>&#128101;</i>Binôme</button><button id="tbStat" class="k-st' + (S.tab === 'stat' ? ' on' : '') + '"><i>&#127942;</i>Stats</button><button id="tbTodo" class="k-td' + (S.tab === 'todo' ? ' on' : '') + '"><i>&#9989;</i>Tâches<span id="tdBadge">' + tdBadge() + '</span></button><button id="tbPoll" class="k-po' + (S.tab === 'poll' ? ' on' : '') + '"><i>&#128202;</i>Sondages<span id="poBadge">' + poBadge() + '</span></button><button id="tbIdea" class="k-id' + (S.tab === 'idea' ? ' on' : '') + '"><i>&#128161;</i>Idées<span id="idBadge">' + idBadge() + '</span></button></div>';
+    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button><button id="tbStat" class="k-st' + (S.tab === 'stat' ? ' on' : '') + '"><i>&#127942;</i>Stats</button><button id="tbTodo" class="k-td' + (S.tab === 'todo' ? ' on' : '') + '"><i>&#9989;</i>Tâches<span id="tdBadge">' + tdBadge() + '</span></button><button id="tbPoll" class="k-po' + (S.tab === 'poll' ? ' on' : '') + '"><i>&#128202;</i>Sondages<span id="poBadge">' + poBadge() + '</span></button><button id="tbIdea" class="k-id' + (S.tab === 'idea' ? ' on' : '') + '"><i>&#128161;</i>Idées<span id="idBadge">' + idBadge() + '</span></button></div>';
     if (!QZL() && S.tab !== 'todo') h += tdBanner();
     if (S.tab === 'test') {
       h += S.qz || S.qr ? qzHtml() : '<div class="card"><p class="hint">Aucun test à passer.</p></div>';
@@ -728,7 +730,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
         var cls = 'd' + (d.day === tk ? ' td' : '') + (ok ? ' ok' : '') + (pend ? ' pend' : '') + (!isR ? ' rp' : '') + (S.sel === d.day || (!isR && S.rp && S.rp.day === d.day) ? ' sel' : ''), st = ok ? '\u2714 Libre' : pend ? 'Attente' : (isR && c && c.type === 'travail' && d.day >= today() && !d.locked ? (isS3(d.code) ? 'Shift 3' : !v.norecup && d.n <= v.threshold ? 'Complet' : '') : '');
         h += '<div class="' + cls + '"' + (ok ? ' data-k="' + d.day + '"' : '') + (!isR ? ' data-rp="' + d.day + '"' : '') + '><span class="n">' + fromKey(d.day).getDate() + (di === 0 || fromKey(d.day).getDate() === 1 ? ' <b>' + MC[fromKey(d.day).getMonth()] + '</b>' : '') + '</span>' +
           (d.code ? '<span class="c" style="background:' + (c ? c.color : '#ddd') + ';color:' + txt(c ? c.color : '#dddddd') + '">' + esc(d.code.replace(/^Permanence /, 'P. ').replace(/^Weekend$/, 'Repos')) + '</span>' : '') +
-          (st ? '<span class="t">' + st + '</span>' : '') + '</div>';
+          (st ? '<span class="t">' + st + '</span>' : '') + (!isR && bnMatesOn(d.day) ? '<span class="bm" title="Avec ' + esc(bnMatesOn(d.day)) + '">&#128101; ' + esc(bnMatesOn(d.day)) + '</span>' : '') + '</div>';
       });
       h += '</div>';
       var used = {}; pd.forEach(function (d) { if (d.code) used[d.code] = 1; });
@@ -736,6 +738,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
     } else h += '<p class="hint">Le planning n\'est pas encore publié.</p>';
     h += '</div>';
     if (!isR && S.rp) h += rpHtml();
+    if (!isR && !S.rp && !QZL()) h += bnHtml();
     if (isR && S.sel) {
       var p = plan(), io = '<option value="">— choisir —</option>', ms = v.mainshift || 'Shift 1';
       var ims = v.interims.filter(function (x) { return !v.mainshift || !x.s1 || p.days.every(function (k) { return x.s1.indexOf(k) >= 0; }); });
@@ -760,7 +763,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
       h += '</div>';
     }
     app.innerHTML = h + foot();
-    bindTabs(); badge(); bindHome(); if (S.tab === 'plan') bindMyDay();
+    bindTabs(); badge(); bindHome(); if (S.tab === 'plan') { bindMyDay(); var bw2 = app.querySelectorAll('[data-bnw]'); for (var bj = 0; bj < bw2.length; bj++) bw2[bj].onclick = function (ev) { ev.stopPropagation(); bnChat(this.getAttribute('data-bnw')); }; }
     var pb = app.querySelectorAll('[data-pr]'); for (var j = 0; j < pb.length; j++) pb[j].onclick = function () { openForm(S.view.recups[+this.getAttribute('data-pr')]); };
     if ($('mp')) $('mp').onclick = function () { S.per--; S.sel = null; S.rp = null; render(); };
     if ($('mn')) $('mn').onclick = function () { S.per++; S.sel = null; S.rp = null; render(); };
@@ -2049,11 +2052,11 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   function bnLoad() {
     if (!S.view) return Promise.resolve(); var ag = S.agent;
     return rpc('gp_agent_binome', { p_agent: ag, p_pin: S.pin }).then(function (l) { if (S.agent !== ag) return; BN.l = l || []; BN.na = false; BN.err = ''; if (S.tab === 'team' || (S.tab === 'plan' && !S.sel && !S.rp)) render(); },
-      function (e) { if (stNA(e)) BN.na = true; else BN.err = e.message; if (S.tab === 'team') render(); });
+      function (e) { if (stNA(e)) BN.na = true; else BN.err = e.message; if (S.tab === 'plan') render(); });
   }
   function stDay(k) { var d = fromKey(String(k).slice(0, 10)), J = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.']; return J[d.getDay()] + ' ' + pad(d.getDate()) + '/' + pad(d.getMonth() + 1); }
   function bnHtml() {
-    var h = '<div class="card"><h2>&#128101; Mon binôme</h2><p class="hint">Les jours où vous êtes de permanence ou en Shift 3, et les collègues qui travaillent avec vous.</p>';
+    var h = '<div class="card"><h2>&#128101; Mon binôme</h2><p class="hint">Vos prochaines permanences et Shift 3, avec les collègues qui travaillent avec vous (aussi indiqués dans le calendrier ci-dessus par &#128101;).</p>';
     if (BN.na) return h + '<p class="hint">Disponible très bientôt (mise à jour du serveur en cours).</p></div>';
     if (BN.err) h += '<p class="bad">' + esc(BN.err) + '</p>';
     if (!BN.l) return h + '<p class="hint">Chargement…</p></div>';
@@ -3454,7 +3457,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-30.27'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-30.28'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
