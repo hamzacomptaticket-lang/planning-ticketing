@@ -155,6 +155,13 @@ body.in #sv { bottom: calc(64px + env(safe-area-inset-bottom)); border-radius: 1
 .nt details summary { cursor: pointer; font-size: 13px; font-weight: 600; color: var(--pri2); margin-top: 4px; }
 .tabs button.k-nt.on > i { background: #fde3e3; }
 @media (min-width: 900px) { .tabs button.k-nt > i { background: #e5484d !important; } }
+/* tableau de bord, sondages */
+.tabs button.k-da.on > i, .tabs button.k-po.on > i { background: #fff3c4; }
+@media (min-width: 900px) { .tabs button.k-da > i { background: #f59e0b !important; } .tabs button.k-po > i { background: #7c3aed !important; } }
+.mdg { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
+.md { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
+.md > span { font-size: 22px; } .md > div { flex: 1; } .md b { display: block; font-size: 15px; } .md small { color: #6b7280; font-size: 12px; }
+.md.bad { border-color: #f3b5b5; background: #fff6f6; } .md button { margin: 0; padding: 5px 10px; font-size: 13px; }
 /* tâches obligatoires */
 .tabs button.k-td.on > i { background: #fde3e3; }
 @media (min-width: 900px) { .tabs button.k-td > i { background: #1fa855 !important; } }
@@ -386,13 +393,13 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     h += m;
     if (v.waiting) h += '<div class="msg info">' + v.waiting + ' changement(s) en ligne pas encore récupéré(s) par l\'application principale (elle les prend automatiquement dès qu\'elle est ouverte).</div>';
     var tbn = function (t, k, ic, lb, ex) { return '<button data-t="' + t + '" class="' + k + (S.tab === t ? ' on' : '') + '"><i>' + ic + '</i>' + lb + (ex || '') + '</button>'; };
-    h += '<div class="tabs">' + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length + swWait() ? '<span class="n">' + (pend.length + swWait()) + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
-      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + tbn('todo', 'k-td', '&#9989;', 'Tâches', '<span id="tdbadge">' + tdBadgeM() + '</span>') + tbn('idea', 'k-id', '&#128161;', 'Idées', '<span id="idbadge">' + idBadgeM() + '</span>') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
-    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend) + swHtml(); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'todo') h += tdHtmlM(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
+    h += '<div class="tabs">' + tbn('dash', 'k-da', '&#9728;&#65039;', 'Aujourd\'hui') + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length + swWait() ? '<span class="n">' + (pend.length + swWait()) + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
+      tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + tbn('todo', 'k-td', '&#9989;', 'Tâches', '<span id="tdbadge">' + tdBadgeM() + '</span>') + tbn('poll', 'k-po', '&#128202;', 'Sondages') + tbn('idea', 'k-id', '&#128161;', 'Idées', '<span id="idbadge">' + idBadgeM() + '</span>') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
+    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend) + swHtml(); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'todo') h += tdHtmlM(); else if (S.tab === 'poll') h += poHtmlM(); else if (S.tab === 'dash') h += dashHtml(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
     app.innerHTML = h + (S.tab === 'msg' ? '' : foot());
     var tb = app.querySelectorAll('[data-t]'); for (var i = 0; i < tb.length; i++) tb[i].onclick = function () { if (nCh() && this.getAttribute('data-t') !== 'plan' && !confirm('Des cases modifiées ne sont pas enregistrées. Continuer quand même ?')) return; S.tab = this.getAttribute('data-t'); S.msg = ''; render(); };
     $('rf').onclick = function () { if (nCh() && !confirm('Abandonner les cases non enregistrées ?')) return; S.ch = {}; S.msg = ''; load(); };
-    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') { bindReq(); bindSw(); } else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'todo') bindTdM(); else if (S.tab === 'adm') bindAdm();
+    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') { bindReq(); bindSw(); } else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'todo') bindTdM(); else if (S.tab === 'poll') bindPoM(); else if (S.tab === 'dash') bindDash(); else if (S.tab === 'adm') bindAdm();
     kbBadge();
     updSave();
   }
@@ -862,6 +869,107 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     };
   }
   setInterval(function () { if (S.v && !document.hidden) tdLoadM(); }, 120000);
+
+  // ---------- Sondages ----------
+  function poLoadM() {
+    if (!S.v) return Promise.resolve(); S.poBusy = true;
+    return rpc('gp_mgr_poll', { p_mgr: S.mgr, p_pin: S.pin, p: {} }).then(function (r) {
+      if (r && r.error) throw new Error(r.error); S.PO = r; S.poBusy = false;
+      if (S.tab === 'poll' || S.tab === 'dash') { var ae = document.activeElement; if (!(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) keepScroll(render); }
+    }).catch(function (e) { S.poBusy = false; S.PO = { err: e.message, na: /could not find|does not exist|PGRST202|404/i.test(e.message) }; if (S.tab === 'poll') render(); });
+  }
+  function poOp(p) { return rpc('gp_mgr_poll', { p_mgr: S.mgr, p_pin: S.pin, p: p }).then(function (r) { if (r && r.error) throw new Error(r.error); return r; }); }
+  function poHtmlM() {
+    var d = S.PO, h = '';
+    if (!d) { if (!S.poBusy) poLoadM(); return '<div class="card"><p class="hint">Chargement des sondages…</p></div>'; }
+    if (d.err) return '<div class="card"><div class="msg err">' + (d.na ? 'Les sondages ne sont pas encore activés dans la base en ligne.' : esc(d.err)) + '</div><button id="poRe">Réessayer</button></div>';
+    var f = S.pof || (S.pof = { title: '', body: '', options: 'Oui\nNon', target: d.team || 'all', multi: false, free_text: false, anon: false, close_at: '' });
+    var to = (d.team ? '' : '<option value="all"' + (f.target === 'all' ? ' selected' : '') + '>Tous les agents (toutes les équipes)</option>');
+    (d.teams || []).forEach(function (t) { to += '<option value="' + esc(t) + '"' + (f.target === t ? ' selected' : '') + '>👥 ' + esc(t) + '</option>'; });
+    (d.agents || []).forEach(function (a) { to += '<option value="agent:' + esc(a.id) + '"' + (f.target === 'agent:' + a.id ? ' selected' : '') + '>👤 ' + esc(a.name) + (d.team ? '' : ' — ' + esc(a.team || '')) + '</option>'; });
+    h += '<div class="card tdnew"><h2>&#128202; Nouveau sondage</h2><p class="hint">Les agents le voient dans l\'onglet « Sondages » de leur espace et sur « Ma journée ». Vous voyez les résultats en direct.</p>' +
+      '<label>Question</label><input type="text" id="poT" maxlength="300" placeholder="ex. Quel créneau préférez-vous pour la formation Amadeus ?" value="' + esc(f.title) + '">' +
+      '<label>Précisions (facultatif)</label><textarea id="poB" rows="2" maxlength="3000">' + esc(f.body) + '</textarea>' +
+      '<label>Choix (un par ligne)</label><textarea id="poO" rows="4" maxlength="2000">' + esc(f.options) + '</textarea>' +
+      '<label>Pour</label><select id="poTo">' + to + '</select>' +
+      '<label>Clôture (facultatif)</label><input type="datetime-local" id="poC" value="' + esc(f.close_at) + '">' +
+      '<label class="chk"><input type="checkbox" id="poM"' + (f.multi ? ' checked' : '') + '> Plusieurs choix possibles</label>' +
+      '<label class="chk"><input type="checkbox" id="poF"' + (f.free_text ? ' checked' : '') + '> Réponse libre (commentaire)</label>' +
+      '<label class="chk"><input type="checkbox" id="poA"' + (f.anon ? ' checked' : '') + '> Anonyme (vous voyez les résultats, pas qui a répondu quoi)</label>' +
+      '<button class="pri" id="poAdd" style="margin-top:10px">Lancer le sondage</button></div>';
+    h += '<div class="card"><h2>Résultats ' + (d.team ? '— ' + esc(d.team) : '') + '</h2>';
+    if (!(d.items || []).length) h += '<p class="hint"><i>Aucun sondage.</i></p>';
+    (d.items || []).forEach(function (q) {
+      var tot = 0; (q.counts || []).forEach(function (c) { tot += c; });
+      h += '<div class="tdit"><h3>' + esc(q.title) + '</h3><div class="tdm">' + tdTgt(q.target, d) + ' · par ' + esc(q.by || '') + (q.close_at ? ' · ' + (q.closed ? 'clos le ' : 'jusqu\'au ') + tdWhenM(q.close_at) : '') + (q.anon ? ' · 🔒 anonyme' : '') + (q.multi ? ' · choix multiples' : '') + '</div>' +
+        (q.body ? '<div class="tdb">' + esc(q.body) + '</div>' : '') +
+        '<div class="tdsum"><span>' + q.answered + ' / ' + q.targeted + ' ont répondu</span>' + (q.closed ? '<span>Clos</span>' : '<span style="background:#dff3e6">En cours</span>') + '</div>';
+      (q.options || []).forEach(function (o, i) {
+        var c = (q.counts || [])[i] || 0, pc = q.answered ? Math.round(c * 100 / q.answered) : 0;
+        h += '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between;font-size:14px"><span>' + esc(o) + '</span><b>' + c + ' · ' + pc + ' %</b></div><div class="nprog"><i style="width:' + pc + '%"></i></div></div>';
+      });
+      if (q.anon) { if ((q.votes || []).length) h += '<details><summary>Réponses libres (' + q.votes.length + ')</summary>' + q.votes.map(function (t) { return '<div class="tdag">« ' + esc(t) + ' »</div>'; }).join('') + '</details>'; }
+      else {
+        if ((q.votes || []).length) h += '<details><summary>Qui a répondu quoi (' + q.votes.length + ')</summary>' + q.votes.map(function (v) { return '<div class="tdag"><b>' + esc(v.name) + '</b><span>' + (v.choices || []).map(function (k) { return esc((q.options || [])[k] || '?'); }).join(', ') + '</span>' + (v.answer ? '<span>« ' + esc(v.answer) + ' »</span>' : '') + '</div>'; }).join('') + '</details>';
+        if ((q.missing || []).length) h += '<div class="nwho" style="margin-top:6px"><small class="hint" style="margin-right:4px">Pas encore répondu :</small>' + q.missing.map(function (n) { return '<span>' + esc(n) + '</span>'; }).join('') + '</div>';
+      }
+      h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' + (q.closed ? '' : '<button data-pocl="' + q.id + '">Clore le sondage</button>') + '<button data-podel="' + q.id + '" style="color:#b4232a">🗑 Supprimer</button></div></div>';
+    });
+    return h + '</div>';
+  }
+  function bindPoM() {
+    var app = $('app'), i, f = S.pof;
+    if ($('poRe')) $('poRe').onclick = function () { S.PO = null; render(); };
+    if (!f || !$('poAdd')) return;
+    var keep = function () { f.title = $('poT').value; f.body = $('poB').value; f.options = $('poO').value; f.target = $('poTo').value; f.close_at = $('poC').value; f.multi = $('poM').checked; f.free_text = $('poF').checked; f.anon = $('poA').checked; };
+    ['poT', 'poB', 'poO', 'poTo', 'poC', 'poM', 'poF', 'poA'].forEach(function (k) { if ($(k)) { $(k).oninput = keep; $(k).onchange = keep; } });
+    $('poAdd').onclick = function () {
+      keep(); var b = this, opts = String(f.options || '').split(/\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; }).slice(0, 15);
+      if (f.title.trim().length < 3) { alert('Écrivez la question.'); return; }
+      if (opts.length < 2 && !f.free_text) { alert('Donnez au moins 2 choix, ou cochez « Réponse libre ».'); return; }
+      b.disabled = true; b.textContent = '…';
+      poOp({ op: 'add', title: f.title, body: f.body, options: opts, target: f.target, multi: f.multi, free_text: f.free_text, anon: f.anon, close_at: f.close_at ? new Date(f.close_at).toISOString() : '' })
+        .then(function () { S.pof = null; flash('Sondage lancé — les agents le voient dans leur espace'); return poLoadM(); }).then(function () { keepScroll(render); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Lancer le sondage'; alert(e.message); });
+    };
+    var cl = app.querySelectorAll('[data-pocl]'); for (i = 0; i < cl.length; i++) cl[i].onclick = function () { if (!confirm('Clore ce sondage ? Les agents ne pourront plus répondre.')) return; poOp({ op: 'close', id: +this.getAttribute('data-pocl') }).then(function () { flash('Sondage clos'); return poLoadM(); }).catch(function (e) { alert(e.message); }); };
+    var dl = app.querySelectorAll('[data-podel]'); for (i = 0; i < dl.length; i++) dl[i].onclick = function () { if (!confirm('Supprimer définitivement ce sondage et toutes ses réponses ?')) return; poOp({ op: 'delete', id: +this.getAttribute('data-podel') }).then(function () { flash('Sondage supprimé'); return poLoadM(); }).catch(function (e) { alert(e.message); }); };
+  }
+  // ---------- Aujourd'hui : tableau de bord du responsable ----------
+  function hoLoadM() {
+    if (!S.v) return Promise.resolve();
+    return rpc('gp_mgr_poll', { p_mgr: S.mgr, p_pin: S.pin, p: { op: 'handover', days: 2 } }).then(function (r) { if (r && r.error) throw new Error(r.error); S.HO = r || []; if (S.tab === 'dash') keepScroll(render); }).catch(function () { S.HO = []; });
+  }
+  function dashHtml() {
+    var v = S.v, t = today(), dt = fromKey(t), pres = [], off = [], tm = v.team || '';
+    (v.agents || []).forEach(function (a) { if (tm && a.team !== tm) return; var c = cell(a.id, t), ci = code(c); if (ci && (ci.type === 'travail' || ci.type === 'permanence')) pres.push({ a: a, c: c, ci: ci }); else off.push({ a: a, c: c }); });
+    pres.sort(function (x, y) { return x.c < y.c ? -1 : x.c > y.c ? 1 : (x.a.name < y.a.name ? -1 : 1); });
+    var pend = (v.pending || []).filter(function (r) { return !r.decision; }).length + swWait(), c = tdCnt(), P = S.PO && S.PO.items ? S.PO.items.filter(function (q) { return !q.closed; }) : [];
+    var box = function (ic, n, l, go, bad) { return '<div class="md' + (bad ? ' bad' : '') + '"><span>' + ic + '</span><div><b>' + n + '</b><small>' + l + '</small></div>' + (go ? '<button data-dgo="' + go + '">Ouvrir</button>' : '') + '</div>'; };
+    var h = '<div class="card"><h2>&#9728;&#65039; Aujourd\'hui · ' + ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'][dt.getDay()] + ' ' + dt.getDate() + '/' + (dt.getMonth() + 1) + (tm ? ' · ' + esc(tm) : '') + '</h2><div class="mdg">' +
+      box('&#128101;', pres.length + ' agent' + (pres.length > 1 ? 's' : '') + ' de service', off.length + ' en repos / congé / récup') +
+      box('&#8634;', pend + ' demande' + (pend > 1 ? 's' : '') + ' à valider', 'récupérations et échanges', pend ? 'req' : '', pend > 0) +
+      box('&#9989;', c.late + ' tâche' + (c.late > 1 ? 's' : '') + ' en retard', c.chk + ' à contrôler', 'todo', c.late > 0) +
+      box('&#128202;', P.length + ' sondage' + (P.length > 1 ? 's' : '') + ' en cours', P.map(function (q) { return q.answered + '/' + q.targeted; }).join(' · ') || 'aucun', 'poll') + '</div>';
+    h += '<h3 style="margin:14px 0 6px">De service aujourd\'hui</h3>';
+    if (!pres.length) h += '<p class="hint">Personne au planning aujourd\'hui.</p>';
+    else h += '<div class="nwho">' + pres.map(function (x) { return '<span class="ok" title="' + esc(x.ci.label || '') + '"><b>' + esc(x.a.name) + '</b> · ' + esc(x.c) + '</span>'; }).join('') + '</div>';
+    var lateA = [];
+    ((S.TD && S.TD.items) || []).forEach(function (q) { (q.agents || []).forEach(function (a) { if (a.late) lateA.push(a.name + ' — ' + q.title); }); });
+    if (lateA.length) h += '<h3 style="margin:14px 0 6px">Tâches en retard</h3><div class="nwho">' + lateA.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') + '</div>';
+    h += '</div>';
+    var H = S.HO;
+    h += '<div class="card"><h2>&#128221; Notes de passation (48 h)</h2>';
+    if (!H) { hoLoadM(); h += '<p class="hint">Chargement…</p>'; }
+    else if (!H.length) h += '<p class="hint">Aucune note de passation.</p>';
+    else H.forEach(function (n) { h += '<div class="tdit"><div class="tdm"><b>' + esc(n.by) + '</b>' + (n.team && !tm ? ' · ' + esc(n.team) : '') + (n.code ? ' · ' + esc(n.code) : '') + ' · ' + tdWhenM(n.at) + '</div><div class="tdb">' + esc(n.body) + '</div><small class="hint">' + ((n.readers || []).length ? 'Lue par ' + n.readers.map(esc).join(', ') : 'Pas encore lue') + '</small></div>'; });
+    return h + '</div>';
+  }
+  function bindDash() {
+    var app = $('app'), gs = app.querySelectorAll('[data-dgo]'), i;
+    for (i = 0; i < gs.length; i++) gs[i].onclick = function () { S.tab = this.getAttribute('data-dgo'); S.msg = ''; render(); window.scrollTo(0, 0); };
+  }
+  setInterval(function () { if (S.v && !document.hidden) { poLoadM(); if (S.tab === 'dash') hoLoadM(); } }, 120000);
 
   // ---------- Tests de niveau (responsables) ----------
   var QZTH = { amadeus: 'Amadeus', tarifs: 'Billetterie / tarifs', client: 'Service client', procedures: 'Procédures internes' };
@@ -2522,14 +2630,14 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (!S.mgr || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code.'; S.cls = 'err'; render(); return; }
     var rem = $('rm').checked; $('go').disabled = true;
     rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(teamF).then(function (v) {
-      S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); S.ID = null; S.idr = {}; S.TD = null; render(); kbLoadM(); idLoadM(); tdLoadM();
+      S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); S.ID = null; S.idr = {}; S.TD = null; S.PO = null; S.HO = null; render(); kbLoadM(); idLoadM(); tdLoadM(); poLoadM();
     }).catch(function (e) { S.v = null; S.msg = esc(e.message); S.cls = 'err'; render(); });
   }
   $('out').onclick = function () { if (nCh() && !confirm('Des cases ne sont pas enregistrées. Quitter quand même ?')) return; CH.stop(); CH.reset(); S.v = null; S.pin = ''; S.ch = {}; S.msg = ''; S.MM = null; S.KB = null; S.kbe = null; S.ID = null; S.idr = {}; S.tab = 'plan'; store.del('gp_mpin'); render(); updSave(); };
   window.onbeforeunload = function () { if (nCh()) return 'Des cases ne sont pas enregistrées.'; };
   setInterval(function () { if (S.v && !nCh() && !document.hidden && S.tab !== 'msg' && S.tab !== 'kb' && S.tab !== 'notif' && S.tab !== 'idea' && !(S.tab === 'auto' && S.acDirty)) load(true); }, 60000);
   if (!URL_ || !KEY) { render(); return; }
-  rpc('gp_mgr_list').then(function (l) { S.list = l || []; if (S.mgr && S.pin) return load().then(function () { CH.reset(); CH.start(); kbLoadM(); idLoadM(); tdLoadM(); }); render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
+  rpc('gp_mgr_list').then(function (l) { S.list = l || []; if (S.mgr && S.pin) return load().then(function () { CH.reset(); CH.start(); kbLoadM(); idLoadM(); tdLoadM(); poLoadM(); }); render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
 })();
 </script>
 </body>
