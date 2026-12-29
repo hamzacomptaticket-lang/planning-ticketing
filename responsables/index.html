@@ -728,7 +728,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
   function tdWhenM(dt) { var d = new Date(dt); return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + ' ' + ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
   function tdCodeOf(t) { var r = String(t).slice(5).split('@'); return { codes: r[0].split('|'), team: r[1] || '' }; }
   function tdTgt(t, d) { if (/^code:/.test(t)) { var c = tdCodeOf(t); return '📅 ' + esc(c.codes.join(' / ')) + ' (selon le planning)' + (c.team ? ' — ' + esc(c.team) : ''); } if (t === 'all') return 'Tous les agents'; if (/^agent:/.test(t)) { var id = t.slice(6), n = id; (d.agents || []).forEach(function (a) { if (a.id === id) n = a.name; }); return '👤 ' + n; } return '👥 ' + t; }
-  function tdKindM(t) { if (/^code:/.test(t.target)) return 'Chaque jour de ce service · avant ' + esc(t.due_time); return t.recur === 'daily' ? 'Chaque jour de service · avant ' + esc(t.due_time) : t.recur === 'weekly' ? 'Chaque semaine · avant ' + TDJ[t.due_dow] + ' ' + esc(t.due_time) : 'Une fois · avant le ' + (t.due ? tdWhenM(t.due) : '—'); }
+  function tdKindM(t) { if (/^code:/.test(t.target)) return t.due_time === 'service' ? 'Pendant le service (du début à la fin du service, selon ses horaires)' : 'Chaque jour de ce service · avant ' + esc(t.due_time); return t.recur === 'daily' ? 'Chaque jour de service · avant ' + esc(t.due_time) : t.recur === 'weekly' ? 'Chaque semaine · avant ' + TDJ[t.due_dow] + ' ' + esc(t.due_time) : 'Une fois · avant le ' + (t.due ? tdWhenM(t.due) : '—'); }
   function tdHtmlM() {
     var d = S.TD, h = '';
     if (!d) { if (!S.tdBusy) tdLoadM(); return '<div class="card"><p class="hint">Chargement des tâches…</p></div>'; }
@@ -746,7 +746,9 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       '<label>Pour</label><select id="tdTo">' + to + '</select>' +
       (plan ? '<label>Service(s) du planning</label><div>' + (d.codes || []).map(function (c) { return '<label class="chk"><input type="checkbox" data-tdcd="' + esc(c) + '"' + (f.codes.indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(c) + '</label>'; }).join('') + '</div>' +
         '<label>Équipe</label>' + (d.team ? '<p style="margin:4px 0">' + esc(d.team) + '</p>' : '<select id="tdCT"><option value="">Toutes les équipes</option>' + (d.teams || []).map(function (t) { return '<option value="' + esc(t) + '"' + (f.cteam === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>') +
-        '<p class="hint" style="margin:6px 0 0">La tâche revient chaque jour et va automatiquement à l\'agent qui a ce service ce jour-là dans le planning (ex. la permanence).</p><label>Heure limite</label><input type="time" id="tdH" value="' + esc(f.due_time) + '">' :
+        '<p class="hint" style="margin:6px 0 0">La tâche revient chaque jour et va automatiquement à l\'agent qui a ce service ce jour-là dans le planning (ex. la permanence).</p>' +
+        '<label>Quand</label><label class="chk"><input type="radio" name="tdSv" id="tdSv1"' + (f.svc !== false ? ' checked' : '') + '> Pendant le service : elle s\'affiche au début du service et doit être faite avant la fin (horaires du planning, ex. Permanence TKT 19h à 00h, vendredi 17h à 22h)</label>' +
+        '<label class="chk"><input type="radio" name="tdSv" id="tdSv2"' + (f.svc === false ? ' checked' : '') + '> Avant une heure précise</label>' + (f.svc === false ? '<input type="time" id="tdH" value="' + esc(f.due_time === 'service' ? '17:00' : f.due_time) + '">' : '') :
       '<label>Type</label><select id="tdR"><option value="once"' + (f.recur === 'once' ? ' selected' : '') + '>Une seule fois (avec échéance)</option><option value="daily"' + (f.recur === 'daily' ? ' selected' : '') + '>Chaque jour de service</option><option value="weekly"' + (f.recur === 'weekly' ? ' selected' : '') + '>Chaque semaine</option></select>' +
       (f.recur === 'once' ? '<label>Échéance</label><input type="datetime-local" id="tdD" value="' + esc(f.due_at) + '">' :
         (f.recur === 'weekly' ? '<label>Jour limite</label><select id="tdW">' + TDJ.map(function (j, i) { return '<option value="' + i + '"' + (+f.due_dow === i ? ' selected' : '') + '>' + j + '</option>'; }).join('') + '</select>' : '') +
@@ -788,6 +790,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     if ($('tdR')) $('tdR').onchange = function () { keep(); f.recur = this.value; keepScroll(render); };
     var plan0 = f.target === 'plan'; $('tdTo').onchange = $('tdTo').oninput = function () { keep(); if (plan0 !== (f.target === 'plan')) keepScroll(render); };
     if ($('tdCT')) $('tdCT').onchange = function () { f.cteam = this.value; };
+    if ($('tdSv1')) { $('tdSv1').onchange = function () { keep(); f.svc = true; keepScroll(render); }; $('tdSv2').onchange = function () { keep(); f.svc = false; if (f.due_time === 'service') f.due_time = '17:00'; keepScroll(render); }; }
     var cd = app.querySelectorAll('[data-tdcd]'); for (i = 0; i < cd.length; i++) cd[i].onchange = function () { var c = this.getAttribute('data-tdcd'), k = f.codes.indexOf(c); if (this.checked && k < 0) f.codes.push(c); if (!this.checked && k >= 0) f.codes.splice(k, 1); };
     $('tdAdd').onclick = function () {
       keep(); var b = this;
@@ -795,7 +798,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       if (f.target === 'plan' && !f.codes.length) { alert('Cochez au moins un service du planning.'); return; }
       if (f.target !== 'plan' && f.recur === 'once' && !f.due_at) { alert('Choisissez l\'échéance.'); return; }
       var tg = f.target === 'plan' ? 'code:' + f.codes.join('|') + ((d0.team || f.cteam) ? '@' + (d0.team || f.cteam) : '') : f.target;
-      var p = { op: f.edit ? 'edit' : 'add', id: f.edit || null, title: f.title, body: f.body, target: tg, recur: f.target === 'plan' ? 'daily' : f.recur, due_time: f.due_time || '17:00', due_dow: f.due_dow, need_comment: f.need_comment, need_file: f.need_file, need_check: f.need_check };
+      var p = { op: f.edit ? 'edit' : 'add', id: f.edit || null, title: f.title, body: f.body, target: tg, recur: f.target === 'plan' ? 'daily' : f.recur, due_time: f.target === 'plan' && f.svc !== false ? 'service' : (f.due_time && f.due_time !== 'service' ? f.due_time : '17:00'), due_dow: f.due_dow, need_comment: f.need_comment, need_file: f.need_file, need_check: f.need_check };
       if (p.recur === 'once') p.due_at = new Date(f.due_at).toISOString();
       b.disabled = true; b.textContent = '…';
       var ed = f.edit;
@@ -808,7 +811,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       var pd = function (n) { return (n < 10 ? '0' : '') + n; }, dl = '';
       if (t.due_at) { var dd = new Date(t.due_at); dl = dd.getFullYear() + '-' + pd(dd.getMonth() + 1) + '-' + pd(dd.getDate()) + 'T' + pd(dd.getHours()) + ':' + pd(dd.getMinutes()); }
       var cc = /^code:/.test(t.target) ? tdCodeOf(t.target) : null;
-      S.tdf = { edit: t.id, ref: t.ref, title: t.title, body: t.body || '', target: cc ? 'plan' : t.target, recur: t.recur, due_at: dl, due_time: t.due_time || '17:00', due_dow: t.due_dow, need_comment: !!t.need_comment, need_file: !!t.need_file, need_check: !!t.need_check, codes: cc ? cc.codes : [], cteam: cc ? cc.team : (d0.team || '') };
+      S.tdf = { edit: t.id, ref: t.ref, title: t.title, body: t.body || '', target: cc ? 'plan' : t.target, recur: t.recur, due_at: dl, due_time: t.due_time || '17:00', due_dow: t.due_dow, need_comment: !!t.need_comment, need_file: !!t.need_file, need_check: !!t.need_check, svc: t.due_time === 'service', codes: cc ? cc.codes : [], cteam: cc ? cc.team : (d0.team || '') };
       render(); setTimeout(function () { var fm = $('tdForm'); if (fm) fm.scrollIntoView(); }, 50);
     };
     if ($('tdDay')) $('tdDay').onchange = function () { S.tdDay = this.value || null; S.TD = null; render(); };
