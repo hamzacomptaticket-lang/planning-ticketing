@@ -740,7 +740,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     (d.agents || []).forEach(function (a) { to += '<option value="agent:' + esc(a.id) + '"' + (f.target === 'agent:' + a.id ? ' selected' : '') + '>👤 ' + esc(a.name) + (d.team ? '' : ' — ' + esc(a.team || '')) + '</option>'; });
     if (f.target === 'all') to = to.replace('value="all"', 'value="all" selected');
     var c = tdCnt();
-    h += '<div class="card tdnew"><h2>&#9989; Nouvelle tâche obligatoire</h2><p class="hint">La tâche apparaît dans l\'onglet « Tâches » de l\'Espace billettiste des agents concernés. Après l\'heure limite, elle passe en rouge chez l\'agent et ici.</p>' +
+    h += '<div class="card tdnew" id="tdForm"><h2>' + (f.edit ? '&#9998; Modifier la tâche ' + esc(f.ref || '') : '&#9989; Nouvelle tâche obligatoire') + '</h2><p class="hint">La tâche apparaît dans l\'onglet « Tâches » de l\'Espace billettiste des agents concernés. Après l\'heure limite, elle passe en rouge chez l\'agent et ici.</p>' +
       '<label>Titre</label><input type="text" id="tdT" maxlength="160" placeholder="ex. Vérifier les PNR en attente de remboursement" value="' + esc(f.title) + '">' +
       '<label>Détails / consignes</label><textarea id="tdB" rows="3" maxlength="4000" placeholder="Ce que l\'agent doit faire exactement…">' + esc(f.body) + '</textarea>' +
       '<label>Pour</label><select id="tdTo">' + to + '</select>' +
@@ -754,7 +754,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       '<label class="chk"><input type="checkbox" id="tdC1"' + (f.need_comment ? ' checked' : '') + '> Commentaire obligatoire</label>' +
       '<label class="chk"><input type="checkbox" id="tdC2"' + (f.need_file ? ' checked' : '') + '> Pièce jointe obligatoire (capture, PDF…)</label>' +
       '<label class="chk"><input type="checkbox" id="tdC3"' + (f.need_check ? ' checked' : '') + '> Je contrôle et valide chaque tâche faite</label>' +
-      '<button class="pri" id="tdAdd" style="margin-top:10px">Créer la tâche</button></div>';
+      '<button class="pri" id="tdAdd" style="margin-top:10px">' + (f.edit ? 'Enregistrer les modifications' : 'Créer la tâche') + '</button>' + (f.edit ? ' <button id="tdCancel" style="margin-top:10px">Annuler</button><p class="hint">Les réponses déjà données par les agents sont gardées.</p>' : '') + '</div>';
     h += '<div class="card"><h2>Suivi des tâches ' + (d.team ? '— ' + esc(d.team) : '— toutes les équipes') + '</h2>' +
       '<div class="bar" style="flex-wrap:wrap;gap:8px"><span class="hint">Jour affiché :</span><input type="date" id="tdDay" value="' + esc(S.tdDay || d.day) + '" style="padding:5px 8px">' + (S.tdDay ? '<button id="tdToday">Aujourd\'hui</button>' : '') +
       (c.late ? '<span class="tdst late">' + c.late + ' en retard</span>' : '') + (c.chk ? '<span class="tdst wait">' + c.chk + ' à contrôler</span>' : '') + '</div>';
@@ -774,7 +774,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
           (a.check_note ? '<small class="hint">Remarque : ' + esc(a.check_note) + '</small>' : '') +
           (t.need_check && a.status === 'faite' ? '<input type="text" data-tdn="' + a.done_id + '" placeholder="Remarque (facultatif)" value="' + esc(nt[a.done_id] || '') + '"><button class="pri" data-tdok="' + a.done_id + '">Valider</button><button data-tdko="' + a.done_id + '">À refaire</button>' : '') + '</div>';
       });
-      h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' + (lt ? '<button data-tdrm="' + t.id + '">🔔 Relancer les retardataires</button>' : '') + (t.target !== 'all' || !d.team ? '<button data-tdst="' + t.id + '">Arrêter la tâche</button>' : '') + '</div></div>';
+      h += '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">' + (lt ? '<button data-tdrm="' + t.id + '">🔔 Relancer les retardataires</button>' : '') + (t.target !== 'all' || !d.team ? '<button data-tded="' + t.id + '">&#9998; Modifier</button><button data-tdst="' + t.id + '">Arrêter la tâche</button>' : '') + '</div></div>';
     });
     return h + '</div>';
   }
@@ -795,11 +795,21 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       if (f.target === 'plan' && !f.codes.length) { alert('Cochez au moins un service du planning.'); return; }
       if (f.target !== 'plan' && f.recur === 'once' && !f.due_at) { alert('Choisissez l\'échéance.'); return; }
       var tg = f.target === 'plan' ? 'code:' + f.codes.join('|') + ((d0.team || f.cteam) ? '@' + (d0.team || f.cteam) : '') : f.target;
-      var p = { op: 'add', title: f.title, body: f.body, target: tg, recur: f.target === 'plan' ? 'daily' : f.recur, due_time: f.due_time || '17:00', due_dow: f.due_dow, need_comment: f.need_comment, need_file: f.need_file, need_check: f.need_check };
+      var p = { op: f.edit ? 'edit' : 'add', id: f.edit || null, title: f.title, body: f.body, target: tg, recur: f.target === 'plan' ? 'daily' : f.recur, due_time: f.due_time || '17:00', due_dow: f.due_dow, need_comment: f.need_comment, need_file: f.need_file, need_check: f.need_check };
       if (p.recur === 'once') p.due_at = new Date(f.due_at).toISOString();
       b.disabled = true; b.textContent = '…';
-      tdOp(p).then(function () { S.tdf = null; flash('Tâche créée — elle apparaît chez les agents concernés'); return tdLoadM(); }).then(function () { keepScroll(render); })
-        .catch(function (e) { b.disabled = false; b.textContent = 'Créer la tâche'; alert(e.message); });
+      var ed = f.edit;
+      tdOp(p).then(function () { S.tdf = null; flash(ed ? 'Tâche modifiée' : 'Tâche créée — elle apparaît chez les agents concernés'); return tdLoadM(); }).then(function () { keepScroll(render); })
+        .catch(function (e) { b.disabled = false; b.textContent = ed ? 'Enregistrer les modifications' : 'Créer la tâche'; alert(e.message); });
+    };
+    if ($('tdCancel')) $('tdCancel').onclick = function () { S.tdf = null; render(); };
+    var eds = app.querySelectorAll('[data-tded]'); for (i = 0; i < eds.length; i++) eds[i].onclick = function () {
+      var id = +this.getAttribute('data-tded'), t = null; (d0.items || []).forEach(function (x) { if (x.id === id) t = x; }); if (!t) return;
+      var pd = function (n) { return (n < 10 ? '0' : '') + n; }, dl = '';
+      if (t.due_at) { var dd = new Date(t.due_at); dl = dd.getFullYear() + '-' + pd(dd.getMonth() + 1) + '-' + pd(dd.getDate()) + 'T' + pd(dd.getHours()) + ':' + pd(dd.getMinutes()); }
+      var cc = /^code:/.test(t.target) ? tdCodeOf(t.target) : null;
+      S.tdf = { edit: t.id, ref: t.ref, title: t.title, body: t.body || '', target: cc ? 'plan' : t.target, recur: t.recur, due_at: dl, due_time: t.due_time || '17:00', due_dow: t.due_dow, need_comment: !!t.need_comment, need_file: !!t.need_file, need_check: !!t.need_check, codes: cc ? cc.codes : [], cteam: cc ? cc.team : (d0.team || '') };
+      render(); setTimeout(function () { var fm = $('tdForm'); if (fm) fm.scrollIntoView(); }, 50);
     };
     if ($('tdDay')) $('tdDay').onchange = function () { S.tdDay = this.value || null; S.TD = null; render(); };
     if ($('tdToday')) $('tdToday').onclick = function () { S.tdDay = null; S.TD = null; render(); };
