@@ -743,6 +743,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     h += '<div class="card tdnew" id="tdForm"><h2>' + (f.edit ? '&#9998; Modifier la tâche ' + esc(f.ref || '') : '&#9989; Nouvelle tâche obligatoire') + '</h2><p class="hint">La tâche apparaît dans l\'onglet « Tâches » de l\'Espace billettiste des agents concernés. Après l\'heure limite, elle passe en rouge chez l\'agent et ici.</p>' +
       '<label>Titre</label><input type="text" id="tdT" maxlength="160" placeholder="ex. Vérifier les PNR en attente de remboursement" value="' + esc(f.title) + '">' +
       '<label>Détails / consignes</label><textarea id="tdB" rows="3" maxlength="4000" placeholder="Ce que l\'agent doit faire exactement…">' + esc(f.body) + '</textarea>' +
+      '<label>Points à cocher (facultatif — un par ligne)</label><textarea id="tdS" rows="3" maxlength="2000" placeholder="ex.&#10;Vérifier la file d\'appel&#10;Répondre aux e-mails en attente&#10;Contrôler les PNR à rembourser">' + esc(f.steps || '') + '</textarea>' +
       '<label>Pour</label><select id="tdTo">' + to + '</select>' +
       (plan ? '<label>Service(s) du planning</label><div>' + (d.codes || []).map(function (c) { return '<label class="chk"><input type="checkbox" data-tdcd="' + esc(c) + '"' + (f.codes.indexOf(c) >= 0 ? ' checked' : '') + '> ' + esc(c) + '</label>'; }).join('') + '</div>' +
         '<label>Équipe</label>' + (d.team ? '<p style="margin:4px 0">' + esc(d.team) + '</p>' : '<select id="tdCT"><option value="">Toutes les équipes</option>' + (d.teams || []).map(function (t) { return '<option value="' + esc(t) + '"' + (f.cteam === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>') +
@@ -759,7 +760,8 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       '<button class="pri" id="tdAdd" style="margin-top:10px">' + (f.edit ? 'Enregistrer les modifications' : 'Créer la tâche') + '</button>' + (f.edit ? ' <button id="tdCancel" style="margin-top:10px">Annuler</button><p class="hint">Les réponses déjà données par les agents sont gardées.</p>' : '') + '</div>';
     h += '<div class="card"><h2>Suivi des tâches ' + (d.team ? '— ' + esc(d.team) : '— toutes les équipes') + '</h2>' +
       '<div class="bar" style="flex-wrap:wrap;gap:8px"><span class="hint">Jour affiché :</span><input type="date" id="tdDay" value="' + esc(S.tdDay || d.day) + '" style="padding:5px 8px">' + (S.tdDay ? '<button id="tdToday">Aujourd\'hui</button>' : '') +
-      (c.late ? '<span class="tdst late">' + c.late + ' en retard</span>' : '') + (c.chk ? '<span class="tdst wait">' + c.chk + ' à contrôler</span>' : '') + '</div>';
+      (c.late ? '<span class="tdst late">' + c.late + ' en retard</span>' : '') + (c.chk ? '<span class="tdst wait">' + c.chk + ' à contrôler</span>' : '') +
+      '<span style="flex:1"></span><button id="tdHist"' + (S.tdHon ? ' class="pri"' : '') + '>📊 Historique</button></div>' + (S.tdHon ? tdHistHtml() : '');
     if (!(d.items || []).length) h += '<p class="hint"><i>Aucune tâche en cours.</i></p>';
     var nt = S.tdn || (S.tdn = {});
     (d.items || []).forEach(function (t) {
@@ -767,11 +769,11 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       h += '<div class="tdit"><h3>' + esc(t.title) + '</h3><div class="tdm">' + esc(t.ref || '') + ' · ' + tdTgt(t.target, d) + ' · ' + tdKindM(t) + ' · par ' + esc(t.by || '') + (t.remind_at ? ' · relancée le ' + tdWhenM(t.remind_at) : '') + '</div>' +
         (t.body ? '<div class="tdb">' + esc(t.body) + '</div>' : '') +
         '<div class="tdsum"><span>✔ ' + ok + ' / ' + w.length + ' faite(s)</span>' + (lt ? '<span style="background:#b4232a;color:#fff">⚠ ' + lt + ' en retard</span>' : '') +
-        (t.need_comment ? '<span>💬 commentaire</span>' : '') + (t.need_file ? '<span>📎 pièce jointe</span>' : '') + (t.need_check ? '<span>🔍 contrôle</span>' : '') + '</div>';
+        ((t.steps || []).length ? '<span>☑ ' + t.steps.length + ' point(s) à cocher</span>' : '') + (t.need_comment ? '<span>💬 commentaire</span>' : '') + (t.need_file ? '<span>📎 pièce jointe</span>' : '') + (t.need_check ? '<span>🔍 contrôle</span>' : '') + '</div>';
       A.forEach(function (a) {
         var st = !a.works ? '<span class="tdst off">Pas de service</span>' : a.status === 'validee' ? '<span class="tdst ok">✔ Validée</span>' : a.status === 'faite' ? (t.need_check ? '<span class="tdst wait">⌛ À contrôler</span>' : '<span class="tdst ok">✔ Faite</span>') : a.status === 'refusee' ? '<span class="tdst ref">↩ À refaire' + (a.late ? ' · retard' : '') + '</span>' : a.late ? '<span class="tdst late">⚠ En retard</span>' : '<span class="tdst">À faire</span>';
         h += '<div class="tdag"><b>' + esc(a.name) + (d.team ? '' : ' <small class="hint">' + esc(a.team || '') + '</small>') + '</b>' + st +
-          (a.at ? '<small class="hint">' + tdWhenM(a.at) + '</small>' : '') + (a.comment ? '<span>« ' + esc(a.comment) + ' »</span>' : '') +
+          (a.at ? '<small class="hint">' + tdWhenM(a.at) + '</small>' : '') + (a.comment ? '<span>« ' + esc(a.comment) + ' »</span>' : '') + ((t.steps || []).length && a.steps ? '<small class="hint" title="' + esc((t.steps || []).join(' · ')) + '">☑ ' + (a.steps || []).filter(function (v) { return v === true; }).length + '/' + t.steps.length + ' points</small>' : '') +
           (a.file ? '<a href="#" data-tdf="' + a.done_id + '">📎 ' + esc(a.file) + '</a>' : '') +
           (a.check_note ? '<small class="hint">Remarque : ' + esc(a.check_note) + '</small>' : '') +
           (t.need_check && a.status === 'faite' ? '<input type="text" data-tdn="' + a.done_id + '" placeholder="Remarque (facultatif)" value="' + esc(nt[a.done_id] || '') + '"><button class="pri" data-tdok="' + a.done_id + '">Valider</button><button data-tdko="' + a.done_id + '">À refaire</button>' : '') + '</div>';
@@ -780,13 +782,40 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     });
     return h + '</div>';
   }
+  function tdHistHtml() {
+    var H = S.tdH, h = '<div style="border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;background:#fafbfd"><div class="bar" style="gap:8px;flex-wrap:wrap"><b>Taux de réalisation à temps</b><span style="flex:1"></span>' +
+      [7, 30].map(function (n) { return '<button data-tdhd="' + n + '"' + ((S.tdHd || 7) === n ? ' class="pri"' : '') + '>' + n + ' jours</button>'; }).join('') + '</div>';
+    if (!H || H.reqd !== (S.tdHd || 7)) { if (!S.tdHb) tdHistLoad(); return h + '<p class="hint">Chargement…</p></div>'; }
+    if (H.err) return h + '<div class="msg err">' + esc(H.err) + '</div></div>';
+    var tot = {}, dd = function (x) { return String(x).slice(8, 10) + '/' + String(x).slice(5, 7); }, pc = function (a) { return a.expected ? Math.round(a.ontime * 100 / a.expected) : 0; };
+    (H.items || []).forEach(function (t) { (t.agents || []).forEach(function (a) { var o = tot[a.id] || (tot[a.id] = { name: a.name, team: a.team, expected: 0, ontime: 0, late: 0, missed: 0 }); o.expected += a.expected; o.ontime += a.ontime; o.late += a.late; o.missed += a.missed; }); });
+    var T = Object.keys(tot).map(function (k) { return tot[k]; }).sort(function (x, y) { return pc(x) - pc(y); });
+    var col = function (v) { return v >= 90 ? '#1fa855' : v >= 70 ? '#d97706' : '#b4232a'; };
+    h += '<p class="hint" style="margin:6px 0">Du ' + dd(H.from) + ' au ' + dd(H.to) + ' · seules les tâches dont l\'heure limite est passée comptent.</p>';
+    if (!T.length) return h + '<p class="hint"><i>Rien à compter sur cette période.</i></p></div>';
+    h += '<table style="width:100%;border-collapse:collapse;font-size:13px"><tr style="text-align:left"><th>Agent</th><th>À temps</th><th>En retard</th><th>Non faites</th><th>Taux</th></tr>' +
+      T.map(function (a) { var v = pc(a); return '<tr style="border-top:1px solid var(--line)"><td><b>' + esc(a.name) + '</b>' + (S.TD && S.TD.team ? '' : ' <small class="hint">' + esc(a.team || '') + '</small>') + '</td><td>' + a.ontime + ' / ' + a.expected + '</td><td>' + a.late + '</td><td>' + a.missed + '</td><td><b style="color:' + col(v) + '">' + v + ' %</b></td></tr>'; }).join('') + '</table>';
+    (H.items || []).forEach(function (t) {
+      if (!(t.agents || []).length) return;
+      h += '<details style="margin-top:8px"><summary>' + esc(t.title) + ' <small class="hint">' + esc(t.ref || '') + '</small></summary>' +
+        t.agents.map(function (a) { var v = pc(a); return '<div class="tdag"><b>' + esc(a.name) + '</b><span style="color:' + col(v) + ';font-weight:700">' + v + ' %</span><small class="hint">' + a.ontime + ' à temps · ' + a.late + ' en retard · ' + a.missed + ' non faite(s)</small>' + (a.missed_days && a.missed_days.length ? '<small class="hint">manquées : ' + a.missed_days.map(dd).join(', ') + '</small>' : '') + '</div>'; }).join('') + '</details>';
+    });
+    return h + '</div>';
+  }
+  function tdHistLoad() {
+    var n = S.tdHd || 7; S.tdHb = true;
+    rpc('gp_mgr_todo', { p_mgr: S.mgr, p_pin: S.pin, p: { op: 'hist', days: n } }).then(function (r) { S.tdHb = false; if (r && r.error) throw new Error(r.error); S.tdH = r || {}; S.tdH.reqd = n; if (S.tab === 'todo') keepScroll(render); })
+      .catch(function (e) { S.tdHb = false; S.tdH = { reqd: n, err: e.message }; if (S.tab === 'todo') keepScroll(render); });
+  }
   function tdOp(p) { return rpc('gp_mgr_todo', { p_mgr: S.mgr, p_pin: S.pin, p: p }).then(function (r) { if (r && r.error) throw new Error(r.error); return r; }); }
   function bindTdM() {
     var app = $('app'), i, f = S.tdf, d0 = S.TD || {};
     if ($('tdRe')) $('tdRe').onclick = function () { S.TD = null; render(); };
+    if ($('tdHist')) $('tdHist').onclick = function () { S.tdHon = !S.tdHon; if (S.tdHon) S.tdH = null; keepScroll(render); };
+    var hd = app.querySelectorAll('[data-tdhd]'); for (i = 0; i < hd.length; i++) hd[i].onclick = function () { S.tdHd = +this.getAttribute('data-tdhd'); S.tdH = null; keepScroll(render); };
     if (!f || !$('tdAdd')) return;
-    var keep = function () { f.title = $('tdT').value; f.body = $('tdB').value; f.target = $('tdTo').value; if ($('tdD')) f.due_at = $('tdD').value; if ($('tdH')) f.due_time = $('tdH').value; if ($('tdW')) f.due_dow = +$('tdW').value; f.need_comment = $('tdC1').checked; f.need_file = $('tdC2').checked; f.need_check = $('tdC3').checked; };
-    ['tdT', 'tdB', 'tdTo', 'tdD', 'tdH', 'tdW', 'tdC1', 'tdC2', 'tdC3'].forEach(function (k) { if ($(k)) { $(k).oninput = keep; $(k).onchange = keep; } });
+    var keep = function () { f.title = $('tdT').value; f.body = $('tdB').value; if ($('tdS')) f.steps = $('tdS').value; f.target = $('tdTo').value; if ($('tdD')) f.due_at = $('tdD').value; if ($('tdH')) f.due_time = $('tdH').value; if ($('tdW')) f.due_dow = +$('tdW').value; f.need_comment = $('tdC1').checked; f.need_file = $('tdC2').checked; f.need_check = $('tdC3').checked; };
+    ['tdT', 'tdB', 'tdS', 'tdTo', 'tdD', 'tdH', 'tdW', 'tdC1', 'tdC2', 'tdC3'].forEach(function (k) { if ($(k)) { $(k).oninput = keep; $(k).onchange = keep; } });
     if ($('tdR')) $('tdR').onchange = function () { keep(); f.recur = this.value; keepScroll(render); };
     var plan0 = f.target === 'plan'; $('tdTo').onchange = $('tdTo').oninput = function () { keep(); if (plan0 !== (f.target === 'plan')) keepScroll(render); };
     if ($('tdCT')) $('tdCT').onchange = function () { f.cteam = this.value; };
@@ -798,7 +827,8 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       if (f.target === 'plan' && !f.codes.length) { alert('Cochez au moins un service du planning.'); return; }
       if (f.target !== 'plan' && f.recur === 'once' && !f.due_at) { alert('Choisissez l\'échéance.'); return; }
       var tg = f.target === 'plan' ? 'code:' + f.codes.join('|') + ((d0.team || f.cteam) ? '@' + (d0.team || f.cteam) : '') : f.target;
-      var p = { op: f.edit ? 'edit' : 'add', id: f.edit || null, title: f.title, body: f.body, target: tg, recur: f.target === 'plan' ? 'daily' : f.recur, due_time: f.target === 'plan' && f.svc !== false ? 'service' : (f.due_time && f.due_time !== 'service' ? f.due_time : '17:00'), due_dow: f.due_dow, need_comment: f.need_comment, need_file: f.need_file, need_check: f.need_check };
+      var p = { op: f.edit ? 'edit' : 'add', id: f.edit || null, title: f.title, body: f.body, target: tg, recur: f.target === 'plan' ? 'daily' : f.recur, due_time: f.target === 'plan' && f.svc !== false ? 'service' : (f.due_time && f.due_time !== 'service' ? f.due_time : '17:00'), due_dow: f.due_dow, need_comment: f.need_comment, need_file: f.need_file, need_check: f.need_check,
+        steps: String(f.steps || '').split(/\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; }).slice(0, 20) };
       if (p.recur === 'once') p.due_at = new Date(f.due_at).toISOString();
       b.disabled = true; b.textContent = '…';
       var ed = f.edit;
@@ -811,7 +841,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       var pd = function (n) { return (n < 10 ? '0' : '') + n; }, dl = '';
       if (t.due_at) { var dd = new Date(t.due_at); dl = dd.getFullYear() + '-' + pd(dd.getMonth() + 1) + '-' + pd(dd.getDate()) + 'T' + pd(dd.getHours()) + ':' + pd(dd.getMinutes()); }
       var cc = /^code:/.test(t.target) ? tdCodeOf(t.target) : null;
-      S.tdf = { edit: t.id, ref: t.ref, title: t.title, body: t.body || '', target: cc ? 'plan' : t.target, recur: t.recur, due_at: dl, due_time: t.due_time || '17:00', due_dow: t.due_dow, need_comment: !!t.need_comment, need_file: !!t.need_file, need_check: !!t.need_check, svc: t.due_time === 'service', codes: cc ? cc.codes : [], cteam: cc ? cc.team : (d0.team || '') };
+      S.tdf = { edit: t.id, ref: t.ref, title: t.title, body: t.body || '', target: cc ? 'plan' : t.target, recur: t.recur, due_at: dl, due_time: t.due_time || '17:00', due_dow: t.due_dow, need_comment: !!t.need_comment, need_file: !!t.need_file, need_check: !!t.need_check, svc: t.due_time === 'service', steps: (t.steps || []).join('\n'), codes: cc ? cc.codes : [], cteam: cc ? cc.team : (d0.team || '') };
       render(); setTimeout(function () { var fm = $('tdForm'); if (fm) fm.scrollIntoView(); }, 50);
     };
     if ($('tdDay')) $('tdDay').onchange = function () { S.tdDay = this.value || null; S.TD = null; render(); };
