@@ -256,6 +256,14 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
 /* suggestions & idées */
 .tabs button.k-id.on > i { background: #fff3c4; }
 .tabs button.k-td.on > i { background: #ffe1e1; }
+.tabs button.k-po.on > i { background: #ede4ff; }
+.tabs button.k-po > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 3v18h18'/%3E%3Crect x='7' y='12' width='3' height='6'/%3E%3Crect x='12' y='8' width='3' height='10'/%3E%3Crect x='17' y='5' width='3' height='13'/%3E%3C/svg%3E"); }
+.mdg { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin-top: 8px; }
+.md { display: flex; align-items: center; gap: 10px; border: 1px solid #dfe4ec; border-radius: 12px; padding: 10px 12px; background: #fff; }
+.md > span { font-size: 22px; } .md > div { flex: 1; } .md b { display: block; font-size: 15px; } .md small { color: #6b7280; font-size: 12px; }
+.md.bad { border-color: #f3b5b5; background: #fff6f6; } .md button { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+.mdho { margin-top: 12px; border-top: 1px dashed #dfe4ec; padding-top: 10px; }
+.mdn { border-left: 3px solid #1b4fa6; background: #f4f7fc; border-radius: 8px; padding: 8px 10px; margin-top: 6px; } .mdn p { margin: 4px 0; white-space: pre-wrap; } .mdn small { color: #6b7280; } .mdn button { padding: 3px 9px; font-size: 12px; }
 .tabs button.k-td > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11l3 3L22 4'/%3E%3Cpath d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'/%3E%3C/svg%3E"); }
 .tdban { background: #fdecec; border: 1px solid #f3b5b5; color: #8f1c22; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .tdban b { flex: 1; } .tdban button { background: #b4232a; color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 700; }
@@ -638,8 +646,8 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
         (v.updated ? '<p class="hint bpu">Planning mis à jour le ' + new Date(+v.updated).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</p>' : '') + '</div>' +
         '<div class="bps"><small>Date</small><b>' + now0.getDate() + ' ' + MC[now0.getMonth()].replace('.', '').toUpperCase() + '</b><small>Vol</small><b>' + esc(vol(v.agent.team)) + '</b><i class="bpbar"></i></div></div></div>';
     }
-    if (S.tab === 'plan') h += homeHtml();
-    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button><button id="tbTeam" class="k-tm' + (S.tab === 'team' ? ' on' : '') + '"><i>&#128101;</i>Binôme</button><button id="tbStat" class="k-st' + (S.tab === 'stat' ? ' on' : '') + '"><i>&#127942;</i>Stats</button><button id="tbTodo" class="k-td' + (S.tab === 'todo' ? ' on' : '') + '"><i>&#9989;</i>Tâches<span id="tdBadge">' + tdBadge() + '</span></button><button id="tbIdea" class="k-id' + (S.tab === 'idea' ? ' on' : '') + '"><i>&#128161;</i>Idées<span id="idBadge">' + idBadge() + '</span></button></div>';
+    if (S.tab === 'plan') h += myDayHtml() + homeHtml();
+    if (QZL()) h += qzTabs(); else h += '<div class="tabs"><button id="tbPlan" class="k-pl' + (S.tab === 'plan' ? ' on' : '') + '"><i>&#128197;</i>Planning</button><button id="tbRec" class="k-rc' + (S.tab === 'recup' ? ' on' : '') + '"><i>&#8634;</i>Récup</button><button id="tbMsg" class="k-ch' + (S.tab === 'msg' ? ' on' : '') + '"><i>&#128172;</i>Chat<span id="badge"></span></button><button id="tbKb" class="k-kb' + (S.tab === 'kb' ? ' on' : '') + '"><i>&#128218;</i>Base</button><button id="tbMail" class="k-em' + (S.tab === 'mail' ? ' on' : '') + '"><i>&#9993;&#65039;</i>File d&#39;appel</button><button id="tbVol" class="k-vo' + (S.tab === 'vol' ? ' on' : '') + '"><i>&#9992;&#65039;</i>Traducteur Amadeus</button><button id="tbTeam" class="k-tm' + (S.tab === 'team' ? ' on' : '') + '"><i>&#128101;</i>Binôme</button><button id="tbStat" class="k-st' + (S.tab === 'stat' ? ' on' : '') + '"><i>&#127942;</i>Stats</button><button id="tbTodo" class="k-td' + (S.tab === 'todo' ? ' on' : '') + '"><i>&#9989;</i>Tâches<span id="tdBadge">' + tdBadge() + '</span></button><button id="tbPoll" class="k-po' + (S.tab === 'poll' ? ' on' : '') + '"><i>&#128202;</i>Sondages<span id="poBadge">' + poBadge() + '</span></button><button id="tbIdea" class="k-id' + (S.tab === 'idea' ? ' on' : '') + '"><i>&#128161;</i>Idées<span id="idBadge">' + idBadge() + '</span></button></div>';
     if (!QZL() && S.tab !== 'todo') h += tdBanner();
     if (S.tab === 'test') {
       h += S.qz || S.qr ? qzHtml() : '<div class="card"><p class="hint">Aucun test à passer.</p></div>';
@@ -671,6 +679,12 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
       h += S.tab === 'team' ? bnHtml() : stHtml();
       app.innerHTML = h + foot();
       bindTabs(); if (S.tab === 'stat') bindStat(); else { var bw = app.querySelectorAll('[data-bnw]'); for (var bi = 0; bi < bw.length; bi++) bw[bi].onclick = function () { bnChat(this.getAttribute('data-bnw')); }; } badge();
+      return;
+    }
+    if (S.tab === 'poll') {
+      h += poHtml();
+      app.innerHTML = h + foot();
+      bindTabs(); bindPoll(); badge();
       return;
     }
     if (S.tab === 'todo') {
@@ -746,7 +760,7 @@ header #dark:hover, header .bell:hover { background: #f2f4f7 !important; }
       h += '</div>';
     }
     app.innerHTML = h + foot();
-    bindTabs(); badge(); bindHome();
+    bindTabs(); badge(); bindHome(); if (S.tab === 'plan') bindMyDay();
     var pb = app.querySelectorAll('[data-pr]'); for (var j = 0; j < pb.length; j++) pb[j].onclick = function () { openForm(S.view.recups[+this.getAttribute('data-pr')]); };
     if ($('mp')) $('mp').onclick = function () { S.per--; S.sel = null; S.rp = null; render(); };
     if ($('mn')) $('mn').onclick = function () { S.per++; S.sel = null; S.rp = null; render(); };
@@ -2016,6 +2030,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if ($('tbStat')) $('tbStat').onclick = function () { if (S.tab !== 'stat') { S.tab = 'stat'; S.msg = ''; ST.scope = 'jour'; ST.day = null; ST.r = null; render(); stLoad(); stExtra(); } };
     if ($('icsBtn')) $('icsBtn').onclick = icsDl;
     if (S.view && !BN.l && !BN.ld) { BN.ld = 1; bnLoad(); }
+    if ($('tbPoll')) $('tbPoll').onclick = function () { if (S.tab !== 'poll') { S.tab = 'poll'; S.msg = ''; render(); poLoad(); } };
     if ($('tbTodo')) $('tbTodo').onclick = function () { if (S.tab !== 'todo') { S.tab = 'todo'; S.msg = ''; render(); tdLoad(); } };
     if ($('tdGo')) $('tdGo').onclick = function () { S.tab = 'todo'; S.msg = ''; render(); tdLoad(); window.scrollTo(0, 0); };
     if ($('tdGo2')) $('tdGo2').onclick = function () { S.tab = 'todo'; S.msg = ''; TD.flt = 'open'; render(); tdLoad(); window.scrollTo(0, 0); };
@@ -2359,6 +2374,112 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     };
   }
   setInterval(function () { if (!document.hidden && S.view && !QZL()) tdLoad(); }, 120000);
+
+  // ===== Sondages et passation de service =====
+  var PO = { l: null, na: false, err: '', c: {}, t: {} }, HO = { l: null, na: false, w: false, txt: '' };
+  function poOpen() { return (PO.l || []).filter(function (p) { return !p.answered && !p.closed; }); }
+  function poBadge() { var n = poOpen().length; return n ? ' <i class="bdg" style="background:#7c3aed">' + n + '</i>' : ''; }
+  function poLoad() {
+    if (!S.view || !S.agent || !S.pin) return Promise.resolve(); var ag = S.agent;
+    return rpc('gp_agent_polls', { p_agent: ag, p_pin: S.pin }).then(function (l) {
+      if (S.agent !== ag) return; PO.l = l || []; PO.na = false; PO.err = '';
+      var b = $('poBadge'); if (b) b.innerHTML = poBadge();
+      var ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+      if (!typing && (S.tab === 'poll' || (S.tab === 'plan' && !S.sel && !S.rp))) render();
+    }).catch(function (e) { PO.err = e.message; PO.na = stNA(e); if (PO.na) PO.l = []; if (S.tab === 'poll') render(); });
+  }
+  function hoLoad(txt, rd) {
+    if (!S.view || !S.agent || !S.pin) return Promise.resolve(); var ag = S.agent;
+    return rpc('gp_agent_handover', { p_agent: ag, p_pin: S.pin, p_text: txt || null, p_read: rd || null }).then(function (l) {
+      if (S.agent !== ag) return; HO.l = l || []; HO.na = false;
+      var ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+      if (!typing && S.tab === 'plan' && !S.sel && !S.rp) render();
+    }).catch(function (e) { HO.na = stNA(e); if (HO.na) HO.l = []; });
+  }
+  function poHtml() {
+    var h = '<div class="card"><h2>&#128202; Sondages</h2><p class="hint">Les questions de vos responsables. Votre réponse compte : elle aide à organiser le travail de l\'équipe. Vous pouvez la modifier tant que le sondage est ouvert.</p>';
+    if (!PO.l) return h + '<p class="hint">' + (PO.err ? 'Impossible de charger : ' + esc(PO.err) : 'Chargement…') + '</p></div>';
+    if (PO.na) return h + '<p class="hint">Les sondages ne sont pas encore activés.</p></div>';
+    if (!PO.l.length) return h + '<p class="hint" style="margin-top:10px">Aucun sondage pour le moment.</p></div>';
+    PO.l.forEach(function (p) {
+      var cur = PO.c[p.id] || (PO.c[p.id] = (p.choices || []).slice()), txt = PO.t[p.id] != null ? PO.t[p.id] : (p.answer || ''), open = !p.closed;
+      h += '<div class="tdit' + (p.answered ? ' ok' : '') + '"><h3>' + esc(p.title) + '</h3><div class="tdm">de ' + esc(p.by || 'responsable') + (p.close_at ? ' · ' + (p.closed ? 'clos le ' : 'jusqu\'au ') + tdWhen(p.close_at) : '') + (p.anon ? ' · &#128274; anonyme' : '') + (p.multi ? ' · plusieurs choix possibles' : '') + '</div>' +
+        '<div style="margin-top:6px">' + (p.closed ? '<span class="tdst">Clos</span>' : p.answered ? '<span class="tdst ok">&#10004; Répondu le ' + tdWhen(p.voted_at) + '</span>' : '<span class="tdst wait">À répondre</span>') + '</div>' +
+        (p.body ? '<div class="tdb">' + esc(p.body) + '</div>' : '');
+      (p.options || []).forEach(function (o, i) {
+        h += '<label style="display:flex;gap:8px;align-items:center;font-weight:400;margin:6px 0;text-transform:none;letter-spacing:0;font-size:15px"><input type="' + (p.multi ? 'checkbox' : 'radio') + '" name="po' + p.id + '" data-poc="' + p.id + '|' + i + '"' + (cur.indexOf(i) >= 0 ? ' checked' : '') + (open ? '' : ' disabled') + ' style="width:auto"> ' + esc(o) + '</label>';
+      });
+      if (p.free_text) h += '<textarea data-pot="' + p.id + '" rows="2" maxlength="2000" placeholder="Votre réponse ou remarque' + ((p.options || []).length ? ' (facultatif)' : '') + '"' + (open ? '' : ' disabled') + ' style="width:100%;margin-top:6px">' + esc(txt) + '</textarea>';
+      if (open) h += '<div id="poErr' + p.id + '"></div><button class="pri" data-pov="' + p.id + '" style="margin-top:8px">' + (p.answered ? 'Modifier ma réponse' : '&#10004; Envoyer ma réponse') + '</button>';
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+  function bindPoll() {
+    var a = $('app'), i;
+    var cs = a.querySelectorAll('[data-poc]'); for (i = 0; i < cs.length; i++) cs[i].onchange = function () {
+      var q = this.getAttribute('data-poc').split('|'), id = q[0], k = +q[1], p = null; (PO.l || []).forEach(function (x) { if (String(x.id) === id) p = x; });
+      var c = PO.c[id] || (PO.c[id] = []);
+      if (p && !p.multi) { PO.c[id] = this.checked ? [k] : []; return; }
+      var j = c.indexOf(k); if (this.checked && j < 0) c.push(k); if (!this.checked && j >= 0) c.splice(j, 1);
+    };
+    var ts = a.querySelectorAll('[data-pot]'); for (i = 0; i < ts.length; i++) ts[i].oninput = function () { PO.t[this.getAttribute('data-pot')] = this.value; };
+    var vs = a.querySelectorAll('[data-pov]'); for (i = 0; i < vs.length; i++) vs[i].onclick = function () {
+      var id = this.getAttribute('data-pov'), b = this, e = $('poErr' + id), c = PO.c[id] || [], t = PO.t[id] != null ? PO.t[id] : ((a.querySelector('[data-pot="' + id + '"]') || {}).value || '');
+      if (!c.length && !String(t).trim()) { e.innerHTML = '<p class="bad">Choisissez une réponse.</p>'; return; }
+      b.disabled = true; b.textContent = 'Envoi…';
+      rpc('gp_agent_poll_vote', { p_agent: S.agent, p_pin: S.pin, p_id: +id, p_choices: c, p_answer: t }).then(function (r) {
+        if (r && r.error) throw new Error(r.error);
+        delete PO.c[id]; delete PO.t[id]; S.msg = '&#10004; Merci, votre réponse est enregistrée.'; S.cls = 'ok'; return poLoad();
+      }).then(function () { render(); }).catch(function (er) { e.innerHTML = '<p class="bad">' + esc(er.message) + '</p>'; b.disabled = false; b.textContent = 'Envoyer ma réponse'; });
+    };
+  }
+  // ----- Ma journée : tout ce qui compte aujourd'hui, en un coup d'œil
+  function myDayHtml() {
+    var v = S.view; if (!v) return '';
+    var tk = today(), d0 = null; v.days.forEach(function (d) { if (d.day === tk) d0 = d; });
+    var c = d0 && d0.code ? codeOf(d0.code) : null, work = c && isWork(c), mates = bnMatesOn(tk);
+    var to = tdOpen(), tl = tdLate(), po = poOpen(), nu = nUnread(), x = ST.x, last = x && x.serie ? x.serie[x.serie.length - 1] : null;
+    var ho = (HO.l || []).filter(function (n) { return !n.mine && !n.read; });
+    var it = function (ic, t, s, btn, cls) { return '<div class="md' + (cls ? ' ' + cls : '') + '"><span>' + ic + '</span><div><b>' + t + '</b>' + (s ? '<small>' + s + '</small>' : '') + '</div>' + (btn || '') + '</div>'; };
+    var h = '<div class="card"><h2>&#9728;&#65039; Ma journée · ' + esc(JN[fromKey(tk).getDay()]) + ' ' + fromKey(tk).getDate() + ' ' + MC[fromKey(tk).getMonth()] + '</h2><div class="mdg">';
+    h += it('&#128197;', d0 && d0.code ? esc(d0.code) + (work && hTxt(c, tk) ? ' · ' + esc(hTxt(c, tk)) : '') : 'Pas de service', work ? (mates ? 'Avec ' + esc(mates) : 'Seul(e) sur ce service') : 'Profitez-en !');
+    h += it('&#9989;', to.length ? to.length + ' tâche' + (to.length > 1 ? 's' : '') + ' à faire' : 'Aucune tâche à faire', tl.length ? tl.length + ' en retard' : (to.length ? 'à faire avant l\'heure limite' : 'tout est fait &#127881;'), to.length ? '<button data-mdgo="todo">Voir</button>' : '', tl.length ? 'bad' : '');
+    h += it('&#128276;', nu ? nu + ' notification' + (nu > 1 ? 's' : '') + ' à lire' : 'Notifications lues', nu ? 'à lire et approuver' : '', nu ? '<button data-mdgo="bell">Lire</button>' : '', nu ? 'bad' : '');
+    if ((PO.l || []).length || po.length) h += it('&#128202;', po.length ? po.length + ' sondage' + (po.length > 1 ? 's' : '') + ' à répondre' : 'Sondages répondus', '', po.length ? '<button data-mdgo="poll">Répondre</button>' : '');
+    if (work && x && x.goal) { var tdy = last ? last.t || 0 : 0; h += it('&#127919;', tdy + ' / ' + x.goal + ' tickets', tdy >= x.goal ? 'objectif atteint &#127881;' : 'encore ' + (x.goal - tdy) + ' pour l\'objectif du jour', '<button data-mdgo="stat">Stats</button>'); }
+    h += '</div>';
+    // passation
+    if (!HO.na) {
+      h += '<div class="mdho"><b>&#128221; Passation de service</b>';
+      if (ho.length) ho.forEach(function (n) { h += '<div class="mdn"><small>' + esc(n.by) + (n.code ? ' (' + esc(n.code) + ')' : '') + ' · ' + tdWhen(n.at) + '</small><p>' + esc(n.body) + '</p><button data-hord="' + n.id + '">&#10004; Lu</button></div>'; });
+      else h += '<p class="hint" style="margin:4px 0">Aucune nouvelle note de vos collègues.</p>';
+      if (HO.w) h += '<textarea id="hoTx" rows="3" maxlength="3000" placeholder="Pour le collègue qui prend la suite : dossiers en cours, clients à rappeler, points d\'attention…" style="width:100%;margin-top:6px">' + esc(HO.txt) + '</textarea><button class="pri" id="hoSend" style="margin-top:6px">Envoyer la note</button> <button id="hoCancel" style="margin-top:6px">Annuler</button>';
+      else h += '<button id="hoNew" style="margin-top:6px">&#128221; Laisser une note de passation</button>';
+      var mine = (HO.l || []).filter(function (n) { return n.mine; });
+      if (mine.length) h += '<p class="hint" style="margin:6px 0 0">Votre dernière note (' + tdWhen(mine[0].at) + ') a été lue par ' + mine[0].nread + ' collègue' + (mine[0].nread > 1 ? 's' : '') + '.</p>';
+      h += '</div>';
+    }
+    return h + '</div>';
+  }
+  function bindMyDay() {
+    var a = $('app'), i;
+    var gs = a.querySelectorAll('[data-mdgo]'); for (i = 0; i < gs.length; i++) gs[i].onclick = function () {
+      var g = this.getAttribute('data-mdgo');
+      if (g === 'bell') { if ($('bell')) $('bell').click(); return; }
+      S.tab = g; S.msg = ''; if (g === 'todo') { TD.flt = 'open'; tdLoad(); } if (g === 'poll') poLoad(); if (g === 'stat') { ST.scope = 'jour'; ST.day = null; ST.r = null; stLoad(); stExtra(); }
+      render(); window.scrollTo(0, 0);
+    };
+    var rs = a.querySelectorAll('[data-hord]'); for (i = 0; i < rs.length; i++) rs[i].onclick = function () { var id = +this.getAttribute('data-hord'); (HO.l || []).forEach(function (n) { if (n.id === id) n.read = true; }); render(); hoLoad(null, id); };
+    if ($('hoNew')) $('hoNew').onclick = function () { HO.w = true; render(); setTimeout(function () { if ($('hoTx')) $('hoTx').focus(); }, 50); };
+    if ($('hoCancel')) $('hoCancel').onclick = function () { HO.w = false; HO.txt = ''; render(); };
+    if ($('hoTx')) $('hoTx').oninput = function () { HO.txt = this.value; };
+    if ($('hoSend')) $('hoSend').onclick = function () {
+      var t = String(HO.txt || '').trim(); if (t.length < 3) { alert('Écrivez la note de passation.'); return; }
+      this.disabled = true; HO.w = false; HO.txt = ''; S.msg = '&#10004; Note de passation envoyée à vos collègues de l\'équipe.'; S.cls = 'ok'; hoLoad(t).then(function () { render(); });
+    };
+  }
+  setInterval(function () { if (!document.hidden && S.view && !QZL()) { poLoad(); hoLoad(); stExtra(); } }, 120000);
   $('bell').onclick = function () { S.tab = 'notif'; S.conv = null; S.msg = ''; render(); pollNotifs(); window.scrollTo(0, 0); };
   function bye(ag, pin) {
     if (!ag || !pin || !URL_) return;
@@ -3333,7 +3454,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-29.26'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-30.27'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
@@ -3641,7 +3762,7 @@ var FLYN = window.FlynEngine;
     enter();
   }
   function enter() {
-    load().then(function () { S.msg = ''; S.rp = null; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; S.I = null; S.idf = null; CH.reset(); CH.start(); render(); pollNotifs(); idLoad(false); TD.l = null; tdLoad(); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
+    load().then(function () { S.msg = ''; S.rp = null; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; S.I = null; S.idf = null; CH.reset(); CH.start(); render(); pollNotifs(); idLoad(false); TD.l = null; tdLoad(); PO.l = null; HO.l = null; poLoad(); hoLoad(); stExtra(); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
   }
   function send() {
     var p = plan(); S.motif = $('mo').value.trim();
