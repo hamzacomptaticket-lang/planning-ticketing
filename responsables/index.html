@@ -161,6 +161,8 @@ body.in #sv { bottom: calc(64px + env(safe-area-inset-bottom)); border-radius: 1
 .mdg { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 8px; }
 .md { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: #fff; }
 .md > span { font-size: 22px; } .md > div { flex: 1; } .md b { display: block; font-size: 15px; } .md small { color: #6b7280; font-size: 12px; }
+.crk { display: inline-block; color: #fff; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; margin-bottom: 4px; text-transform: uppercase; }
+.tdit.crit { border-left: 5px solid #b4232a; } .tdit textarea[data-crn] { width: 100%; box-sizing: border-box; font: inherit; font-size: 14px; padding: 8px; border: 1px solid #d5dbe5; border-radius: 8px; } #crAp, #crAh { padding: 6px 8px; border: 1px solid #d5dbe5; border-radius: 8px; font: inherit; } .crpill { background: #b4232a; color: #fff; border-radius: 10px; padding: 0 7px; font-size: 12px; margin-left: 4px; } .crlog { margin: 6px 0; font-size: 13px; } .crlog summary { cursor: pointer; font-weight: 600; } .crl { border-left: 3px solid #cbd5e1; padding: 4px 8px; margin: 6px 0 0 4px; } .crl small { display: block; color: #6b7280; } .crl p { margin: 2px 0; white-space: pre-wrap; } .crl.k-pass_auto, .crl.k-pass_agent, .crl.k-pass_mgr { border-color: #d97706; } .crl.k-done, .crl.k-close { border-color: #16a34a; } .crl.k-alert, .crl.k-reopen { border-color: #b4232a; }
 .md.bad { border-color: #f3b5b5; background: #fff6f6; } .md button { margin: 0; padding: 5px 10px; font-size: 13px; }
 /* tâches obligatoires */
 .tabs button.k-td.on > i { background: #fde3e3; }
@@ -395,11 +397,11 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     var tbn = function (t, k, ic, lb, ex) { return '<button data-t="' + t + '" class="' + k + (S.tab === t ? ' on' : '') + '"><i>' + ic + '</i>' + lb + (ex || '') + '</button>'; };
     h += '<div class="tabs">' + tbn('dash', 'k-da', '&#9728;&#65039;', 'Aujourd\'hui') + tbn('plan', 'k-pl', '&#128197;', 'Planning') + tbn('req', 'k-rc', '&#8634;', 'Récups', pend.length + swWait() ? '<span class="n">' + (pend.length + swWait()) + '</span>' : '') + tbn('his', 'k-hi', '&#128340;', 'Historique') +
       tbn('msg', 'k-ch', '&#128172;', 'Chat', '<span id="mbadge">' + mbHtml() + '</span>') + tbn('kb', 'k-kb', '&#128218;', 'Base', '<span id="kbadge"></span>') + tbn('notif', 'k-nt', '&#128276;', 'Notifs') + tbn('qz', 'k-qz', '&#128221;', 'Tests') + tbn('todo', 'k-td', '&#9989;', 'Tâches', '<span id="tdbadge">' + tdBadgeM() + '</span>') + tbn('poll', 'k-po', '&#128202;', 'Sondages') + tbn('idea', 'k-id', '&#128161;', 'Idées', '<span id="idbadge">' + idBadgeM() + '</span>') + (S.adm ? tbn('adm', 'k-ad', '&#128737;', 'Administration') : '') + (v.can_auto === true ? tbn('auto', 'k-au', '&#10024;', 'Planning auto') : '') + '<button id="rf" class="k-rf"><i>&#8635;</i>Actualiser</button></div>';
-    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend) + swHtml(); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'todo') h += tdHtmlM(); else if (S.tab === 'poll') h += poHtmlM(); else if (S.tab === 'dash') h += dashHtml(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
+    if (S.tab === 'plan') h += planHtml(); else if (S.tab === 'req') h += reqHtml(pend) + swHtml(); else if (S.tab === 'msg') h += '<div id="gcHost"></div>'; else if (S.tab === 'kb') h += kbHtmlM(); else if (S.tab === 'notif') h += ntHtml(); else if (S.tab === 'auto') h += autoPage(); else if (S.tab === 'qz') h += qzmHtml(); else if (S.tab === 'idea') h += idHtmlM(); else if (S.tab === 'todo') h += tdSwitch() + (S.tdMode === 'crit' ? crHtmlM() : tdHtmlM()); else if (S.tab === 'poll') h += poHtmlM(); else if (S.tab === 'dash') h += dashHtml(); else if (S.tab === 'adm') h += admHtml(); else h += hisHtml();
     app.innerHTML = h + (S.tab === 'msg' ? '' : foot());
     var tb = app.querySelectorAll('[data-t]'); for (var i = 0; i < tb.length; i++) tb[i].onclick = function () { if (nCh() && this.getAttribute('data-t') !== 'plan' && !confirm('Des cases modifiées ne sont pas enregistrées. Continuer quand même ?')) return; S.tab = this.getAttribute('data-t'); S.msg = ''; render(); };
     $('rf').onclick = function () { if (nCh() && !confirm('Abandonner les cases non enregistrées ?')) return; S.ch = {}; S.msg = ''; load(); };
-    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') { bindReq(); bindSw(); } else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'todo') bindTdM(); else if (S.tab === 'poll') bindPoM(); else if (S.tab === 'dash') bindDash(); else if (S.tab === 'adm') bindAdm();
+    if (S.tab === 'plan') bindPlan(); else if (S.tab === 'req') { bindReq(); bindSw(); } else if (S.tab === 'msg') CH.mount($('gcHost')); else if (S.tab === 'kb') bindKbM(); else if (S.tab === 'notif') bindNt(); else if (S.tab === 'auto') bindAutoPage(); else if (S.tab === 'qz') bindQzm(); else if (S.tab === 'idea') bindIdM(); else if (S.tab === 'todo') { var tms = $('app').querySelectorAll('[data-tdmode]'); for (var tmi = 0; tmi < tms.length; tmi++) tms[tmi].onclick = function () { S.tdMode = this.getAttribute('data-tdmode'); render(); if (S.tdMode === 'crit') crLoadM(); }; if (S.tdMode === 'crit') bindCrM(); else bindTdM(); } else if (S.tab === 'poll') bindPoM(); else if (S.tab === 'dash') bindDash(); else if (S.tab === 'adm') bindAdm();
     kbBadge();
     updSave();
   }
@@ -721,7 +723,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
   // ---------- Tâches obligatoires (To-Do) ----------
   var TDJ = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   function tdCnt() { var late = 0, chk = 0; ((S.TD && S.TD.items) || []).forEach(function (t) { (t.agents || []).forEach(function (a) { if (a.late) late++; if (t.need_check && a.status === 'faite') chk++; }); }); return { late: late, chk: chk }; }
-  function tdBadgeM() { var c = tdCnt(); return c.late ? '<span class="n">' + c.late + '</span>' : c.chk ? '<span class="n" style="background:#d97706">' + c.chk + '</span>' : ''; }
+  function tdBadgeM() { var c = tdCnt(), r = typeof crCnt === 'function' ? crCnt() : { alert: 0, fin: 0 }; c.late += r.alert; c.chk += r.fin; return c.late ? '<span class="n">' + c.late + '</span>' : c.chk ? '<span class="n" style="background:#d97706">' + c.chk + '</span>' : ''; }
   function tdLoadM() {
     if (!S.v) return Promise.resolve();
     S.tdBusy = true;
@@ -869,6 +871,113 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
     };
   }
   setInterval(function () { if (S.v && !document.hidden) tdLoadM(); }, 120000);
+  // ---------- Tâches critiques (urgent / critique / litige) ----------
+  var CRKM = { urgent: ['⚡', 'Urgent', '#d97706'], critique: ['🚨', 'Critique', '#b4232a'], litige: ['⚖️', 'Litige', '#7c3aed'] };
+  function crLoadM() {
+    if (!S.v) return Promise.resolve(); S.crBusy = true;
+    return rpc('gp_mgr_crit', { p_mgr: S.mgr, p_pin: S.pin, p: {} }).then(function (r) {
+      if (r && r.error) throw new Error(r.error); S.CR = r; S.crBusy = false;
+      var b = document.getElementById('tdbadge'); if (b) b.innerHTML = tdBadgeM();
+      if ((S.tab === 'todo' && S.tdMode === 'crit') || S.tab === 'dash') { var ae = document.activeElement; if (!(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName))) keepScroll(render); }
+    }).catch(function (e) { S.crBusy = false; S.CR = { err: e.message, na: /could not find|does not exist|PGRST202|404/i.test(e.message) }; if (S.tab === 'todo' && S.tdMode === 'crit') render(); });
+  }
+  function crOp(p) { return rpc('gp_mgr_crit', { p_mgr: S.mgr, p_pin: S.pin, p: p }).then(function (r) { if (r && r.error) throw new Error(r.error); return r; }); }
+  function crCnt() { var o = 0, al = 0, fi = 0; ((S.CR && S.CR.items) || []).forEach(function (x) { if (x.status !== 'close') o++; if (x.alert) al++; if (x.status === 'finalisee') fi++; }); return { open: o, alert: al, fin: fi }; }
+  function tdSwitch() {
+    var c = crCnt();
+    return '<div class="card" style="padding:8px"><div class="tdflt" style="margin:0">' +
+      '<button data-tdmode="todo"' + (S.tdMode !== 'crit' ? ' class="on"' : '') + '>&#9989; Tâches obligatoires</button>' +
+      '<button data-tdmode="crit"' + (S.tdMode === 'crit' ? ' class="on"' : '') + '>&#128680; Tâches critiques' + (c.open ? ' (' + c.open + ')' : '') + (c.alert || c.fin ? ' <span class="crpill">' + (c.alert + c.fin) + '</span>' : '') + '</button></div></div>';
+  }
+  function crLogM(x) {
+    var lab = { create: 'Créée', note: 'Note', pass_auto: 'Passage automatique', pass_agent: 'Passée par l\'agent', pass_mgr: 'Réattribuée', done: 'Finalisée', close: 'Validée et close', reopen: 'Renvoyée', alert: 'Alerte' };
+    return '<details class="crlog"' + ((S.crOpen || {})[x.id] ? ' open' : '') + ' data-crdet="' + x.id + '"><summary>Historique (' + (x.log || []).length + ') · ' + x.passes + ' passage' + (x.passes > 1 ? 's' : '') + '</summary>' + (x.log || []).map(function (l) {
+      var who = /^pass_/.test(l.kind) ? ' : ' + esc(l.from || '—') + ' → ' + esc(l.to || '—') : (l.kind === 'create' && l.to ? ' : à ' + esc(l.to) : '');
+      return '<div class="crl k-' + l.kind + '"><small>' + tdWhenM(l.at) + ' · ' + esc(l.by || '') + '</small><b>' + (lab[l.kind] || esc(l.kind)) + who + '</b>' + (l.note ? '<p>' + esc(l.note) + '</p>' : '') + (l.file ? '<a href="#" data-crfile="' + l.id + '">📎 ' + esc(l.file) + '</a>' : '') + '</div>';
+    }).join('') + '</details>';
+  }
+  function crHtmlM() {
+    var d = S.CR, h = '';
+    if (!d) { if (!S.crBusy) crLoadM(); return '<div class="card"><p class="hint">Chargement des tâches critiques…</p></div>'; }
+    if (d.err) return '<div class="card"><div class="msg err">' + (d.na ? 'Les tâches critiques ne sont pas encore activées dans la base en ligne.' : esc(d.err)) + '</div><button id="crRe">Réessayer</button></div>';
+    var f = S.crf || (S.crf = { title: '', body: '', kind: 'critique', service: '', holder: '', team: d.team || '', alert_passes: 3, alert_hours: 24, file: null });
+    var ags = (d.agents || []).filter(function (a) { return !f.team || a.team === f.team; });
+    h += '<div class="card tdnew"><h2>&#128680; Nouvelle tâche critique</h2><p class="hint">Pour un cas urgent, critique ou un litige. La tâche est toujours entre les mains d\'un agent. À la fin de son service, si elle n\'est pas finalisée, elle passe automatiquement à l\'agent qui fait le <b>même service le jour suivant</b>. L\'agent peut aussi la passer lui-même (avec une note), et vous pouvez la réattribuer à tout moment. L\'agent la marque finalisée, vous la validez.</p>' +
+      '<label>Catégorie</label><select id="crK">' + ['critique', 'urgent', 'litige'].map(function (k) { return '<option value="' + k + '"' + (f.kind === k ? ' selected' : '') + '>' + CRKM[k][0] + ' ' + CRKM[k][1] + '</option>'; }).join('') + '</select>' +
+      '<label>Titre</label><input type="text" id="crT" maxlength="160" placeholder="ex. Litige remboursement PNR XYH42S" value="' + esc(f.title) + '">' +
+      '<label>Détails du dossier</label><textarea id="crB" rows="3" maxlength="4000" placeholder="Client, PNR, ce qui s\'est passé, ce qu\'il faut obtenir…">' + esc(f.body) + '</textarea>' +
+      (d.team ? '' : '<label>Équipe</label><select id="crTm"><option value="">— choisir —</option>' + (d.teams || []).map(function (t) { return '<option value="' + esc(t) + '"' + (f.team === t ? ' selected' : '') + '>' + esc(t) + '</option>'; }).join('') + '</select>') +
+      '<label>Service suivi (le dossier passe au même service le jour suivant)</label><select id="crSv"><option value="">— le service de l\'agent choisi —</option>' + (d.codes || []).map(function (c) { return '<option value="' + esc(c) + '"' + (f.service === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') + '</select>' +
+      '<label>Premier agent</label><select id="crH"><option value="">' + (f.service ? 'L\'agent de « ' + esc(f.service) + ' » en ce moment (sinon le prochain)' : '— choisir —') + '</option>' + ags.map(function (a) { return '<option value="' + esc(a.id) + '"' + (f.holder === a.id ? ' selected' : '') + '>' + esc(a.name) + (d.team ? '' : ' — ' + esc(a.team || '')) + '</option>'; }).join('') + '</select>' +
+      '<label>📎 Pièce jointe (facultatif)</label><input type="file" id="crF" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.eml,.msg">' + (f.file ? '<b>' + esc(f.file.name) + '</b>' : '') +
+      '<label>M\'alerter si</label><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="number" id="crAp" min="1" max="50" value="' + esc(f.alert_passes) + '" style="width:80px"> passages ou plus, <span>ou ouverte depuis plus de</span> <input type="number" id="crAh" min="1" max="720" value="' + esc(f.alert_hours) + '" style="width:80px"> heures</div>' +
+      '<button class="pri" id="crAdd" style="margin-top:10px">Créer la tâche critique</button></div>';
+    var L = d.items || [], open = L.filter(function (x) { return x.status !== 'close'; }), closed = L.filter(function (x) { return x.status === 'close'; });
+    h += '<div class="card"><h2>En cours ' + (d.team ? '— ' + esc(d.team) : '') + ' (' + open.length + ')</h2>';
+    if (!open.length) h += '<p class="hint"><i>Aucune tâche critique en cours.</i></p>';
+    var item = function (x) {
+      var k = CRKM[x.kind] || CRKM.critique, n = (S.crn || {})[x.id] || '', to = (S.crto || {})[x.id] || '', ags2 = (d.agents || []).filter(function (a) { return !x.team || a.team === x.team; });
+      var r = '<div class="tdit crit' + (x.alert ? ' late' : '') + (x.status === 'close' ? ' ok' : '') + '"><span class="crk" style="background:' + k[2] + '">' + k[0] + ' ' + k[1] + '</span>' + (x.alert ? ' <span class="crk" style="background:#b4232a">⚠ Alerte</span>' : '') + '<h3>' + esc(x.title) + '</h3>' +
+        '<div class="tdm">' + esc(x.ref || '') + ' · ' + esc(x.team || '') + (x.service ? ' · service : ' + esc(x.service) : '') + ' · créée le ' + tdWhenM(x.at) + ' par ' + esc(x.by || '') + ' · ' + x.passes + ' passage' + (x.passes > 1 ? 's' : '') + '</div>' +
+        (x.body ? '<div class="tdb">' + esc(x.body) + '</div>' : '') +
+        '<div class="tdsum">' + (x.status === 'close' ? '<span style="background:#dff3e6">✔ Close le ' + tdWhenM(x.closed_at) + (x.closed_by ? ' par ' + esc(x.closed_by) : '') + '</span>'
+          : x.status === 'finalisee' ? '<span style="background:#fff4e0">⌛ Finalisée par ' + esc(x.done_by || x.holder_name || '') + ' — à valider</span>'
+          : '<span>En main : <b>' + esc(x.holder_name || '—') + '</b>' + (x.holder_until ? ' jusqu\'à ' + tdWhenM(x.holder_until) : ' · <b style="color:#b4232a">personne de prévu ensuite</b>') + '</span>') + '</div>' + crLogM(x);
+      if (x.status !== 'close') {
+        r += '<textarea data-crn="' + x.id + '" rows="2" maxlength="4000" placeholder="Note / consigne / remarque…" style="margin-top:6px">' + esc(n) + '</textarea>' +
+          '<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">' +
+          (x.status === 'finalisee' ? '<button class="pri" data-crop="close|' + x.id + '">✔ Valider et clore</button><button data-crop="reopen|' + x.id + '">↩ Renvoyer (pas finie)</button>' : '') +
+          '<button data-crop="note|' + x.id + '">📝 Ajouter la note</button>' +
+          '<select data-crto="' + x.id + '" style="width:auto;margin:0"><option value="">Réattribuer à…</option>' + ags2.map(function (a) { return '<option value="' + esc(a.id) + '"' + (to === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select><button data-crop="assign|' + x.id + '">↪ Réattribuer</button>' +
+          (x.status === 'ouverte' ? '<button data-crop="close|' + x.id + '">Clore</button>' : '') +
+          '<button data-crop="delete|' + x.id + '" style="color:#b4232a">🗑 Supprimer</button></div>';
+      }
+      return r + '</div>';
+    };
+    open.forEach(function (x) { h += item(x); });
+    h += '</div>';
+    if (closed.length) h += '<div class="card"><details><summary><b>Closes (30 derniers jours) : ' + closed.length + '</b></summary>' + closed.map(item).join('') + '</details></div>';
+    return h;
+  }
+  function bindCrM() {
+    var app = $('app'), i, f = S.crf; S.crn = S.crn || {}; S.crto = S.crto || {}; S.crOpen = S.crOpen || {};
+    if ($('crRe')) $('crRe').onclick = function () { S.CR = null; render(); };
+    var dt = app.querySelectorAll('[data-crdet]'); for (i = 0; i < dt.length; i++) dt[i].ontoggle = function () { S.crOpen[this.getAttribute('data-crdet')] = this.open; };
+    var ns = app.querySelectorAll('[data-crn]'); for (i = 0; i < ns.length; i++) ns[i].oninput = function () { S.crn[this.getAttribute('data-crn')] = this.value; };
+    var ts = app.querySelectorAll('[data-crto]'); for (i = 0; i < ts.length; i++) ts[i].onchange = function () { S.crto[this.getAttribute('data-crto')] = this.value; };
+    var fs = app.querySelectorAll('[data-crfile]'); for (i = 0; i < fs.length; i++) fs[i].onclick = function (e) {
+      e.preventDefault();
+      crOp({ op: 'file', log: +this.getAttribute('data-crfile') }).then(function (r) {
+        var bin = atob(r.data), u = new Uint8Array(bin.length); for (var j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
+        var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([u], { type: r.type || 'application/octet-stream' })); l.download = r.name || 'fichier'; l.target = '_blank'; document.body.appendChild(l); l.click(); setTimeout(function () { l.remove(); }, 1000);
+      }).catch(function (x) { alert(x.message); });
+    };
+    var ops = app.querySelectorAll('[data-crop]'); for (i = 0; i < ops.length; i++) ops[i].onclick = function () {
+      var p = this.getAttribute('data-crop').split('|'), op = p[0], id = +p[1], nt = String(S.crn[id] || '').trim(), to = S.crto[id] || '';
+      if (op === 'note' && !nt) { alert('Écrivez la note.'); return; }
+      if (op === 'assign' && !to) { alert('Choisissez l\'agent dans « Réattribuer à… ».'); return; }
+      if (op === 'reopen' && nt.length < 3) { alert('Écrivez dans la note ce qui reste à faire.'); return; }
+      if (op === 'delete' && !confirm('Supprimer définitivement cette tâche critique, son historique et ses pièces jointes ?')) return;
+      if (op === 'close' && !confirm('Clore cette tâche critique ?')) return;
+      crOp({ op: op, id: id, note: nt, to: to }).then(function () { delete S.crn[id]; delete S.crto[id]; flash({ note: 'Note ajoutée', assign: 'Tâche réattribuée', close: 'Tâche critique close', reopen: 'Tâche renvoyée à l\'agent', delete: 'Tâche supprimée' }[op] || 'OK'); return crLoadM(); }).then(function () { keepScroll(render); }).catch(function (e) { alert(e.message); });
+    };
+    if (!f || !$('crAdd')) return;
+    var keep = function () { f.kind = $('crK').value; f.title = $('crT').value; f.body = $('crB').value; if ($('crTm')) f.team = $('crTm').value; f.service = $('crSv').value; f.holder = $('crH').value; f.alert_passes = $('crAp').value; f.alert_hours = $('crAh').value; };
+    ['crK', 'crT', 'crB', 'crAp', 'crAh'].forEach(function (k) { if ($(k)) $(k).oninput = keep; });
+    ['crTm', 'crSv', 'crH'].forEach(function (k) { if ($(k)) $(k).onchange = function () { keep(); if (k !== 'crH') { if (k === 'crTm') f.holder = ''; keepScroll(render); } }; });
+    $('crF').onchange = function () { var fl = this.files && this.files[0]; if (!fl) return; if (fl.size > 5 * 1048576) { alert('Fichier trop lourd (5 Mo au maximum).'); this.value = ''; return; } var rd = new FileReader(); rd.onload = function () { f.file = { name: fl.name, type: fl.type || '', data: String(rd.result).replace(/^data:[^,]*,/, '') }; keepScroll(render); }; rd.readAsDataURL(fl); };
+    $('crAdd').onclick = function () {
+      keep(); var b = this;
+      if (f.title.trim().length < 3) { alert('Donnez un titre à la tâche critique.'); return; }
+      if (!S.CR.team && !f.team) { alert('Choisissez l\'équipe.'); return; }
+      if (!f.service && !f.holder) { alert('Choisissez le service suivi ou le premier agent.'); return; }
+      b.disabled = true; b.textContent = '…';
+      crOp({ op: 'add', kind: f.kind, title: f.title, body: f.body, team: f.team, service: f.service, holder: f.holder, alert_passes: f.alert_passes, alert_hours: f.alert_hours, file: f.file })
+        .then(function () { S.crf = null; flash('Tâche critique créée — elle est dans l\'espace de l\'agent qui l\'a en main'); return crLoadM(); }).then(function () { keepScroll(render); })
+        .catch(function (e) { b.disabled = false; b.textContent = 'Créer la tâche critique'; alert(e.message); });
+    };
+  }
+  setInterval(function () { if (S.v && !document.hidden) crLoadM(); }, 120000);
 
   // ---------- Sondages ----------
   function poLoadM() {
@@ -950,6 +1059,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
       box('&#128101;', pres.length + ' agent' + (pres.length > 1 ? 's' : '') + ' de service', off.length + ' en repos / congé / récup') +
       box('&#8634;', pend + ' demande' + (pend > 1 ? 's' : '') + ' à valider', 'récupérations et échanges', pend ? 'req' : '', pend > 0) +
       box('&#9989;', c.late + ' tâche' + (c.late > 1 ? 's' : '') + ' en retard', c.chk + ' à contrôler', 'todo', c.late > 0) +
+      (S.CR && S.CR.items ? box('&#128680;', crCnt().open + ' tâche' + (crCnt().open > 1 ? 's' : '') + ' critique' + (crCnt().open > 1 ? 's' : ''), (crCnt().alert ? crCnt().alert + ' en alerte · ' : '') + (crCnt().fin ? crCnt().fin + ' à valider' : 'en cours'), 'critm', crCnt().alert > 0) : '') +
       box('&#128202;', P.length + ' sondage' + (P.length > 1 ? 's' : '') + ' en cours', P.map(function (q) { return q.answered + '/' + q.targeted; }).join(' · ') || 'aucun', 'poll') + '</div>';
     h += '<h3 style="margin:14px 0 6px">De service aujourd\'hui</h3>';
     if (!pres.length) h += '<p class="hint">Personne au planning aujourd\'hui.</p>';
@@ -967,7 +1077,7 @@ button.danger { background: #fff; color: #b3261e; border-color: #f1b8b4; } butto
   }
   function bindDash() {
     var app = $('app'), gs = app.querySelectorAll('[data-dgo]'), i;
-    for (i = 0; i < gs.length; i++) gs[i].onclick = function () { S.tab = this.getAttribute('data-dgo'); S.msg = ''; render(); window.scrollTo(0, 0); };
+    for (i = 0; i < gs.length; i++) gs[i].onclick = function () { var g = this.getAttribute('data-dgo'); if (g === 'critm') { g = 'todo'; S.tdMode = 'crit'; } else if (g === 'todo') S.tdMode = 'todo'; S.tab = g; S.msg = ''; render(); window.scrollTo(0, 0); };
   }
   setInterval(function () { if (S.v && !document.hidden) { poLoadM(); if (S.tab === 'dash') hoLoadM(); } }, 120000);
 
@@ -2630,14 +2740,14 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if (!S.mgr || !S.pin) { S.msg = 'Choisissez votre nom et entrez votre code.'; S.cls = 'err'; render(); return; }
     var rem = $('rm').checked; $('go').disabled = true;
     rpc('gp_mgr_view', { p_mgr: S.mgr, p_pin: S.pin }).then(teamF).then(function (v) {
-      S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); S.ID = null; S.idr = {}; S.TD = null; S.PO = null; S.HO = null; render(); kbLoadM(); idLoadM(); tdLoadM(); poLoadM();
+      S.v = v; S.msg = ''; store.set('gp_mgr', S.mgr); if (rem) store.set('gp_mpin', S.pin); else store.del('gp_mpin'); S.MM = null; S.KB = null; S.kbe = null; prep(); CH.reset(); CH.start(); S.ID = null; S.idr = {}; S.TD = null; S.CR = null; S.PO = null; S.HO = null; render(); kbLoadM(); idLoadM(); tdLoadM(); poLoadM(); crLoadM();
     }).catch(function (e) { S.v = null; S.msg = esc(e.message); S.cls = 'err'; render(); });
   }
   $('out').onclick = function () { if (nCh() && !confirm('Des cases ne sont pas enregistrées. Quitter quand même ?')) return; CH.stop(); CH.reset(); S.v = null; S.pin = ''; S.ch = {}; S.msg = ''; S.MM = null; S.KB = null; S.kbe = null; S.ID = null; S.idr = {}; S.tab = 'plan'; store.del('gp_mpin'); render(); updSave(); };
   window.onbeforeunload = function () { if (nCh()) return 'Des cases ne sont pas enregistrées.'; };
   setInterval(function () { if (S.v && !nCh() && !document.hidden && S.tab !== 'msg' && S.tab !== 'kb' && S.tab !== 'notif' && S.tab !== 'idea' && !(S.tab === 'auto' && S.acDirty)) load(true); }, 60000);
   if (!URL_ || !KEY) { render(); return; }
-  rpc('gp_mgr_list').then(function (l) { S.list = l || []; if (S.mgr && S.pin) return load().then(function () { CH.reset(); CH.start(); kbLoadM(); idLoadM(); tdLoadM(); poLoadM(); }); render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
+  rpc('gp_mgr_list').then(function (l) { S.list = l || []; if (S.mgr && S.pin) return load().then(function () { CH.reset(); CH.start(); kbLoadM(); idLoadM(); tdLoadM(); poLoadM(); crLoadM(); }); render(); }).catch(function (e) { S.msg = 'Connexion impossible : ' + esc(e.message); S.cls = 'err'; render(); });
 })();
 </script>
 </body>
