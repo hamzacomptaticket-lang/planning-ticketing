@@ -267,6 +267,10 @@ footer::before { content: '\2708'; display: block; color: #b8c3d4; font-size: 14
 .mdn { border-left: 3px solid #1b4fa6; background: #f4f7fc; border-radius: 8px; padding: 8px 10px; margin-top: 6px; } .mdn p { margin: 4px 0; white-space: pre-wrap; } .mdn small { color: #6b7280; } .mdn button { padding: 3px 9px; font-size: 12px; }
 .tabs button.k-td > i { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11l3 3L22 4'/%3E%3Cpath d='M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11'/%3E%3C/svg%3E"); }
 .tdban { background: #fdecec; border: 1px solid #f3b5b5; color: #8f1c22; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.crc { border: 2px solid #f3b5b5; } .crban { background: #b4232a; color: #fff; border-color: #8f1c22; } .crban button { background: #fff !important; color: #b4232a !important; }
+.crk { display: inline-block; color: #fff; font-size: 11px; font-weight: 800; border-radius: 6px; padding: 2px 8px; margin-bottom: 4px; letter-spacing: .3px; text-transform: uppercase; }
+.tdit.crit { border-color: #e88b8b; border-left: 5px solid #b4232a; } .crbt { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; align-items: center; } .crbt select { width: auto; flex: 1; min-width: 140px; margin: 0; }
+.crlog { margin: 6px 0; font-size: 13px; } .crlog summary { cursor: pointer; color: #374151; font-weight: 600; } .crl { border-left: 3px solid #cbd5e1; padding: 4px 8px; margin: 6px 0 0 4px; } .crl small { display: block; color: #6b7280; } .crl p { margin: 2px 0; white-space: pre-wrap; } .crl.k-pass_auto, .crl.k-pass_agent, .crl.k-pass_mgr { border-color: #d97706; } .crl.k-done, .crl.k-close { border-color: #16a34a; } .crl.k-alert, .crl.k-reopen { border-color: #b4232a; }
 .tdban b { flex: 1; } .tdban button { background: #b4232a; color: #fff; border: 0; border-radius: 8px; padding: 7px 12px; font-weight: 700; }
 .tdit { border: 1px solid #dfe4ec; border-radius: 12px; padding: 12px; margin-top: 10px; background: #fff; }
 .tdit.late { border-color: #e88b8b; background: #fff6f6; } .tdit.ok { border-color: #a9dcb9; background: #f4fbf6; } .tdit.off { opacity: .65; }
@@ -2034,8 +2038,10 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     if ($('icsBtn')) $('icsBtn').onclick = icsDl;
     if (S.view && !BN.l && !BN.ld) { BN.ld = 1; bnLoad(); }
     if ($('tbPoll')) $('tbPoll').onclick = function () { if (S.tab !== 'poll') { S.tab = 'poll'; S.msg = ''; render(); poLoad(); } };
-    if ($('tbTodo')) $('tbTodo').onclick = function () { if (S.tab !== 'todo') { S.tab = 'todo'; S.msg = ''; render(); tdLoad(); } };
+    if ($('tbTodo')) $('tbTodo').onclick = function () { if (S.tab !== 'todo') { S.tab = 'todo'; S.msg = ''; render(); tdLoad(); crLoad(); } };
     if ($('tdGo')) $('tdGo').onclick = function () { S.tab = 'todo'; S.msg = ''; render(); tdLoad(); window.scrollTo(0, 0); };
+    if ($('crGo')) $('crGo').onclick = function () { S.tab = 'todo'; S.msg = ''; render(); crLoad(); window.scrollTo(0, 0); };
+    if ($('crGo2')) $('crGo2').onclick = function () { S.tab = 'todo'; S.msg = ''; render(); crLoad(); window.scrollTo(0, 0); setTimeout(function () { var t = document.querySelector('[data-crn]'); if (t) { t.scrollIntoView({ block: 'center' }); t.focus(); } }, 80); };
     if ($('tdGo2')) $('tdGo2').onclick = function () { S.tab = 'todo'; S.msg = ''; TD.flt = 'open'; render(); tdLoad(); window.scrollTo(0, 0); };
     if ($('tbIdea')) $('tbIdea').onclick = function () { if (S.tab !== 'idea') { S.tab = 'idea'; S.msg = ''; S.idf = null; render(); idLoad(true); } };
   }
@@ -2269,9 +2275,9 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
   function tdOpen() { return (TD.l || []).filter(tdIsOpen); }
   function tdLate() { return (TD.l || []).filter(function (x) { return x.works && x.late; }); }
   function tdSoon() { var n = Date.now(); return (TD.l || []).filter(function (x) { if (!tdIsOpen(x) || x.late || !x.due) return false; var m = (new Date(x.due).getTime() - n) / 60000; return m > 0 && m <= 30; }); }
-  function tdBadge() { var n = tdOpen().length; return n ? ' <i class="bdg"' + (tdLate().length ? '' : ' style="background:#d97706"') + '>' + n + '</i>' : ''; }
+  function tdBadge() { var c = typeof crMine === 'function' ? crMine().length : 0, n = tdOpen().length + c; return n ? ' <i class="bdg"' + (tdLate().length || c ? '' : ' style="background:#d97706"') + '>' + n + '</i>' : ''; }
   function tdBanner() {
-    var L = tdLate(), So = tdSoon(), h = '';
+    var L = tdLate(), So = tdSoon(), h = crBanner();
     if (L.length) {
       var rem = L.some(function (x) { return x.rem; }), cu = L.filter(function (x) { return x.catchup; }).length;
       h += '<div class="card tdban">&#9888;&#65039; <b>' + L.length + ' tâche' + (L.length > 1 ? 's' : '') + ' obligatoire' + (L.length > 1 ? 's' : '') + ' en retard' + (cu ? ' (dont ' + cu + ' d\'hier à rattraper)' : '') + (rem ? ' — relance du responsable' : '') + '</b><button id="tdGo">Voir mes tâches</button></div>';
@@ -2300,7 +2306,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     }).catch(function (e) { TD.err = e.message; TD.na = stNA(e); if (TD.na) TD.l = []; if (S.tab === 'todo') render(); });
   }
   function tdHtml() {
-    var h = '<div class="card"><h2>&#9989; Mes tâches obligatoires</h2><p class="hint">Les tâches données par votre responsable. Faites-les avant l\'heure limite puis validez-les ici' +
+    var h = crHtml() + '<div class="card"><h2>&#9989; Mes tâches obligatoires</h2><p class="hint">Les tâches données par votre responsable. Faites-les avant l\'heure limite puis validez-les ici' +
       ' (avec un commentaire ou une pièce jointe quand c\'est demandé). Une tâche non faite à temps passe en rouge et votre responsable est prévenu. Une tâche quotidienne oubliée hier reste ici, à rattraper.</p>';
     if (!TD.l) return h + '<p class="hint">' + (TD.err ? 'Impossible de charger : ' + esc(TD.err) : 'Chargement…') + '</p></div>';
     if (TD.na) return h + '<p class="hint">Les tâches ne sont pas encore activées.</p></div>';
@@ -2343,6 +2349,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     return h + '</div>';
   }
   function bindTodo() {
+    bindCrit();
     var a = $('app'), i;
     var byK = function (k) { var r = null; (TD.l || []).forEach(function (y) { if (tdK(y) === k) r = y; }); return r; };
     var fl = a.querySelectorAll('[data-tdflt]'); for (i = 0; i < fl.length; i++) fl[i].onclick = function () { TD.flt = this.getAttribute('data-tdflt'); render(); };
@@ -2377,6 +2384,102 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     };
   }
   setInterval(function () { if (!document.hidden && S.view && !QZL()) tdLoad(); }, 120000);
+  // ===== Tâches critiques (urgent / critique / litige) : passent d'un agent à l'autre jusqu'à la finalisation =====
+  var CR = { l: null, seen: [], na: false, err: '', d: {}, f: {}, to: {}, open: {} };
+  var CRK = { urgent: ['&#9889;', 'Urgent', '#d97706'], critique: ['&#128680;', 'Critique', '#b4232a'], litige: ['&#9878;&#65039;', 'Litige', '#7c3aed'] };
+  function crMine() { return (CR.l || []).filter(function (x) { return x.status === 'ouverte'; }); }
+  function crEndMin(x) { return x.holder_until ? Math.round((new Date(x.holder_until).getTime() - Date.now()) / 60000) : null; }
+  function crLoad() {
+    if (!S.view || !S.agent || !S.pin) return Promise.resolve();
+    var ag = S.agent, before = crMine().length;
+    return rpc('gp_agent_crit', { p_agent: ag, p_pin: S.pin, p: {} }).then(function (r) {
+      if (S.agent !== ag) return; if (r && r.error) throw new Error(r.error);
+      CR.l = r.mine || []; CR.seen = r.seen || []; CR.err = ''; CR.na = false;
+      var b = $('tdBadge'); if (b) b.innerHTML = tdBadge();
+      var ae = document.activeElement, typing = ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName);
+      if (!typing && (S.tab === 'todo' || (S.tab === 'plan' && !S.sel && !S.rp && crMine().length !== before))) render();
+    }).catch(function (e) { CR.err = e.message; CR.na = stNA(e); if (CR.na) { CR.l = []; CR.seen = []; } });
+  }
+  function crBanner() {
+    var M = crMine(); if (!M.length) return '';
+    var soon = M.filter(function (x) { var m = crEndMin(x); return m != null && m > 0 && m <= 45; });
+    var h = '<div class="card tdban crban">&#128680; <b>' + M.length + ' tâche' + (M.length > 1 ? 's' : '') + ' critique' + (M.length > 1 ? 's' : '') + ' entre vos mains : ' + M.map(function (x) { return esc(x.title); }).join(' · ') + '</b><button id="crGo">Ouvrir</button></div>';
+    if (soon.length) h += '<div class="card tdban" style="background:#fff4e0;border-color:#f3c98a;color:#7a4a00">&#9200; <b>Votre service se termine dans ' + crEndMin(soon[0]) + ' min : si « ' + esc(soon[0].title) + ' » n\'est pas finalisée, elle passera au collègue suivant. Laissez une note sur ce qui reste à faire.</b><button id="crGo2" style="background:#d97706">Laisser une note</button></div>';
+    return h;
+  }
+  function crLog(x) {
+    var L = x.log || [];
+    var lab = { create: 'Créée', note: 'Note', pass_auto: 'Passage automatique', pass_agent: 'Passée', pass_mgr: 'Réattribuée', done: 'Finalisée', close: 'Validée et close', reopen: 'Renvoyée', alert: 'Alerte' };
+    return '<details class="crlog"' + (CR.open[x.id] ? ' open' : '') + ' data-crdet="' + x.id + '"><summary>Historique (' + L.length + ') · ' + x.passes + ' passage' + (x.passes > 1 ? 's' : '') + '</summary>' + L.map(function (l) {
+      var who = l.kind === 'pass_auto' || l.kind === 'pass_agent' || l.kind === 'pass_mgr' ? ' : ' + esc(l.from || '—') + ' &#8594; ' + esc(l.to || '—') : (l.kind === 'create' && l.to ? ' : à ' + esc(l.to) : '');
+      return '<div class="crl k-' + l.kind + '"><small>' + tdWhen(l.at) + ' · ' + esc(l.by || '') + '</small><b>' + (lab[l.kind] || esc(l.kind)) + who + '</b>' + (l.note ? '<p>' + esc(l.note) + '</p>' : '') + (l.file ? '<a href="#" data-crfile="' + l.id + '">&#128206; ' + esc(l.file) + '</a>' : '') + '</div>';
+    }).join('') + '</details>';
+  }
+  function crHtml() {
+    if (CR.na || (!CR.l && !CR.err)) return '';
+    var M = CR.l || [], h = '<div class="card crc"><h2>&#128680; Tâches critiques</h2><p class="hint">Cas urgents, critiques et litiges. La tâche reste entre vos mains jusqu\'à la fin de votre service ; si elle n\'est pas finalisée, elle passe automatiquement au collègue qui fait le même service le jour suivant. Notez toujours où en est le dossier.</p>';
+    if (CR.err) h += '<p class="bad">' + esc(CR.err) + '</p>';
+    if (!M.length) h += '<p class="hint" style="margin-top:8px">Aucune tâche critique entre vos mains.</p>';
+    M.forEach(function (x) {
+      var k = CRK[x.kind] || CRK.critique, m = crEndMin(x), fl = CR.f[x.id], mates = (S.agents || []).filter(function (a) { return a.id !== S.agent && (!x.team || a.team === x.team); });
+      h += '<div class="tdit crit' + (x.status === 'finalisee' ? ' ok' : '') + '"><span class="crk" style="background:' + k[2] + '">' + k[0] + ' ' + k[1] + '</span><h3>' + esc(x.title) + '</h3>' +
+        '<div class="tdm">' + esc(x.ref || '') + ' · de ' + esc(x.by || 'responsable') + (x.service ? ' · service suivi : ' + esc(x.service) : '') + ' · en main depuis le ' + tdWhen(x.holder_since || x.at) + '</div>' +
+        (x.body ? '<div class="tdb">' + esc(x.body) + '</div>' : '') +
+        (x.status === 'finalisee' ? '<div style="margin:6px 0"><span class="tdst wait">&#8987; Finalisée · en attente de la validation du responsable</span></div>'
+          : '<div style="margin:6px 0"><span class="tdst ' + (m != null && m <= 45 ? 'late' : 'wait') + '">' + (x.holder_until ? (m > 0 ? '&#9200; Fin de votre service à ' + tdWhen(x.holder_until).replace(/^.* à /, '') + (m <= 120 ? ' (dans ' + m + ' min)' : ' le ' + tdWhen(x.holder_until).replace(/ à .*$/, '')) + ' : ensuite elle passe au collègue suivant' : 'Passage en cours…') : 'Pas de service prévu : votre responsable va la réattribuer') + '</span></div>') +
+        crLog(x);
+      if (x.status === 'ouverte') {
+        var md = CR.to[x.id] || '';
+        h += '<textarea data-crn="' + x.id + '" rows="2" maxlength="4000" placeholder="Où en est le dossier ? (PNR, client, ce qui a été fait, ce qui reste à faire)">' + esc(CR.d[x.id] || '') + '</textarea>' +
+          '<div class="tdf"><label style="display:inline;font-weight:400">&#128206; Pièce jointe (facultatif) : <input type="file" data-crfi="' + x.id + '" accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.csv,.eml,.msg"></label>' + (fl ? ' <b>' + esc(fl.name) + '</b>' : '') + '</div>' +
+          '<div id="crErr' + x.id + '"></div><div class="crbt"><button data-crdo="note|' + x.id + '">&#128221; Ajouter la note</button>' +
+          '<select data-crto="' + x.id + '"><option value="">Passer à…</option>' + mates.map(function (a) { return '<option value="' + esc(a.id) + '"' + (md === a.id ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join('') + '</select><button data-crdo="pass|' + x.id + '">&#8618; Passer</button>' +
+          '<button class="pri" data-crdo="done|' + x.id + '">&#10004; Finalisée</button></div>';
+      }
+      h += '</div>';
+    });
+    if ((CR.seen || []).length) h += '<details style="margin-top:10px"><summary>Tâches critiques que vous avez eues récemment (' + CR.seen.length + ')</summary>' + CR.seen.map(function (x) {
+      var k = CRK[x.kind] || CRK.critique;
+      return '<div class="tdit' + (x.status === 'close' ? ' ok' : '') + '"><span class="crk" style="background:' + k[2] + '">' + k[0] + ' ' + k[1] + '</span><h3>' + esc(x.title) + '</h3><div class="tdm">' + esc(x.ref || '') + ' · ' + (x.status === 'close' ? '&#10004; Close' + (x.closed_by ? ' par ' + esc(x.closed_by) : '') : 'Maintenant chez ' + esc(x.holder_name || '—')) + '</div>' + crLog(x) + '</div>';
+    }).join('') + '</details>';
+    return h + '</div>';
+  }
+  function bindCrit() {
+    var a = $('app'), i;
+    var byId = function (id) { var r = null; (CR.l || []).forEach(function (y) { if (y.id === id) r = y; }); return r; };
+    var dt = a.querySelectorAll('[data-crdet]'); for (i = 0; i < dt.length; i++) dt[i].ontoggle = function () { CR.open[this.getAttribute('data-crdet')] = this.open; };
+    var ns = a.querySelectorAll('[data-crn]'); for (i = 0; i < ns.length; i++) ns[i].oninput = function () { CR.d[this.getAttribute('data-crn')] = this.value; };
+    var ts = a.querySelectorAll('[data-crto]'); for (i = 0; i < ts.length; i++) ts[i].onchange = function () { CR.to[this.getAttribute('data-crto')] = this.value; };
+    var fi = a.querySelectorAll('[data-crfi]'); for (i = 0; i < fi.length; i++) fi[i].onchange = function () {
+      var id = this.getAttribute('data-crfi'), f = this.files && this.files[0]; if (!f) return;
+      if (f.size > 5 * 1048576) { alert('Fichier trop lourd (5 Mo au maximum).'); this.value = ''; return; }
+      var rd = new FileReader(); rd.onload = function () { CR.f[id] = { name: f.name, type: f.type || '', data: String(rd.result).replace(/^data:[^,]*,/, '') }; render(); }; rd.readAsDataURL(f);
+    };
+    var fs = a.querySelectorAll('[data-crfile]'); for (i = 0; i < fs.length; i++) fs[i].onclick = function (e) {
+      e.preventDefault();
+      rpc('gp_agent_crit', { p_agent: S.agent, p_pin: S.pin, p: { op: 'file', log: +this.getAttribute('data-crfile') } }).then(function (r) {
+        var bin = atob(r.data), u = new Uint8Array(bin.length); for (var j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
+        var l = document.createElement('a'); l.href = URL.createObjectURL(new Blob([u], { type: r.type || 'application/octet-stream' })); l.download = r.name || 'fichier'; l.target = '_blank'; document.body.appendChild(l); l.click(); setTimeout(function () { l.remove(); }, 1000);
+      }).catch(function (x) { alert(x.message); });
+    };
+    var ds = a.querySelectorAll('[data-crdo]'); for (i = 0; i < ds.length; i++) ds[i].onclick = function () {
+      var p = this.getAttribute('data-crdo').split('|'), op = p[0], id = +p[1], x = byId(id), b = this, e = $('crErr' + id), bt = b.innerHTML;
+      var nt = String(CR.d[id] || '').trim(), f = CR.f[id] || null, to = CR.to[id] || '';
+      if (op === 'note' && !nt && !f) { e.innerHTML = '<p class="bad">Écrivez une note ou joignez un fichier.</p>'; return; }
+      if (op === 'pass' && !to) { e.innerHTML = '<p class="bad">Choisissez le collègue dans « Passer à… ».</p>'; return; }
+      if (op === 'pass' && nt.length < 5) { e.innerHTML = '<p class="bad">Avant de passer le dossier, écrivez où il en est.</p>'; return; }
+      if (op === 'done' && nt.length < 3) { e.innerHTML = '<p class="bad">Écrivez comment le dossier a été réglé.</p>'; return; }
+      if (op === 'pass') { var nm = ''; (S.agents || []).forEach(function (y) { if (y.id === to) nm = y.name; }); if (!confirm('Passer « ' + (x ? x.title : '') + ' » à ' + nm + ' ?')) return; }
+      b.disabled = true; b.textContent = '…'; e.innerHTML = '';
+      rpc('gp_agent_crit', { p_agent: S.agent, p_pin: S.pin, p: { op: op, id: id, note: nt, to: to, file: f } }).then(function (r) {
+        if (r && r.error) throw new Error(r.error);
+        delete CR.d[id]; delete CR.f[id]; delete CR.to[id];
+        S.msg = op === 'pass' ? '&#10004; Tâche critique passée à votre collègue.' : op === 'done' ? '&#10004; Tâche marquée finalisée : votre responsable va la valider.' : '&#10004; Note ajoutée à la tâche critique.'; S.cls = 'ok';
+        return crLoad();
+      }).then(function () { render(); }).catch(function (er) { e.innerHTML = '<p class="bad">' + esc(er.message) + '</p>'; b.disabled = false; b.innerHTML = bt; });
+    };
+  }
+  setInterval(function () { if (!document.hidden && S.view && !QZL()) crLoad(); }, 60000);
 
   // ===== Sondages et passation de service =====
   var PO = { l: null, na: false, err: '', c: {}, t: {} }, HO = { l: null, na: false, w: false, txt: '' };
@@ -2448,6 +2551,7 @@ GPCHAT_CSS += '.gcqk{display:none;vertical-align:top;margin-top:6px;white-space:
     var h = '<div class="card"><h2>&#9728;&#65039; Ma journée · ' + esc(JN[fromKey(tk).getDay()]) + ' ' + fromKey(tk).getDate() + ' ' + MC[fromKey(tk).getMonth()] + '</h2><div class="mdg">';
     h += it('&#128197;', d0 && d0.code ? esc(d0.code) + (work && hTxt(c, tk) ? ' · ' + esc(hTxt(c, tk)) : '') : 'Pas de service', work ? (mates ? 'Avec ' + esc(mates) : 'Seul(e) sur ce service') : 'Profitez-en !');
     h += it('&#9989;', to.length ? to.length + ' tâche' + (to.length > 1 ? 's' : '') + ' à faire' : 'Aucune tâche à faire', tl.length ? tl.length + ' en retard' : (to.length ? 'à faire avant l\'heure limite' : 'tout est fait &#127881;'), to.length ? '<button data-mdgo="todo">Voir</button>' : '', tl.length ? 'bad' : '');
+    var cm = crMine(); if (cm.length) h += it('&#128680;', cm.length + ' tâche' + (cm.length > 1 ? 's' : '') + ' critique' + (cm.length > 1 ? 's' : '') + ' en main', esc(cm[0].title), '<button data-mdgo="todo">Ouvrir</button>', 'bad');
     h += it('&#128276;', nu ? nu + ' notification' + (nu > 1 ? 's' : '') + ' à lire' : 'Notifications lues', nu ? 'à lire et approuver' : '', nu ? '<button data-mdgo="bell">Lire</button>' : '', nu ? 'bad' : '');
     if ((PO.l || []).length || po.length) h += it('&#128202;', po.length ? po.length + ' sondage' + (po.length > 1 ? 's' : '') + ' à répondre' : 'Sondages répondus', '', po.length ? '<button data-mdgo="poll">Répondre</button>' : '');
     if (work && x && x.goal) { var tdy = last ? last.t || 0 : 0; h += it('&#127919;', tdy + ' / ' + x.goal + ' tickets', tdy >= x.goal ? 'objectif atteint &#127881;' : 'encore ' + (x.goal - tdy) + ' pour l\'objectif du jour', '<button data-mdgo="stat">Stats</button>'); }
@@ -3457,7 +3561,7 @@ var FLYN = window.FlynEngine;
     return h + '</div>';
   }
   // ===== actualisation automatique : tests, planning, nouvelle version de la page =====
-  var APPV = '2026-12-30.28'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
+  var APPV = '2026-12-30.29'; // à changer à chaque mise en ligne : prévient les pages restées ouvertes
   var LV = { qz: false, view: false, ver: 0, newv: '' };
   function alShow(id, cls, title, text, btn, fn) {
     var x = $('alBox'); if (!x) { x = document.createElement('div'); x.id = 'alBox'; x.setAttribute('role', 'alert'); document.body.appendChild(x); }
@@ -3765,7 +3869,7 @@ var FLYN = window.FlynEngine;
     enter();
   }
   function enter() {
-    load().then(function () { S.msg = ''; S.rp = null; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; S.I = null; S.idf = null; CH.reset(); CH.start(); render(); pollNotifs(); idLoad(false); TD.l = null; tdLoad(); PO.l = null; HO.l = null; poLoad(); hoLoad(); stExtra(); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
+    load().then(function () { S.msg = ''; S.rp = null; S.tab = 'plan'; S.conv = null; S.M = null; S.K = null; S.kv = null; S.kq = ''; S.kc = ''; store.set('gp_agent', S.agent); S.N = null; S.nLast = 0; S.I = null; S.idf = null; CH.reset(); CH.start(); render(); pollNotifs(); idLoad(false); TD.l = null; tdLoad(); CR.l = null; CR.seen = []; crLoad(); PO.l = null; HO.l = null; poLoad(); hoLoad(); stExtra(); }).catch(function (e) { S.msg = esc(e.message); S.cls = 'err'; S.view = null; render(); });
   }
   function send() {
     var p = plan(); S.motif = $('mo').value.trim();
